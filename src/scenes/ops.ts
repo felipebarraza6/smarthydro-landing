@@ -12,7 +12,7 @@ export function opsScene() {
   g.push(I.tubeX(3.7, 4.6, 5.2, 1.4, 0.28, '#203562', '#2d4a85'));
   g.push(I.box(3.85, 4.95, 1.65, 0.6, 0.5, 0.5, { top: '#f4f6fa', left: '#fff', right: '#cfd8e7' }));
   const [tx, ty] = I.p(3.9, 5.45, 1.75);
-  g.push('<text class="op-read" transform="matrix(0.866 0.5 0 1 ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')" font-size="7" font-family="monospace" fill="#203562">12,4 L/s</text>');
+  g.push('<g aria-hidden="true"><rect x="' + (tx - 6).toFixed(1) + '" y="' + (ty - 46).toFixed(1) + '" width="70" height="24" rx="7" fill="#0f1b33"/><text class="op-read" x="' + (tx + 29).toFixed(1) + '" y="' + (ty - 29.5).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" font-family="ui-monospace, monospace" fill="#cccf07">12,4 L/s</text></g>');
   // estación
   g.push(I.cyl(8, 2.5, 0, 0.07, 3.4, '#8e9bb3', '#c9d3e3'));
   g.push(I.box(7.6, 2.6, 1.2, 0.8, 0.45, 1.1, { top: '#f4f6fa', left: '#fff', right: '#cfd8e7' }));

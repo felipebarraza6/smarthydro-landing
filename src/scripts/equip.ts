@@ -51,7 +51,7 @@ export function initEquip() {
   });
   window.addEventListener('equip:open', (e) => {
     const id = (e as CustomEvent<string>).detail;
-    select(id === 'logger' ? 'logger' : 'caudalimetro');
+    select(tabs.some((t) => t.dataset.tab === id) ? id : 'logger');
     setExploded(true);
   });
   const io = new IntersectionObserver(([en]) => {

@@ -4,17 +4,17 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { company, notFound, seo } from '../data/content';
 import { iconSvg } from '../components/icons';
-import { lqip } from '../lib/media';
+import { dryScene } from '../scenes/dry';
 
-const backdrop = await lqip('src/assets/renders/hero-wide.webp', 64);
+const scene = dryScene();
 ---
 
 <BaseLayout title={seo.notFoundTitle} description={seo.notFoundDescription} path="/404" noindex>
   <Header />
   <main id="contenido">
-    <section class="lost on-dark" data-theme="dark" aria-labelledby="lost-title" style={`--backdrop:url(${backdrop})`}>
+    <section class="lost on-dark" data-theme="dark" aria-labelledby="lost-title">
       <div class="lost__backdrop" aria-hidden="true"></div>
-      <div class="container lost__inner">
+      <div class="container lost__wrap"><div class="lost__inner">
         <p class="lost__code" aria-hidden="true">{notFound.code}</p>
         <h1 class="h2" id="lost-title">{notFound.title}</h1>
         <p class="lead">{notFound.body}</p>
@@ -29,6 +29,7 @@ const backdrop = await lqip('src/assets/renders/hero-wide.webp', 64);
           </a>
         </div>
       </div>
+      <svg class="lost__scene" viewBox="0 0 460 330" aria-hidden="true"><Fragment set:html={scene} /></svg></div>
     </section>
   </main>
   <Footer />
@@ -50,12 +51,15 @@ const backdrop = await lqip('src/assets/renders/hero-wide.webp', 64);
     position: absolute;
     inset: -10%;
     z-index: -1;
-    background:
-      linear-gradient(90deg, rgba(15, 27, 51, 0.92) 0%, rgba(15, 27, 51, 0.7) 55%, rgba(15, 27, 51, 0.45) 100%),
-      var(--backdrop) center / cover no-repeat;
-    filter: blur(20px) saturate(1.1);
+    background: radial-gradient(50% 50% at 72% 50%, rgba(204,207,7,.08), transparent 70%), linear-gradient(180deg, #0f1b33, #16264a);
   }
 
+  .lost__wrap { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--grid-gap); align-items: center; }
+  .lost__scene { width: 100%; height: auto; filter: drop-shadow(0 40px 40px rgba(0,0,0,.4)); }
+  .lost__scene :global(.dry-led) { animation: dry 1.2s steps(2) infinite; }
+  @keyframes dry { 50% { opacity: .2; } }
+  @media (max-width: 900px) { .lost__wrap { grid-template-columns: 1fr; } .lost__scene { max-width: 26rem; } }
+  @media (prefers-reduced-motion: reduce) { .lost__scene :global(.dry-led) { animation: none; } }
   .lost__inner {
     display: grid;
     gap: var(--space-5);

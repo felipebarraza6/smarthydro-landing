@@ -1,10 +1,11 @@
 ---
-import { loggerScene, meterScene } from '../scenes/equip';
+import { loggerScene, meterScene, wellScene, equipDefs } from '../scenes/equip';
 const scenes = [
   { id: 'logger', label: 'Logger', title: 'Estación de telemetría', s: loggerScene() },
   { id: 'caudalimetro', label: 'Caudalímetro', title: 'Caudalímetro electromagnético', s: meterScene() },
+  { id: 'pozo', label: 'Pozo', title: 'Pozo y bomba', s: wellScene() },
 ];
-const defs = '<defs><linearGradient id="m-water" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5cc3ec"/><stop offset="1" stop-color="#2a7fb8"/></linearGradient><linearGradient id="m-pipe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6ebf3"/><stop offset="1" stop-color="#7c8fb3"/></linearGradient><linearGradient id="m-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d4a85"/><stop offset="1" stop-color="#16264a"/></linearGradient></defs>';
+const defs = equipDefs;
 ---
 
 <section class="equip section" id="equipos" data-theme="light" aria-labelledby="equipos-title">
@@ -36,14 +37,14 @@ const defs = '<defs><linearGradient id="m-water" x1="0" y1="0" x2="1" y2="1"><st
             <p class="equip__kicker">{sc.title}</p>
             {sc.s.parts.map((p, j) => (
               <div class="equip__info" data-info={p.id} hidden={j !== 0}>
-                <h3 class="h3">{p.name}</h3>
+                <h3 class="h3"><span class="equip__n equip__n--lg">{j + 1}</span>{p.name}</h3>
                 <p>{p.body}</p>
                 <dl>{p.props.map(([k, v]) => (<div><dt>{k}</dt><dd>{v}</dd></div>))}</dl>
               </div>
             ))}
-            <ul class="equip__list">
-              {sc.s.parts.map((p) => (<li><button type="button" data-pick={p.id}>{p.name}</button></li>))}
-            </ul>
+            <ol class="equip__list">
+              {sc.s.parts.map((p, j) => (<li><button type="button" data-pick={p.id}><span class="equip__n">{j + 1}</span>{p.name}</button></li>))}
+            </ol>
           </aside>
         </div>
       ))}
@@ -90,6 +91,36 @@ const defs = '<defs><linearGradient id="m-water" x1="0" y1="0" x2="1" y2="1"><st
   .equip__list button[aria-current='true'] { background: var(--c-navy); color: #fff; border-color: var(--c-navy); }
   .equip__toggle { min-height: 2.75rem; background: #fff; border: 1px solid var(--c-line-strong); box-shadow: 0 4px 0 #d5deee; }
   .equip__toggle[aria-pressed='true'] { background: var(--c-navy); color: #fff; box-shadow: 0 4px 0 #cccf07; }
+
+  .equip :global(.part) { transition: transform 1000ms cubic-bezier(.34,1.2,.4,1), filter var(--dur-2) var(--ease); transition-delay: calc(var(--i) * 55ms); }
+  .equip :global(.pl) { opacity: 0; transition: opacity 400ms var(--ease); pointer-events: none; }
+  .equip.is-exploded :global(.pl) { opacity: 1; transition-delay: calc(700ms + var(--i) * 60ms); }
+  .equip :global(.part.is-active .pl__pill rect) { fill: #16264a; }
+  .equip :global(.part.is-active .pl__t) { fill: #fff; }
+  .equip :global(.part.is-active .pl__pill circle) { fill: #cccf07; }
+  .equip :global(.part.is-active .pl__pill circle + text) { fill: #16264a; }
+  .equip :global(.part:is(:hover, :focus-visible)) { filter: drop-shadow(0 8px 10px rgba(22,38,74,.28)); }
+  .equip :global(.part.is-active) { filter: drop-shadow(0 0 2px #cccf07) drop-shadow(0 10px 14px rgba(22,38,74,.3)); }
+  .equip :global(.part:focus-visible .part__body) { outline: none; }
+  .equip :global(.part:focus-visible) { filter: drop-shadow(0 0 3px #203562) drop-shadow(0 0 1px #203562); }
+  .equip :global(.readout) { opacity: 0; transition: opacity 400ms 800ms; }
+  .equip.is-exploded :global(.readout) { opacity: 1; }
+  .equip :global(.lcd) { animation: blink 2.4s ease-in-out infinite; }
+  .equip__stage { box-shadow: inset 0 1px 0 #fff, 0 30px 60px -40px rgba(22,38,74,.45); }
+  .equip__stage::after { content: ''; position: absolute; inset: auto 8% 6% 8%; height: 18%; background: radial-gradient(50% 50% at 50% 50%, rgba(32,53,98,.08), transparent 70%); pointer-events: none; }
+  .equip__n { display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; margin-right: .45rem; border-radius: 50%; background: var(--c-mist); color: var(--c-ink); font: 700 .72rem var(--font-display); flex: none; }
+  .equip__n--lg { width: 2rem; height: 2rem; font-size: .95rem; background: var(--c-accent); color: var(--c-deep); vertical-align: .15em; margin-right: .6rem; }
+  .equip__list { counter-reset: none; }
+  .equip__list button { display: inline-flex; align-items: center; }
+  .equip__list button[aria-current='true'] .equip__n { background: var(--c-accent); color: var(--c-deep); }
+  .equip__card { padding: var(--space-6) var(--space-6) var(--space-5); }
+  @media (max-width: 600px) {
+    .equip :global(.pl__t), .equip :global(.pl__pill rect) { display: none; }
+    .equip :global(.pl__pill circle) { r: 10; }
+    .equip :global(.pl__pill circle + text) { font-size: 12px; }
+    .equip__stage { padding: var(--space-3); }
+    .equip__card { padding: var(--space-5); }
+  }
   @media (max-width: 900px) { .equip__panel { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { .equip :global(*) { animation: none !important; transition: none !important; } }
 </style>
