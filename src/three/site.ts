@@ -327,9 +327,10 @@ export function buildEquip(kind: 'logger' | 'caudalimetro' | 'pozo', rich: boole
     for (const xx of [-0.35, 0, 0.35]) mesh(gab, cyl(0.06, 0.14, 16), M.plastic(COL.night), xx, -0.96, 0);
     for (const sy of [-1, 1]) mesh(gab, box(0.06, 0.3, 0.08, 0.02), metalD, -0.72, sy * 0.55, 0.2);
     const pl = part('placa', [0, 0, 0.5]);
-    mesh(pl, box(1.15, 1.5, 0.04, 0.01), M.metal(0xe4e9f1, 0.55), 0, 0, -0.24);
+    mesh(pl, box(1.15, 1.5, 0.04, 0.01), M2.galv(0.5), 0, 0, -0.24);
+    mm({ root, parts, part, mesh, water }, pl, [T(box(1.0, 0.05, 0.03), 0, -0.45, -0.2)].concat([0, 1, 2, 3, 4, 5, 6, 7].map((i) => T(box(0.07, 0.12, 0.08, 0.01), -0.42 + i * 0.1, -0.45, -0.16))), M2.rubber(0x3a4a6e), undefined);
     const tj = part('tarjeta', [0, 0, 1.1]);
-    mesh(tj, box(0.72, 0.5, 0.03, 0.01), M.plastic(COL.pcb, 0.45), -0.12, 0.3, -0.2);
+    mesh(tj, box(0.72, 0.5, 0.03, 0.01), M2.pcb(), -0.12, 0.3, -0.2);
     for (let i = 0; i < 6; i++) mesh(tj, box(0.07, 0.05, 0.04), M.plastic(0x3a4a5e), -0.4 + i * 0.1, 0.1, -0.17);
     for (let i = 0; i < 4; i++) mesh(tj, cyl(0.025, 0.06, 10).rotateX(Math.PI / 2), M.plastic(0xd8dde6), 0.1, 0.44 - i * 0.07, -0.17);
     const ch = part('chip', [0, 0.35, 1.7]);

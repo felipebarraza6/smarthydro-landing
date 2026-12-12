@@ -5,7 +5,7 @@ const out = process.argv[2] || '/tmp/h8';
 const widths = (process.argv[3] || '1440,390').split(',').map(Number);
 const args = ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args });
-const ids = ['cabezal', 'pozo', 'caudalimetro', 'logger', 'estanque', 'senal', 'bomba', 'acuifero', 'capa-suelo', 'capa-arcilla', 'capa-roca'];
+const ids = ['cabezal', 'pozo', 'caudalimetro', 'logger', 'estanque', 'senal', 'bomba', 'acuifero', 'capa-suelo', 'capa-arcilla', 'capa-roca', 'columna', 'nivel'];
 const settle = (p) => p.waitForFunction(() => document.querySelector('.hero__3d').__v.settled(), null, { timeout: 30000 }).catch(() => console.log('no asentó')).then(() => p.waitForTimeout(250));
 const state = (p) => p.evaluate(() => ({ card: !document.querySelector('.hero__card').hidden, name: document.querySelector('.hero__cname').textContent, is3d: document.querySelector('.hero').classList.contains('is-3d') }));
 for (const w of widths) {
