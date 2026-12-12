@@ -2,7 +2,7 @@
  * Genera, a partir de los logos oficiales de smarthydro.cl en public/brand/:
  * - el logotipo de cabecera sin el sello Empresa B en src/assets/brand/ (el sello se muestra aparte, una sola vez),
  * - favicon.ico (16/32/48), íconos PNG, apple-touch-icon e ícono maskable para el manifest.
- * Uso: node scripts/brand-icons.mjs
+ * Uso: node scripts/brand/iconos.mjs
  */
 import { writeFile } from 'node:fs/promises';
 import sharp from 'sharp';

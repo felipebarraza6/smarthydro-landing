@@ -18,7 +18,7 @@ pnpm-debug.log*
 .env.production
 
 # local reports / capture
-scripts/render/out/
+lighthouse/
 scripts/qa/out/
 lighthouse-report.json
 playwright-report/

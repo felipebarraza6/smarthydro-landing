@@ -26,6 +26,19 @@ export function initHero() {
   });
   io.observe(root);
   if (reduce) svg.pauseAnimations();
+  // Paralaje sutil con el puntero: capa lejana y escena se mueven en sentidos opuestos.
+  if (!reduce && window.matchMedia('(pointer: fine)').matches) {
+    let raf = 0;
+    root.addEventListener('pointermove', (e) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = root.getBoundingClientRect();
+        root.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+        root.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+      });
+    });
+  }
   root.querySelectorAll<SVGAElement>('a[data-journey]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); window.dispatchEvent(new CustomEvent('journey:start')); }));
   root.querySelectorAll<SVGAElement>('a[data-equip]').forEach((a) =>
     a.addEventListener('click', () => window.dispatchEvent(new CustomEvent('equip:open', { detail: a.dataset.equip }))),

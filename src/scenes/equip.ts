@@ -26,7 +26,8 @@ const rect = (I: Iso, plane: 'y' | 'x', c: number, a0: number, a1: number, z0: n
   plane === 'y' ? I.poly([[a0, c, z0], [a1, c, z0], [a1, c, z1], [a0, c, z1]], fill, extra) : I.poly([[c, a0, z0], [c, a1, z0], [c, a1, z1], [c, a0, z1]], fill, extra);
 
 export function loggerScene(): Built {
-  const I = new Iso(36, 265, 225);
+  const I = new Iso(36, 265, 225, false);
+  I.grain = false;
   const B = (x: number, y: number, z: number, w: number, d: number, h: number, t: string, l: string, r: string, extra = '') =>
     I.box(x, y, z, w, d, h, { top: t, left: l, right: r, stroke: 'rgba(255,255,255,.55)', sw: 0.6 }) + extra;
   // Gabinete abierto
@@ -63,7 +64,7 @@ export function loggerScene(): Built {
     part(I, 1, 'placa', 'Placa de montaje', [0, 1.2, 0], plate, [2.75, 0.39, 3.3], 1, [44, -4]) +
     part(I, 2, 'tarjeta', 'Tarjeta electrónica', [0, 2.4, 0.2], board, [2.58, 0.48, 2.6], 1, [58, 22]) +
     part(I, 3, 'bateria', 'Batería de respaldo', [-0.3, 2.6, -1.7], batt, [1.7, 1.0, 0.5], 1, [26, 30]) +
-    part(I, 4, 'modem', 'Módem', [1.3, 2.4, -0.9], modem, [2.75, 0.87, 0.7], 1, [30, 30]) +
+    part(I, 4, 'modem', 'Módem', [1.3, 2.4, -0.9], modem, [2.75, 0.87, 0.7], 1, [64, -14]) +
     part(I, 5, 'chip', 'Chip datalogger', [0, 3.8, 1.0], chip, [1.0, 0.62, 3.0], -1, [30, -36]) +
     part(I, 6, 'puerta', 'Puerta con QR DGA', [-0.5, 5.2, 0], door, [1.45, 1.2, 0.6], 1, [30, 46]);
   const parts: Part[] = [
@@ -79,11 +80,12 @@ export function loggerScene(): Built {
 }
 
 export function meterScene(): Built {
-  const I = new Iso(38, 215, 225);
+  const I = new Iso(38, 215, 225, false);
+  I.grain = false;
   const bolts = (x: number, r: number) => I.ringX(x, 0, 0, r, 8).map(([a, b]: P) => '<circle cx="' + f(a) + '" cy="' + f(b) + '" r="3" fill="#3d4f73"/>').join('');
   const flangeIn = I.tubeX(-3.4, -2.6, 0, 0, 0.5, 'url(#e-pipe)', '#c9d3e3') + I.tubeX(-2.6, -2.25, 0, 0, 0.95, 'url(#e-flange)', '#b3c0d6') + bolts(-2.25, 0.78);
   const tube = I.tubeX(-2.25, 2.25, 0, 0, 0.7, 'url(#e-body)', '#2d4a85') + '<polygon points="' + pts(I.ringX(2.25, 0, 0, 0.56)) + '" fill="#e8e2cc"/>' +
-    '<polygon points="' + pts(I.ringX(2.25, 0, 0, 0.48)) + '" fill="url(#e-water)"/>' +
+    '<polygon points="' + pts(I.ringX(2.25, 0, 0, 0.48)) + '" fill="url(#e-water)"/><polygon points="' + pts(I.ringX(2.25, 0, 0, 0.48)) + '" fill="url(#m-caustic)" opacity=".5"/>' +
     '<path class="m-flow" d="' + I.path([[-2.1, 0, 0.66], [2.1, 0, 0.66]]) + '" stroke="#9be0ff" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
     '<path d="' + I.path([[-2.2, 0.35, 0.6], [2.2, 0.35, 0.6]]) + '" stroke="rgba(255,255,255,.25)" stroke-width="3" stroke-linecap="round"/>';
   const coil = I.box(-0.85, -0.5, 0.64, 1.7, 1.0, 0.26, { top: '#e7b07a', left: 'url(#e-copper)', right: '#9c6536', stroke: 'rgba(255,255,255,.4)', sw: 0.6 }) +
@@ -117,7 +119,8 @@ export function meterScene(): Built {
 }
 
 export function wellScene(): Built {
-  const I = new Iso(30, 200, 385);
+  const I = new Iso(30, 200, 385, false);
+  I.grain = false;
   let casing = I.cyl(0, 0, 0, 0.78, 7, 'url(#e-casing)', '#c9d3e3') + I.ellipse(0, 0, 7, 0.62, '#16264a');
   for (let z = 0.4; z < 2.6; z += 0.28) casing += '<path d="' + I.path([[0.35, 0.78, z], [-0.25, 0.78, z]]) + '" stroke="#3d4f73" stroke-width="2.2" stroke-linecap="round"/>';
   const head = I.cyl(0, 0, 7, 1.05, 0.22, 'url(#e-flange)', '#c9d3e3') + I.cyl(0, 0, 7.22, 0.85, 0.22, 'url(#e-pipe)', '#eef2f8') +

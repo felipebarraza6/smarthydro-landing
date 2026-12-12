@@ -149,7 +149,7 @@ export function journeyScene() {
   g.push(I.cyl(8.6, hy, pz + 0.3, 0.09, 0.2, '#8e9bb3', '#c9d3e3') + I.box(8.3, hy - 0.28, pz + 0.48, 0.6, 0.56, 0.5, { top: '#f7f9fc', left: '#e9eef5', right: '#c3cee2' }));
   g.push(I.poly([[8.36, hy + 0.28, pz + 0.56], [8.84, hy + 0.28, pz + 0.56], [8.84, hy + 0.28, pz + 0.9], [8.36, hy + 0.28, pz + 0.9]], '#0f1b33') + I.poly([[8.42, hy + 0.28, pz + 0.66], [8.78, hy + 0.28, pz + 0.66], [8.78, hy + 0.28, pz + 0.8], [8.42, hy + 0.28, pz + 0.8]], '#cccf07', 'class="lcd"'));
   // Estanque
-  g.push(I.cyl(11, hy - 0.2, 0, 0.85, 1.9, 'url(#j-tank)', '#c9d3e3') + I.ellipse(11, hy - 0.2, 1.9, 0.72, 'url(#j-water)', 'class="tank-water"'));
+  g.push(I.cyl(11, hy - 0.2, 0, 0.85, 1.9, 'url(#j-tank)', '#c9d3e3') + I.ellipse(11, hy - 0.2, 1.9, 0.72, 'url(#j-water)', 'class="tank-water"') + I.ellipse(11, hy - 0.2, 1.9, 0.72, 'url(#m-caustic)', 'opacity=".6"'));
   for (let i = 0; i < 2; i++) g.push(I.ellipse(11, hy - 0.2, 1.9, 0.5, 'none', 'class="rip" stroke="#e8f8ff" stroke-width="1" style="--rd:' + i * 1.2 + 's"'));
   // Ikolu y DGA
   const node = (x: number, y: number, z: number, label: string, accent: boolean) => {

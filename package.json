@@ -1,27 +1,26 @@
 {
   "name": "smarthydro-landing",
   "type": "module",
-  "version": "0.0.1",
+  "version": "6.2.0",
   "engines": {
     "node": ">=22.23.4"
   },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
+    "preview": "astro preview --port 4399 --host 127.0.0.1",
     "astro": "astro",
     "check": "astro check",
-    "render": "node scripts/render/render.mjs",
-    "brand:icons": "node scripts/brand-icons.mjs",
-    "brand:og": "node scripts/og/render-og.mjs",
-    "csp:hashes": "node scripts/csp-hashes.mjs",
-    "qa:shots": "node scripts/qa/shots.mjs",
-    "qa:form": "node scripts/qa/form.mjs",
-    "qa:states": "node scripts/qa/states.mjs",
-    "qa:perf": "node scripts/qa/scroll-perf.mjs",
-    "qa:video": "node scripts/qa/video.mjs",
-    "qa:3d": "node scripts/qa/three-stages.mjs",
-    "lighthouse": "npx lighthouse http://127.0.0.1:4321 --only-categories=performance,accessibility --chrome-flags='--headless --no-sandbox' --output=json --output-path=./lighthouse-report.json --quiet"
+    "qa:capturas": "node scripts/qa/capturas.mjs",
+    "qa:recorrido": "node scripts/qa/recorrido.mjs http://127.0.0.1:4399/",
+    "qa:desarme": "node scripts/qa/desarme.mjs",
+    "qa:formulario": "node scripts/qa/formulario.mjs http://127.0.0.1:4399/",
+    "qa:desborde": "node scripts/qa/desborde.mjs",
+    "qa:lighthouse": "sh scripts/qa/lighthouse.sh",
+    "brand:iconos": "node scripts/brand/iconos.mjs",
+    "brand:og": "node scripts/brand/og.mjs",
+    "brand:texturas": "python3 scripts/brand/texturas.py",
+    "csp:hashes": "node scripts/brand/csp-hashes.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

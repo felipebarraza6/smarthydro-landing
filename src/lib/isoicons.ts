@@ -1,7 +1,9 @@
 import { Iso, pts } from './iso';
 
 /** Set propio de íconos isométricos: trazo navy + cara superior en acento. 32×32. */
-const I = new Iso(6.6, 16, 7);
+const I = new Iso(6.6, 16, 7, false);
+I.plain = true;
+I.grain = false;
 const st = 'stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"';
 const T = 'var(--icon-top, #cccf07)';
 const S1 = 'var(--icon-side, rgba(32,53,98,.12))';
@@ -35,7 +37,27 @@ const ICONS = {
 
 export type IsoIconName = keyof typeof ICONS;
 
+/** Caja contenedora real del dibujo, para que ningún ícono quede recortado. */
+function viewBox(svg: string) {
+  const xs: number[] = [], ys: number[] = [];
+  const add = (x: number, y: number) => { if (Number.isFinite(x) && Number.isFinite(y)) { xs.push(x); ys.push(y); } };
+  for (const m of svg.matchAll(/points="([^"]+)"/g)) for (const pr of m[1].trim().split(/\s+/)) { const [x, y] = pr.split(',').map(Number); add(x, y); }
+  for (const m of svg.matchAll(/<ellipse[^>]*cx="([-\d.]+)" cy="([-\d.]+)" rx="([-\d.]+)" ry="([-\d.]+)"/g)) { const [cx, cy, rx, ry] = m.slice(1).map(Number); add(cx - rx, cy - ry); add(cx + rx, cy + ry); }
+  for (const m of svg.matchAll(/ d="([^"]+)"/g)) {
+    for (const c of m[1].matchAll(/([MLA])([^MLAZmlaqtz]+)/g)) {
+      const n = c[2].trim().split(/[\s,]+/).map(Number);
+      if (c[1] === 'A') add(n[5], n[6]); else for (let i = 0; i + 1 < n.length; i += 2) add(n[i], n[i + 1]);
+    }
+  }
+  const pad = 1.6;
+  const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
+  const side = Math.max(x1 - x0, y1 - y0, 32);
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  return [cx - side / 2, cy - side / 2, side, side].map((v) => Math.round(v * 10) / 10).join(' ');
+}
+const BOXES = Object.fromEntries(Object.entries(ICONS).map(([k, v]) => [k, viewBox(v)])) as Record<IsoIconName, string>;
+
 export function isoIcon(name: IsoIconName, cls = '') {
-  return '<svg class="iso-icon ' + cls + '" viewBox="0 0 32 32" aria-hidden="true" focusable="false">' + ICONS[name] + '</svg>';
+  return '<svg class="iso-icon ' + cls + '" viewBox="' + BOXES[name] + '" aria-hidden="true" focusable="false">' + ICONS[name] + '</svg>';
 }
 export { pts };

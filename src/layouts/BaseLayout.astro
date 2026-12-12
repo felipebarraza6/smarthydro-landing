@@ -2,6 +2,7 @@
 import { Font } from 'astro:assets';
 import '../styles/global.css';
 import { company, seo } from '../data/content';
+import { MATERIAL_DEFS } from '../lib/material';
 
 interface Props {
   title?: string;
@@ -111,6 +112,7 @@ const organization = {
     <script type="application/ld+json" set:html={JSON.stringify(organization)} />
   </head>
   <body>
+    <svg class="material-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs set:html={MATERIAL_DEFS} /></svg>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <slot />
     <script>

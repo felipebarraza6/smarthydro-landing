@@ -58,6 +58,10 @@ const scene = heroScene();
   .hero__live dd { margin: 0; font: 700 1.25rem/1.2 var(--font-display); color: #fff; font-variant-numeric: tabular-nums; }
   .hero__hint { font-size: .875rem; color: var(--c-on-dark-muted); }
   .hero__scene { margin: 0; }
+  .hero__scene svg { overflow: visible; translate: calc(var(--px, 0) * 10px) calc(var(--py, 0) * 6px); transition: translate .6s var(--ease); }
+  .hero__scene :global(.far) { translate: calc(var(--px, 0) * -18px) calc(var(--py, 0) * -8px); transition: translate .8s var(--ease); }
+  .hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 60% 45%, transparent 55%, rgba(5, 11, 24, .55) 100%); }
+  .hero__bg::before { content: ''; position: absolute; left: 45%; right: -5%; bottom: 0; height: 40%; background: linear-gradient(0deg, rgba(63, 167, 214, .1), transparent); filter: blur(20px); }
   .hero__scene svg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 40px 50px rgba(0,0,0,.35)); }
   .hero__scroll { position: absolute; left: 50%; bottom: 1.25rem; translate: -50% 0; display: grid; justify-items: center; gap: .25rem; color: var(--c-on-dark-muted); font-size: .8125rem; text-decoration: none; }
   .hero__in { animation: heroIn .9s var(--ease) both; animation-delay: calc(var(--i) * 90ms + 150ms); }

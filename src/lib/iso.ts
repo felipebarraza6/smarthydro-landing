@@ -5,7 +5,7 @@
 export const COS = Math.cos(Math.PI / 6);
 export const SIN = 0.5;
 export type P = [number, number];
-export type Faces = { top?: string; left?: string; right?: string; stroke?: string; cls?: string; sw?: number };
+export type Faces = { top?: string; left?: string; right?: string; stroke?: string; cls?: string; sw?: number; flat?: boolean; shadow?: boolean };
 
 const f = (n: number) => Math.round(n * 10) / 10;
 export const pts = (ps: P[]) => ps.map((p) => f(p[0]) + ',' + f(p[1])).join(' ');
@@ -15,7 +15,33 @@ export class Iso {
     public s = 20,
     public ox = 0,
     public oy = 0,
+    /** Sombras de contacto automáticas bajo objetos apoyados en z = 0. */
+    public ground = true,
   ) {}
+
+  /** Grano en caras grandes (suelos, hormigón). Desactivar para plástico o metal pulido. */
+  grain = true;
+
+  /** Sin volumen ni sombras (íconos de trazo). */
+  plain = false;
+
+  /** Sombra de contacto difusa, desplazada hacia abajo a la derecha (luz arriba a la izquierda). */
+  shadow(x: number, y: number, z: number, w: number, d: number, o = 0.32) {
+    const e = 0.12;
+    return '<polygon points="' + pts([this.p(x + 0.1, y + 0.05, z), this.p(x + w + e + 0.35, y, z), this.p(x + w + e + 0.35, y + d + e + 0.3, z), this.p(x + 0.1, y + d + e + 0.3, z)]) + '" fill="#0b1426" opacity="' + o + '" filter="url(#m-soft)"/>';
+  }
+
+  /** Volumen de 3 tonos para una caja ya dibujada: degradados, grano y luz de borde. */
+  private shade(T: P[], L: P[], R: P[], big: boolean) {
+    const none = ' stroke="none"';
+    let o = '<polygon points="' + pts(L) + '" fill="url(#m-l)"' + none + '/>' +
+      '<polygon points="' + pts(R) + '" fill="url(#m-r)"' + none + '/>' +
+      '<polygon points="' + pts(T) + '" fill="url(#m-t)"' + none + '/>';
+    if (big && this.grain) o += '<path d="M' + pts(L) + 'ZM' + pts(R) + 'ZM' + pts(T) + 'Z" fill="url(#m-grain)" opacity=".5"' + none + '/>';
+    o += '<polyline points="' + pts([T[3], T[2], T[1]]) + '" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".9" stroke-linejoin="round"/>' +
+      '<polyline points="' + pts([T[2], L[1]]) + '" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width=".8"/>';
+    return o;
+  }
 
   p(x: number, y: number, z = 0): P {
     return [this.ox + (x - y) * COS * this.s, this.oy + (x + y) * SIN * this.s - z * this.s];
@@ -32,16 +58,19 @@ export class Iso {
 
   /** Caja con las tres caras visibles: superior, izquierda (y+d) y derecha (x+w). */
   box(x: number, y: number, z: number, w: number, d: number, h: number, c: Faces = {}) {
-    const { top = '#d5deee', left = '#9fb0cf', right = '#7c8fb3', stroke = 'none', cls = '', sw = 1 } = c;
+    const { top = '#d5deee', left = '#9fb0cf', right = '#7c8fb3', stroke = 'none', cls = '', sw = 1, flat = false } = c;
     const st = stroke === 'none' ? '' : ' stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linejoin="round"';
     const T = [this.p(x, y, z + h), this.p(x + w, y, z + h), this.p(x + w, y + d, z + h), this.p(x, y + d, z + h)];
     const L = [this.p(x, y + d, z), this.p(x + w, y + d, z), this.p(x + w, y + d, z + h), this.p(x, y + d, z + h)];
     const R = [this.p(x + w, y, z), this.p(x + w, y + d, z), this.p(x + w, y + d, z + h), this.p(x + w, y, z + h)];
+    const size = Math.max(w, d, h) * this.s;
+    const sh = (c.shadow ?? (this.ground && z === 0)) && !flat ? this.shadow(x, y, z, w, d) : '';
     return (
-      '<g' + (cls ? ' class="' + cls + '"' : '') + st + '>' +
+      sh + '<g' + (cls ? ' class="' + cls + '"' : '') + st + '>' +
       '<polygon points="' + pts(L) + '" fill="' + left + '"/>' +
       '<polygon points="' + pts(R) + '" fill="' + right + '"/>' +
       '<polygon points="' + pts(T) + '" fill="' + top + '"/>' +
+      (flat || this.plain || size < 5 ? '' : this.shade(T, L, R, size > 26)) +
       '</g>'
     );
   }
@@ -66,9 +95,15 @@ export class Iso {
       'M' + f(cx - rx) + ' ' + f(ty) + 'L' + f(cx - rx) + ' ' + f(by) +
       'A' + f(rx) + ' ' + f(ry) + ' 0 0 0 ' + f(cx + rx) + ' ' + f(by) +
       'L' + f(cx + rx) + ' ' + f(ty) + 'Z';
+    const big = rx > 3 && !this.plain;
+    const sh = this.ground && z === 0 && big ? '<ellipse cx="' + f(cx + rx * 0.35) + '" cy="' + f(by + ry * 0.3) + '" rx="' + f(rx * 1.25) + '" ry="' + f(ry * 1.25) + '" fill="#0b1426" opacity=".3" filter="url(#m-soft)"/>' : '';
+    const e = '<ellipse cx="' + f(cx) + '" cy="' + f(ty) + '" rx="' + f(rx) + '" ry="' + f(ry) + '"';
     return (
-      '<g ' + extra + '><path d="' + d + '" fill="' + body + '"/>' +
-      '<ellipse cx="' + f(cx) + '" cy="' + f(ty) + '" rx="' + f(rx) + '" ry="' + f(ry) + '" fill="' + top + '"/></g>'
+      sh + '<g ' + extra + '><path d="' + d + '" fill="' + body + '"/>' +
+      (big ? '<path d="' + d + '" fill="url(#m-cyl)"/>' : '') +
+      e + ' fill="' + top + '"/>' +
+      (big ? e + ' fill="url(#m-cap)"/>' + '<path d="M' + f(cx - rx) + ' ' + f(ty) + 'A' + f(rx) + ' ' + f(ry) + ' 0 0 0 ' + f(cx + rx) + ' ' + f(ty) + '" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".9"/>' : '') +
+      '</g>'
     );
   }
 
@@ -95,7 +130,8 @@ export class Iso {
   tubeX(x0: number, x1: number, y: number, z: number, r: number, body: string, cap: string, extra = '') {
     const a = this.ringX(x0, y, z, r);
     const b = this.ringX(x1, y, z, r);
-    return '<g ' + extra + '><polygon points="' + pts(hull([...a, ...b])) + '" fill="' + body + '"/>' +
+    const hp = pts(hull([...a, ...b]));
+    return '<g ' + extra + '><polygon points="' + hp + '" fill="' + body + '"/>' + (r * this.s > 2.5 && !this.plain ? '<polygon points="' + hp + '" fill="url(#m-tube)"/>' : '') +
       '<polygon points="' + pts(b) + '" fill="' + cap + '"/></g>';
   }
 
@@ -103,7 +139,8 @@ export class Iso {
   tubeY(y0: number, y1: number, x: number, z: number, r: number, body: string, cap: string, extra = '') {
     const a = this.ringY(x, y0, z, r);
     const b = this.ringY(x, y1, z, r);
-    return '<g ' + extra + '><polygon points="' + pts(hull([...a, ...b])) + '" fill="' + body + '"/>' +
+    const hp = pts(hull([...a, ...b]));
+    return '<g ' + extra + '><polygon points="' + hp + '" fill="' + body + '"/>' + (r * this.s > 2.5 && !this.plain ? '<polygon points="' + hp + '" fill="url(#m-tube)"/>' : '') +
       '<polygon points="' + pts(b) + '" fill="' + cap + '"/></g>';
   }
 

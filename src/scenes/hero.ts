@@ -16,6 +16,14 @@ const strata = [
 ] as const;
 let terrain = '';
 for (const [z, h, l, rr] of strata) terrain += I.box(0, 0, z, 14, 12, h, { top: '#86b294', left: l, right: rr });
+// Guijarros en las caras de corte (frontal y derecha)
+let peb = '';
+for (let i = 0; i < 120; i++) {
+  const zz = -3 + r() * 2.6, k = r(), rr = (0.8 + r() * 1.8).toFixed(1);
+  const [a, b] = k < 0.55 ? I.p(r() * 14, 12, zz) : I.p(14, r() * 12, zz);
+  peb += '<ellipse cx="' + a.toFixed(1) + '" cy="' + b.toFixed(1) + '" rx="' + rr + '" ry="' + (Number(rr) * 0.7).toFixed(1) + '" fill="' + (r() > 0.5 ? '#fff' : '#0b1426') + '" opacity="' + (0.06 + r() * 0.1).toFixed(2) + '"/>';
+}
+terrain += peb;
 // Textura superior: parches y matas estilizadas
 let tex = '';
 for (let i = 0; i < 26; i++) {
@@ -122,15 +130,25 @@ const hot = (cls: string, x: number, y: number, z: number) => {
   return '<circle class="hot__ring ' + cls + '" cx="' + a.toFixed(1) + '" cy="' + b.toFixed(1) + '" r="9"/><circle class="hot__dot" cx="' + a.toFixed(1) + '" cy="' + b.toFixed(1) + '" r="4"/>';
 };
 
+const [m0x, m0y] = I.p(0, 0, 0);
+const far = '<g class="far" aria-hidden="true">' +
+  '<polygon points="' + pts([[m0x - 250, m0y + 70], [m0x - 170, m0y - 60], [m0x - 120, m0y - 20], [m0x - 40, m0y - 110], [m0x + 60, m0y - 30], [m0x + 140, m0y - 80], [m0x + 250, m0y + 70]]) + '" fill="url(#h-far)" opacity=".8"/>' +
+  '<polygon points="' + pts([[m0x - 250, m0y + 80], [m0x - 200, m0y + 5], [m0x - 90, m0y + 40], [m0x + 20, m0y - 40], [m0x + 120, m0y + 25], [m0x + 200, m0y - 10], [m0x + 250, m0y + 90]]) + '" fill="url(#h-far2)"/>' +
+  '<polygon points="' + pts([[m0x - 40, m0y - 110], [m0x - 22, m0y - 96], [m0x - 30, m0y - 92], [m0x - 48, m0y - 100]]) + '" fill="#d5deee" opacity=".35"/>' +
+  '</g>';
+const base = '<polygon points="' + pts([I.p(0.6, 0.6, -3.4), I.p(15.2, 0.4, -3.4), I.p(15.2, 13, -3.4), I.p(0.6, 13, -3.4)]) + '" fill="#050b18" opacity=".55" filter="url(#m-softer)"/>';
+const caus = I.poly([[1.7, 8.1, -0.1], [5.6, 8.1, -0.1], [5.6, 11.3, -0.1], [1.7, 11.3, -0.1]], 'url(#m-caustic)', 'opacity=".7"');
 const scene =
   '<defs>' +
   '<linearGradient id="h-water" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5cc3ec"/><stop offset="1" stop-color="#2a7fb8"/></linearGradient>' +
   '<linearGradient id="h-metal" x1="0" x2="1"><stop offset="0" stop-color="#e6ebf3"/><stop offset=".5" stop-color="#b3c0d6"/><stop offset="1" stop-color="#7c8fb3"/></linearGradient>' +
   '<linearGradient id="h-pipe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6ebf3"/><stop offset="1" stop-color="#7c8fb3"/></linearGradient>' +
+  '<linearGradient id="h-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a5688"/><stop offset=".55" stop-color="#2a4372" stop-opacity=".5"/><stop offset="1" stop-color="#16264a" stop-opacity="0"/></linearGradient>' +
+  '<linearGradient id="h-far2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#243c69" stop-opacity=".9"/><stop offset="1" stop-color="#16264a" stop-opacity="0"/></linearGradient>' +
   clip + '</defs>' +
-  '<g class="drop" style="--d:0s">' + terrain + tex + '</g>' +
+  far + '<g class="drop" style="--d:0s">' + base + terrain + tex + '</g>' +
   '<g class="drop" style="--d:.15s">' + terr + tree(0.8, 0.8, 1.1, 0.9) + tree(2.2, 0.6, 1.1, 0.7) + tree(4.3, 1.2, 0.6) + tree(12.4, 1.3) + tree(13.2, 2.6, 0, 0.8) + tree(1, 5.6, 0, 0.9) + tree(8.4, 1.4, 0, 0.7) + '</g>' +
-  '<g class="drop" style="--d:.3s">' + pond + pondRip + '</g>' +
+  '<g class="drop" style="--d:.3s">' + pond + caus + pondRip + '</g>' +
   '<g class="drop" style="--d:.45s">' + shaft + '<g clip-path="url(#h-shaft)"><path class="wave" d="' + wave + '" fill="url(#h-water)" opacity=".92"/>' + bubbles + '</g>' + column + '</g>' +
   '<a class="hot drop" style="--d:.6s" href="#recorrido" data-journey="1" aria-label="Recorrer el pozo por dentro">' + head + bolts + headRip + riser + elbow + hot('', wx - 0.9, wy + 0.4, 0.6) + '</a>' +
   '<g class="drop" style="--d:.75s">' + pipe + flow + fall + '</g>' +

@@ -1,7 +1,7 @@
 /**
  * Prueba del formulario de cotización: validación, estado mailto (sin endpoint) y estados de éxito
  * y error con un endpoint simulado (la petición se intercepta; no sale de la máquina).
- * Uso: node scripts/qa/form.mjs [url] [salida] [navegador: chromium|firefox|webkit]
+ * Uso: node scripts/qa/formulario.mjs [url] [salida] [navegador: chromium|firefox|webkit]
  */
 import { mkdir } from 'node:fs/promises';
 import { chromium, firefox, webkit } from 'playwright';
