@@ -22,7 +22,7 @@ const check = (name, ok) =>
 async function open(endpointStatus) {
   // Navegador nuevo por escenario (visita nueva): WebKit comparte la caché en memoria entre contextos
   // y marcaría las fuentes precargadas como no usadas.
-  const browser = await engine.launch();
+  const browser = await engine.launch(engine === chromium ? { executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] } : {});
   const context = await browser.newContext({
     viewport: { width: 1280, height: 900 },
   });

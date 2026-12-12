@@ -9,7 +9,7 @@ const part = (I: Iso, id: string, label: string, ex: [number, number, number], i
 };
 
 export function loggerScene(): Built {
-  const I = new Iso(30, 215, 135);
+  const I = new Iso(30, 215, 175);
   const qr = qrCells(13, 5);
   // Etiqueta con QR en la cara frontal de la puerta (plano y = 1.3)
   const y = 1.3, x0 = 0.35, z0 = 0.45, cell = 0.075;
@@ -20,7 +20,7 @@ export function loggerScene(): Built {
   }
   const [lx, ly] = I.p(0.3, y, 1.95);
   qrSvg += '<text aria-hidden="true" transform="matrix(0.866 0.5 0 1 ' + lx.toFixed(1) + ' ' + ly.toFixed(1) + ')" font-size="7" font-weight="700" fill="#16264a" font-family="Lato, sans-serif">CÓDIGO DGA</text>';
-  const [bx, by] = I.p(1.7, y, 2.8);
+  const [bx, by] = I.p(1.55, y, 3.45);
   const brand = '<text aria-hidden="true" transform="matrix(0.866 0.5 0 1 ' + bx.toFixed(1) + ' ' + by.toFixed(1) + ')" font-size="9" font-weight="900" fill="#203562" font-family="Lato, sans-serif">SMART HYDRO</text>';
   let traces = '';
   for (let k = 0; k < 6; k++) traces += '<path d="' + I.path([[0.55, 0.76, 1.8 + k * 0.3], [1 + (k % 3) * 0.4, 0.76, 1.8 + k * 0.3], [1.2 + (k % 3) * 0.4, 0.76, 2 + k * 0.3]]) + '" stroke="#cccf07" stroke-width=".9" fill="none" opacity=".75"/>';
