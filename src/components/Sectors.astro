@@ -23,7 +23,9 @@ const scene = sectorsScene();
 </section>
 <script>
   import { init } from '../scripts/sectors';
+  import { initSectors3D } from '../scripts/sec3d';
   init();
+  initSectors3D();
 </script>>
 <style>
   .sec-s { background: #e9edf5; overflow: clip; }
@@ -36,7 +38,11 @@ const scene = sectorsScene();
   .sec-s__ic { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: .7rem; background: #fff; border: 1px solid var(--c-line); box-shadow: 0 3px 0 #dfe5ef; color: var(--c-navy); }
   .sec-s__ic :global(.iso-icon) { width: 1.8rem; height: 1.8rem; }
   .sec-s__list span { font-size: .9rem; }
-  .sec-s__map { margin: 0; }
+  .sec-s__map { margin: 0; position: relative; }
+  .sec-s__map :global(.sec-s__3d) { position: absolute; inset: -6%; opacity: 0; transition: opacity 600ms var(--ease); }
+  .sec-s__map :global(.sec-s__3d canvas) { display: block; width: 100%; height: 100%; cursor: grab; }
+  .sec-s__map.is-3d :global(.sec-s__3d) { opacity: 1; }
+  .sec-s__map.is-3d > svg { visibility: hidden; }
   .sec-s__map svg { width: 100%; height: auto; overflow: visible; }
   .sec-s :global(.sec) { transition: transform var(--dur-2) var(--ease), filter var(--dur-2); cursor: default; outline: none; }
   .sec-s :global(.sec:is(:hover, :focus-visible)) { transform: translateY(-8px); filter: drop-shadow(0 10px 8px rgba(22,38,74,.25)); }

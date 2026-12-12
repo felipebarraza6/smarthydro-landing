@@ -73,7 +73,9 @@ const cases = [
 
 <script>
   import { initOps } from '../scripts/ops';
+  import { initOps3D } from '../scripts/ops3d';
   initOps();
+  initOps3D();
 </script>
 
 <style>
@@ -96,6 +98,10 @@ const cases = [
   .ops__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--grid-gap); align-items: start; }
   .ops__stage { position: relative; border-radius: var(--radius-xl); background: #f7f8fb; border: 1px solid var(--c-line); padding: var(--space-5); }
   .ops__stage svg { width: 100%; height: auto; }
+  .ops__stage :global(.ops__3d) { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; opacity: 0; transition: opacity 600ms var(--ease); }
+  .ops__stage :global(.ops__3d canvas) { display: block; width: 100%; height: 100%; cursor: grab; }
+  .ops__stage.is-3d :global(.ops__3d) { opacity: 1; }
+  .ops__stage.is-3d > svg { visibility: hidden; }
   .ops__status { position: absolute; top: 1rem; left: 1rem; display: flex; gap: .5rem; align-items: center; padding: .4rem .8rem; border-radius: 99px; background: #fff; box-shadow: var(--shadow-soft); font-weight: 500; color: var(--c-ink); font-size: .875rem; transition: background var(--dur-2); }
   .ops__dot { width: .6rem; height: .6rem; border-radius: 50%; background: #2f9e57; }
   .ops__ticket { position: absolute; right: 1rem; top: 1rem; display: grid; padding: .7rem 1rem; border-radius: .9rem; background: #16264a; color: #fff; box-shadow: 0 20px 40px -18px rgba(22,38,74,.6); opacity: 0; transform: translateY(-10px) rotateX(30deg); transition: opacity var(--dur-2), transform var(--dur-3) var(--ease); }

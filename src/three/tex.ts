@@ -20,9 +20,9 @@ const once = (k: string, f: () => THREE.Texture) => { let t = cache.get(k); if (
 
 export const grassTex = () => once('grass', () => {
   const [c, x] = canvas();
-  x.fillStyle = '#86b294'; x.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 9; i++) { const g = x.createRadialGradient(rnd() * 256, rnd() * 256, 0, rnd() * 256, rnd() * 256, 60 + rnd() * 60); g.addColorStop(0, hsl(105 + rnd() * 30, 30, 45 + rnd() * 15, 0.14)); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); }
-  for (let i = 0; i < 5000; i++) { x.fillStyle = hsl(95 + rnd() * 40, 25 + rnd() * 20, 35 + rnd() * 30, 0.5); const px = rnd() * 256, py = rnd() * 256; x.fillRect(px, py, 1, 2 + rnd() * 3); }
+  x.fillStyle = '#4a8445'; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 9; i++) { const g = x.createRadialGradient(rnd() * 256, rnd() * 256, 0, rnd() * 256, rnd() * 256, 60 + rnd() * 60); g.addColorStop(0, hsl(95 + rnd() * 30, 45, 35 + rnd() * 15, 0.16)); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); }
+  for (let i = 0; i < 5000; i++) { x.fillStyle = hsl(90 + rnd() * 35, 40 + rnd() * 20, 28 + rnd() * 24, 0.55); const px = rnd() * 256, py = rnd() * 256; x.fillRect(px, py, 1, 2 + rnd() * 3); }
   return toTex(c);
 });
 export const soilTex = (base: string, hue: number) => once('soil' + base, () => {
@@ -95,7 +95,7 @@ const rep = (t: THREE.Texture, a: number, b: number) => { const n = t.clone(); n
 
 /** Fábrica de materiales premium. Cada llamada devuelve un material nuevo (el resaltado no se contagia). */
 export const M = {
-  grass: (r = [3, 1]) => new THREE.MeshStandardMaterial({ map: rep(grassTex(), r[0], r[1]), bumpMap: rep(grassTex(), r[0], r[1]), bumpScale: 0.6, roughness: 0.95 }),
+  grass: (r = [3, 1]) => new THREE.MeshStandardMaterial({ map: rep(grassTex(), r[0], r[1]), bumpMap: rep(grassTex(), r[0], r[1]), bumpScale: 0.6, roughness: 0.95, envMapIntensity: 0.35 }),
   soil: (base: string, hue: number, r = [3, 1]) => new THREE.MeshStandardMaterial({ map: rep(soilTex(base, hue), r[0], r[1]), bumpMap: rep(soilTex(base, hue), r[0], r[1]), bumpScale: 0.8, roughness: 1 }),
   rock: (r = [3, 1]) => new THREE.MeshStandardMaterial({ map: rep(rockTex(), r[0], r[1]), bumpMap: rep(rockTex(), r[0], r[1]), bumpScale: 1, roughness: 0.92 }),
   metal: (color = 0xffffff, rough = 0.32) => new THREE.MeshStandardMaterial({ color, map: brushedTex(), roughnessMap: brushedTex(), metalness: 0.88, roughness: rough }),

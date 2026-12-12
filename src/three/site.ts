@@ -13,9 +13,10 @@ export const COL = {
 
 export type Focus = { t: [number, number, number]; d: number; az: number; pol: number };
 type Part = { id: string; g: THREE.Group; ex: THREE.Vector3; mats: THREE.MeshStandardMaterial[]; kids: { o: THREE.Object3D; base: THREE.Vector3; ex: THREE.Vector3 }[]; clones: Map<THREE.Material, THREE.Material> };
-export type Built = { root: THREE.Group; parts: Map<string, Part>; lines: THREE.Line[]; hot: THREE.Sprite[]; water: THREE.Mesh[]; tick?: (now: number) => void };
+export type Built = { root: THREE.Group; parts: Map<string, Part>; lines: THREE.Line[]; hot: THREE.Sprite[]; water: THREE.Mesh[]; tick?: (now: number) => void; set?: (k: string, v: string) => void };
 export type ViewerOpts = {
-  mode: 'recorrido' | 'hero' | 'equip' | 'tx';
+  mode: 'recorrido' | 'hero' | 'equip' | 'tx' | 'ops' | 'sec';
+  ids?: string[]; names?: string[];
   kind?: 'logger' | 'caudalimetro' | 'pozo';
   steps?: string[]; shiftX?: number; shiftY?: number;
 };
@@ -28,21 +29,26 @@ const FOCUS: Record<string, Focus> = {
   columna: { t: [3.2, -3.2, 0.3], d: 21, az: 32, pol: 78 },
   cabezal: { t: [3.2, 0.6, -0.2], d: 12, az: 42, pol: 60 },
   caudalimetro: { t: [1.3, 1.1, 0], d: 12.5, az: 30, pol: 62 },
-  logger: { t: [0.2, 2.1, -2.3], d: 14, az: 58, pol: 66 },
+  logger: { t: [0.2, 1.9, -2.4], d: 19, az: 20, pol: 56 },
   senal: { t: [-1.8, 2.2, -1.6], d: 25, az: 30, pol: 62 },
   hero: { t: [0, -1.6, 0], d: 33, az: 38, pol: 60 },
   tx: { t: [0, 2.2, -0.3], d: 24, az: 24, pol: 64 },
+  ops: { t: [0.1, 0.9, 0.2], d: 15.5, az: 26, pol: 60 },
+  sec: { t: [0, 0.4, 0], d: 27, az: 20, pol: 54 },
   desarme: { t: [0, -0.5, 0], d: 44, az: 36, pol: 64 },
 };
 
 function label(text: string, bg = '#16264a', fg = '#ffffff') {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 96;
-  const x = c.getContext('2d')!;
-  x.fillStyle = bg; x.beginPath(); x.roundRect(4, 4, 248, 88, 44); x.fill();
+  const c = document.createElement('canvas'); c.height = 96;
+  let x = c.getContext('2d')!;
+  x.font = '700 44px Lato, system-ui, sans-serif';
+  c.width = Math.max(256, Math.ceil(x.measureText(text).width) + 72);
+  x = c.getContext('2d')!;
+  x.fillStyle = bg; x.beginPath(); x.roundRect(4, 4, c.width - 8, 88, 44); x.fill();
   x.strokeStyle = '#cccf07'; x.lineWidth = 4; x.stroke();
-  x.fillStyle = fg; x.font = '700 44px Lato, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 128, 50);
+  x.fillStyle = fg; x.font = '700 44px Lato, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, c.width / 2, 50);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t })); s.scale.set(1.9, 0.71, 1); s.renderOrder = 10;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t })); s.scale.set(1.9 * (c.width / 256), 0.71, 1); s.renderOrder = 10;
   return s;
 }
 function ringSprite() {
@@ -326,6 +332,129 @@ export function buildTx(): Built {
   return { root, parts, lines, hot: [], water, tick };
 }
 
+
+/** Operación y SLA: punto con caudalímetro y logger cuyo estado sigue la fase del caso; la camioneta llega en la visita a terreno. */
+export function buildOps(): Built {
+  const { root, parts, part, mesh, water } = builder();
+  const metal = M.metal(0xdfe6f0), metalD = M.metal(0x9aa8bf, 0.38);
+  const b = part('base', [0, 0, 0]);
+  mesh(b, box(10, 0.5, 6.4, 0.12), M.concrete([4, 2]), 0, -0.25, 0);
+  mesh(b, box(9.6, 0.06, 6.0, 0.03), M.grass([4, 2.4]), 0, 0.03, 0);
+  mesh(b, box(9.6, 0.02, 1.1), M.concrete([6, 1]), 0, 0.07, 2.35);
+  mesh(b, box(3.0, 0.04, 2.2, 0.02), M.matte(0x4f7d4a, 0.9), -2.9, 0.07, -0.6);
+  for (let i = 0; i < 6; i++) mesh(b, box(2.8, 0.08, 0.12), M.matte(0x3f6b3c, 0.9), -2.9, 0.12, -1.5 + i * 0.36);
+  // Cabezal, cañería y caudalímetro
+  mesh(b, box(1.2, 0.2, 1.2, 0.04), M.concrete([1, 1]), 2.6, 0.1, -0.6);
+  mesh(b, cyl(0.42, 0.12, 40), metal, 2.6, 0.26, -0.6);
+  mesh(b, cyl(0.1, 0.7, 24), metalD, 2.6, 0.6, -0.6);
+  mesh(b, X(cyl(0.1, 3.4, 24)), metalD, 0.95, 0.9, -0.6);
+  mesh(b, X(cyl(0.26, 0.6, 40)), M.paint(COL.navy, 0.3), 1.4, 0.9, -0.6);
+  flange(mesh, b, 1.08, 0.9, -0.6, 0.34, metal); flange(mesh, b, 1.72, 0.9, -0.6, 0.34, metal);
+  mesh(b, box(0.4, 0.22, 0.3, 0.04), M.paint(0xffffff), 1.4, 1.26, -0.6);
+  mesh(b, box(0.28, 0.02, 0.18), M.emissive(COL.night, COL.accent, 0.6), 1.4, 1.38, -0.6);
+  const flow = [0, 1, 2, 3].map(() => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), M.emissive(COL.waterL, COL.water, 1)); b.g.add(d); return d; });
+  // Logger con baliza de estado
+  mesh(b, cyl(0.06, 2.6, 16), metalD, 0.2, 1.3, -1.9);
+  mesh(b, box(0.7, 0.9, 0.32, 0.04), M.paint(0xffffff), 0.2, 1.3, -1.7);
+  mesh(b, box(1.1, 0.05, 0.75, 0.02).rotateX(-0.55), M.solar(), 0.2, 2.7, -1.9);
+  mesh(b, cyl(0.02, 0.7, 8), M.plastic(COL.night), 0.55, 3.0, -2.0);
+  const beaconM = new THREE.MeshStandardMaterial({ color: 0x2f9e57, emissive: 0x2f9e57, emissiveIntensity: 1.2, roughness: 0.3 });
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 14), beaconM); beacon.position.set(0.55, 3.42, -2.0); b.g.add(beacon);
+  const ringM = new THREE.MeshBasicMaterial({ color: 0x2f9e57, transparent: true, opacity: 0.5, side: THREE.DoubleSide });
+  const rings = [0, 1].map(() => { const r = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.015, 6, 40), ringM); r.position.copy(beacon.position); b.g.add(r); return r; });
+  // Camioneta de terreno
+  const tr = part('camioneta', [0, 0, 0]);
+  const tg = tr.g;
+  mesh(tr, box(1.0, 0.55, 0.95, 0.08), M.paint(0xffffff, 0.3), 0.9, 0.55, 0);
+  mesh(tr, box(1.3, 0.35, 0.95, 0.06), M.paint(0xffffff, 0.3), -0.25, 0.45, 0);
+  mesh(tr, box(0.05, 0.3, 0.8), M.glass(0.7), 1.41, 0.65, 0);
+  mesh(tr, box(2.3, 0.08, 0.97), M.paint(COL.accent, 0.35), 0.3, 0.32, 0);
+  mesh(tr, box(0.5, 0.35, 0.5, 0.04), M.paint(COL.accent, 0.4), -0.35, 0.8, 0);
+  for (const [x, z] of [[0.85, 0.48], [0.85, -0.48], [-0.6, 0.48], [-0.6, -0.48]]) mesh(tr, cyl(0.2, 0.14, 24).rotateX(Math.PI / 2), M.plastic(0x1a1f2b, 0.7), x, 0.2, z);
+  tg.position.set(-8, 0.07, 2.35);
+  const st = { phase: 'ok', flow: true, tx: -8 };
+  const col = (p: string) => (p === 'fail' ? 0xa3322f : p === 'field' ? 0xe0a020 : 0x2f9e57);
+  const pipeA = new THREE.Vector3(2.6, 0.9, -0.6), pipeB = new THREE.Vector3(-0.7, 0.9, -0.6);
+  const set = (k: string, v: string) => {
+    if (k === 'phase') { st.phase = v; const c = col(v); beaconM.color.setHex(c); beaconM.emissive.setHex(c); ringM.color.setHex(c); st.tx = v === 'field' ? -1.2 : v === 'done' ? 6 : -8; }
+    if (k === 'flow') st.flow = v === '1';
+  };
+  let lastT = 0;
+  const tick = (now: number) => {
+    const dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0; lastT = now;
+    rings.forEach((r, i) => { const k = ((now / 1600) + i / 2) % 1; r.scale.setScalar(1 + k * 2.2); (r.material as THREE.MeshBasicMaterial).opacity = st.phase === 'fail' ? 0 : 0.5 * (1 - k); });
+    beaconM.emissiveIntensity = st.phase === 'fail' ? 0.6 + 0.6 * Math.abs(Math.sin(now / 250)) : 1.1;
+    flow.forEach((d, i) => { d.visible = st.flow; d.position.lerpVectors(pipeA, pipeB, ((now / 1400) + i / 4) % 1); });
+    const x = tg.position.x; let nx = x + Math.sign(st.tx - x) * Math.min(Math.abs(st.tx - x), dt * 4);
+    if (st.tx === -8 && x > 5.5) nx = -8;
+    tg.position.x = nx; tg.visible = nx > -5.2 && nx < 5.2;
+  };
+  return { root, parts, lines: [], hot: [], water, tick, set };
+}
+
+/** Sectores: seis islas con su escena alrededor de Ikolu. */
+export function buildSectors(ids: string[], names: string[]): Built {
+  const { root, parts, part, mesh, water } = builder();
+  const metal = M.metal(0xdfe6f0), metalD = M.metal(0x9aa8bf, 0.38);
+  const c = part('ikolu', [0, 0, 0]);
+  for (let i = 0; i < 3; i++) mesh(c, box(1.3, 0.42, 1.3, 0.05), M.paint(COL.navy, 0.3), 0, 0.25 + 0.48 * i, 0);
+  mesh(c, box(1.32, 0.03, 1.32), M.emissive(COL.accent, COL.accent, 0.8), 0, 1.43, 0);
+  const lk = label('Ikolu'); lk.position.set(0, 2.2, 0); c.g.add(lk);
+  const lines: THREE.Line[] = [];
+  let blades: THREE.Group | null = null;
+  ids.forEach((id, i) => {
+    const a = (i / ids.length) * Math.PI * 2 + 0.3, R = 4.6;
+    const x = Math.cos(a) * R, z = Math.sin(a) * R;
+    const p = part(id, [0, 0, 0]);
+    mesh(p, box(2.7, 0.35, 2.7, 0.1), M.concrete([1, 1]), x, -0.17, z);
+    mesh(p, box(2.55, 0.05, 2.55, 0.03), M.grass([1, 1]), x, 0.03, z);
+    const at = (dx: number, dz: number) => [x + dx, z + dz] as const;
+    if (id === 'sanitarias') {
+      const [tx, tz] = at(-0.4, -0.2);
+      for (const [lx, lz] of [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]]) mesh(p, cyl(0.04, 1.3, 8), metalD, tx + lx, 0.65, tz + lz);
+      mesh(p, cyl(0.55, 0.7, 40), M.paint(0xe8f2fb, 0.35), tx, 1.65, tz);
+      mesh(p, new THREE.ConeGeometry(0.58, 0.3, 40), M.paint(COL.water, 0.35), tx, 2.15, tz);
+      const [hx, hz] = at(0.6, 0.5); mesh(p, box(0.7, 0.5, 0.6, 0.04), M.paint(0xffffff), hx, 0.3, hz);
+    } else if (id === 'industrial') {
+      const [fx, fz] = at(-0.1, 0);
+      mesh(p, box(1.5, 0.8, 1.0, 0.05), M.paint(0xdfe6f0, 0.5), fx, 0.45, fz);
+      for (let k = 0; k < 3; k++) mesh(p, box(0.5, 0.25, 1.0).rotateZ(0.5), M.paint(0xb3c0d6, 0.5), fx - 0.5 + k * 0.5, 0.95, fz);
+      mesh(p, cyl(0.12, 1.6, 20), M.concrete([1, 1]), fx + 0.6, 1.2, fz - 0.3);
+    } else if (id === 'agricola') {
+      for (let k = 0; k < 6; k++) { const [rx, rz] = at(-0.9 + k * 0.36, 0); mesh(p, box(0.2, 0.16, 2.1, 0.04), M.matte(0x3f7a3a, 0.9), rx, 0.12, rz); }
+      const [px, pz] = at(0, -0.9); mesh(p, X(cyl(0.03, 2.2, 8)), metalD, px, 0.6, pz);
+      for (const dx of [-0.9, 0, 0.9]) mesh(p, cyl(0.025, 0.55, 8), metalD, px + dx, 0.3, pz);
+    } else if (id === 'energia') {
+      const [wx, wz] = at(-0.4, 0);
+      mesh(p, new THREE.CylinderGeometry(0.05, 0.1, 2.4, 16), M.paint(0xffffff), wx, 1.2, wz);
+      const hub = new THREE.Group(); hub.position.set(wx, 2.4, wz + 0.12);
+      for (let k = 0; k < 3; k++) { const bl = new THREE.Mesh(box(0.08, 1.0, 0.03, 0.01), M.paint(0xffffff)); bl.position.y = 0.5; const arm = new THREE.Group(); arm.rotation.z = (k / 3) * Math.PI * 2; arm.add(bl); hub.add(arm); bl.castShadow = true; }
+      p.g.add(hub); blades = hub;
+      for (let k = 0; k < 2; k++) { const [sx, sz] = at(0.6, -0.5 + k * 0.7); mesh(p, box(0.8, 0.04, 0.5, 0.01).rotateX(-0.5), M.solar(), sx, 0.35, sz); }
+    } else if (id === 'pesqueras') {
+      for (const [dx, dz] of [[-0.5, -0.4], [0.5, -0.4], [0, 0.55]]) {
+        const [px, pz] = at(dx, dz);
+        mesh(p, new THREE.TorusGeometry(0.42, 0.06, 10, 40).rotateX(Math.PI / 2), M.concrete([1, 1]), px, 0.12, pz);
+        const w = mesh(p, cyl(0.4, 0.04, 40), M.water(false, 0.85), px, 0.1, pz); water.push(w);
+      }
+    } else {
+      const [bx, bz] = at(-0.3, 0.2);
+      for (let k = 0; k < 4; k++) mesh(p, box(0.9, 0.38, 0.9, 0.03), M.concrete([1, 1]), bx, 0.2 + k * 0.4, bz);
+      const [cx, cz] = at(0.7, -0.6);
+      mesh(p, box(0.1, 2.6, 0.1), M.paint(COL.accent, 0.4), cx, 1.3, cz);
+      mesh(p, box(1.6, 0.08, 0.1), M.paint(COL.accent, 0.4), cx - 0.55, 2.55, cz);
+    }
+    const lb = label(names[i], '#ffffff', '#16264a'); lb.position.set(x, 3.0, z); lb.scale.multiplyScalar(0.9); p.g.add(lb);
+    const pts = [new THREE.Vector3(x * 0.68, 0.1, z * 0.68), new THREE.Vector3(x * 0.2, 0.1, z * 0.2)];
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: COL.accent, dashSize: 0.18, gapSize: 0.12 }));
+    l.computeLineDistances(); root.add(l); lines.push(l);
+  });
+  const ground = new THREE.Mesh(new THREE.CylinderGeometry(6.6, 6.6, 0.12, 72), M.concrete([5, 1]));
+  ground.position.y = -0.4; ground.receiveShadow = true; root.add(ground);
+  const tick = (now: number) => { if (blades) blades.rotation.z = now / 700; lines.forEach((l) => ((l.material as THREE.LineDashedMaterial).opacity = 1)); };
+  return { root, parts, lines, hot: [], water, tick };
+}
+
 export function createViewer(host: HTMLElement, opts: ViewerOpts) {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rich = window.innerWidth >= 900;
@@ -353,11 +482,11 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
   scene.add(sun);
   const fill = new THREE.DirectionalLight(0x9fc3ff, 0.45); fill.position.set(10, 4, 8); scene.add(fill);
 
-  const built = opts.mode === 'equip' ? buildEquip(opts.kind ?? 'logger', rich) : opts.mode === 'tx' ? buildTx() : buildSite(opts.mode === 'hero', rich);
+  const built = opts.mode === 'equip' ? buildEquip(opts.kind ?? 'logger', rich) : opts.mode === 'tx' ? buildTx() : opts.mode === 'ops' ? buildOps() : opts.mode === 'sec' ? buildSectors(opts.ids ?? [], opts.names ?? []) : buildSite(opts.mode === 'hero', rich);
   const { root, parts, hot, water } = built;
   scene.add(root);
   const focusMap: Record<string, Focus> = { ...FOCUS };
-  if (opts.mode === 'equip' || opts.mode === 'tx') {
+  if (opts.mode === 'equip' || opts.mode === 'tx' || opts.mode === 'ops' || opts.mode === 'sec') {
     if (opts.mode === 'equip') {
     // Encuadre automático desde la esfera envolvente; piso que recibe sombra suave (oclusión de contacto).
     const sph = new THREE.Box3().setFromObject(root).getBoundingSphere(new THREE.Sphere());
@@ -375,9 +504,9 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
     floor.rotation.x = -Math.PI / 2; floor.position.y = sph.center.y - sph.radius * 0.95; floor.receiveShadow = true; scene.add(floor);
     }
     sun.position.set(-3, 14, 5);
-    const sb = opts.mode === 'tx' ? 8 : 6;
+    const sb = opts.mode === 'equip' ? 6 : 8;
     Object.assign(sun.shadow.camera, { left: -sb, right: sb, top: sb, bottom: -sb });
-    scene.environmentIntensity = 0.8;
+    scene.environmentIntensity = opts.mode === 'equip' ? 0.8 : 0.5;
   }
   const pickables: THREE.Object3D[] = [];
   root.traverse((o) => { if ((o as THREE.Mesh).isMesh || (o as THREE.Sprite).isSprite) pickables.push(o); });
@@ -393,7 +522,9 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
   const steps = opts.steps ?? [];
   const pickOk = (id: string) => opts.mode === 'hero' || opts.mode === 'equip' || steps.includes(id);
   const pickCbs: ((id: string) => void)[] = [];
-  let active = opts.mode === 'hero' ? 'hero' : opts.mode === 'tx' ? 'tx' : opts.mode === 'equip' ? 'fit' : (steps[0] ?? 'pozo');
+  const hoverCbs: ((id: string) => void)[] = [];
+  let hovered = '';
+  let active = opts.mode === 'hero' ? 'hero' : opts.mode === 'tx' || opts.mode === 'ops' || opts.mode === 'sec' ? opts.mode : opts.mode === 'equip' ? 'fit' : (steps[0] ?? 'pozo');
   let exploded = 0, explodeTo = 0, spin = 0;
   let fly: { t0: number; dur: number; fp: THREE.Vector3; ft: THREE.Vector3; tp: THREE.Vector3; tt: THREE.Vector3 } | null = null;
 
@@ -445,7 +576,8 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
     const id = hit(e);
     if (id) { stopIdle(); pickCbs.forEach((cb) => cb(id)); }
   });
-  cv.addEventListener('pointermove', (e) => { if (!e.buttons) cv.style.cursor = hit(e) ? 'pointer' : 'grab'; });
+  cv.addEventListener('pointermove', (e) => { if (e.buttons) return; const id = hit(e) ?? ''; cv.style.cursor = id ? 'pointer' : 'grab'; if (id !== hovered) { hovered = id; hoverCbs.forEach((cb) => cb(id)); } });
+  cv.addEventListener('pointerleave', () => { if (hovered) { hovered = ''; hoverCbs.forEach((cb) => cb('')); } });
 
   const resize = () => {
     const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight);
@@ -506,6 +638,8 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
       run();
     },
     isExploded: () => explodeTo === 1,
+    set: (k: string, v: string) => { built.set?.(k, v); run(); },
+    onHover: (cb: (id: string) => void) => hoverCbs.push(cb),
     show: (id: string, on: boolean) => { const p = parts.get(id); if (p) p.g.visible = on; },
     /** Media vuelta de cámara alrededor del objetivo (Girar vista). */
     turn: () => { stopIdle(); fly = null; spin = Math.PI; run(); },
