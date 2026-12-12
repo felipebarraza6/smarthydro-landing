@@ -1,5 +1,6 @@
 ---
-// Caudal instantáneo frente a caudal promedio: definiciones generales, sin intervalos inventados.
+// Caudal instantáneo frente a caudal promedio. Fórmula verificada con average_flow de core_api_sh:
+// caudal promedio (L/s) = ((total actual - total anterior) / segundos) * 1000.
 const W = 480, H = 220, n = 48;
 const ys: number[] = [];
 let s = 7;
@@ -16,7 +17,7 @@ const ya = y(avg).toFixed(1);
     <header class="section-head">
       <p class="eyebrow" data-reveal>Procesamiento de datos</p>
       <h2 class="h2" id="proc-title" data-reveal style="--reveal-i:1">Caudal instantáneo y caudal promedio</h2>
-      <p class="lead" data-reveal style="--reveal-i:2">Dos formas de ver el mismo bombeo. Una muestra el momento; la otra, lo que realmente se extrajo en el intervalo.</p>
+      <p class="lead" data-reveal style="--reveal-i:2">Dos formas de ver el mismo bombeo. Una muestra el momento; la otra, lo que realmente se extrajo entre dos registros.</p>
     </header>
     <div class="proc__grid">
       <figure class="proc__viz">
@@ -33,16 +34,16 @@ const ya = y(avg).toFixed(1);
             <rect x="22" y="8" width="148" height="22" rx="11" fill="#1d6fae"/><text x="96" y="23" text-anchor="middle" fill="#fff">Caudal instantáneo (L/s)</text>
             <rect x={W - 160} y={Number(ya) - 34} width="138" height="22" rx="11" fill="#16264a"/><text x={W - 91} y={Number(ya) - 19} text-anchor="middle" fill="#cccf07">Caudal promedio (L/s)</text>
           </g>
-          <text x="20" y={H - 8} font-size="11" fill="#5a6478" font-family="Roboto, sans-serif">Inicio del intervalo</text>
-          <text x={W - 20} y={H - 8} font-size="11" fill="#5a6478" text-anchor="end" font-family="Roboto, sans-serif">Fin del intervalo</text>
+          <text x="20" y={H - 8} font-size="11" fill="#5a6478" font-family="Roboto, sans-serif">Registro anterior</text>
+          <text x={W - 20} y={H - 8} font-size="11" fill="#5a6478" text-anchor="end" font-family="Roboto, sans-serif">Registro actual</text>
         </svg>
-        <p class="proc__formula"><span>Caudal promedio</span> = (volumen al final − volumen al inicio) ÷ duración del intervalo</p>
+        <p class="proc__formula"><span>Caudal promedio (L/s)</span> = (volumen actual − volumen anterior, en m³) ÷ segundos entre registros × 1.000</p>
       </figure>
       <div class="proc__cards">
         <article><h3>Caudal instantáneo</h3><p>Lo entrega el caudalímetro en cada lectura, en litros por segundo (L/s). Muestra cómo está bombeando el punto en ese momento y sirve para detectar detenciones o cambios bruscos.</p></article>
-        <article><h3>Caudal promedio</h3><p>Se obtiene del totalizador, que acumula el volumen en metros cúbicos (m³): la diferencia de volumen entre el inicio y el fin del intervalo, dividida por su duración. No depende del instante en que se tomó una lectura.</p></article>
-        <article><h3>Por qué importa para la DGA</h3><p>Lo que se fiscaliza es el agua extraída. Un promedio calculado desde el volumen totalizado representa ese consumo de forma consistente, aunque el caudal instantáneo varíe.</p></article>
-        <article><h3>Cómo valida Ikolu</h3><ul><li>Marca valores fuera de rango y saltos imposibles para revisión.</li><li>Detecta huecos en la serie; al volver la señal, el logger reenvía lo respaldado.</li><li>Si un punto activo pasa 60 horas sin datos, abre un ticket automático Sin señal.</li></ul></article>
+        <article><h3>Caudal promedio</h3><p>Se calcula desde el totalizador, que acumula el volumen en metros cúbicos (m³): la diferencia de volumen entre dos registros consecutivos, dividida por los segundos que pasaron entre ellos (según la hora del logger) y convertida a L/s. Si no hubo consumo, el promedio es cero.</p></article>
+        <article><h3>Por qué importa para la DGA</h3><p>Lo que se fiscaliza es el agua extraída. Un promedio calculado desde el volumen totalizado representa ese consumo de forma consistente, aunque el caudal instantáneo varíe. El caudal que se informa depende del estándar de la obra (mayor, medio o menor).</p></article>
+        <article><h3>Cómo valida Ikolu</h3><ul><li>Descarta saltos del totalizador por reconexión o reinicio y caudales sobre el límite del punto.</li><li>Detecta huecos en la serie; al volver la señal, el logger reenvía lo respaldado.</li><li>Si un punto activo pasa 60 horas sin datos, abre un ticket automático Sin señal.</li></ul></article>
       </div>
     </div>
   </div>

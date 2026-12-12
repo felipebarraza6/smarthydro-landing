@@ -21,6 +21,7 @@ export function sectorsScene() {
   };
   let out = '';
   let labels = '';
+  let links = '';
   const hub = I.p(10, 6.5, 9);
   const order = sectors.map((s, i) => i).sort((a, b) => cells[a][0] + cells[a][1] - cells[b][0] - cells[b][1]);
   order.forEach((i) => {
@@ -35,8 +36,9 @@ export function sectorsScene() {
   sectors.forEach((s, i) => {
     const [x, y] = cells[i];
     const c = I.p(x + 3, y + 3, 0.6);
-    out += '<path class="sec-link" d="M' + c[0].toFixed(1) + ' ' + c[1].toFixed(1) + ' L' + hub[0].toFixed(1) + ' ' + hub[1].toFixed(1) + '" stroke="#203562" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="2 5" fill="none"/>';
+    links += '<path class="sec-link" d="M' + c[0].toFixed(1) + ' ' + c[1].toFixed(1) + ' L' + hub[0].toFixed(1) + ' ' + hub[1].toFixed(1) + '" stroke="#203562" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="2 5" fill="none"/>';
   });
+  out = links + out;
   out += '<g class="sec-hub"><polygon points="' + [[hub[0], hub[1] - 18], [hub[0] + 30, hub[1] - 2], [hub[0], hub[1] + 14], [hub[0] - 30, hub[1] - 2]].map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ') + '" fill="#16264a"/><text x="' + hub[0].toFixed(1) + '" y="' + (hub[1] + 2).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="Lato, sans-serif">Ikolu</text></g>';
   return out + labels;
 }

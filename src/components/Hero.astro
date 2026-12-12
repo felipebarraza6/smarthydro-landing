@@ -58,6 +58,14 @@ const scene = heroScene();
   .hero__live dd { margin: 0; font: 700 1.25rem/1.2 var(--font-display); color: #fff; font-variant-numeric: tabular-nums; }
   .hero__hint { font-size: .875rem; color: var(--c-on-dark-muted); }
   .hero__scene { margin: 0; }
+  @media (max-width: 900px) {
+    .hero { padding-block: calc(var(--header-h) + .5rem) 3rem; align-items: start; }
+    .hero__inner { grid-template-columns: 1fr; gap: var(--space-3); }
+    .hero__scene { order: -1; height: 38svh; display: grid; place-items: center; overflow: visible; margin-bottom: var(--space-6); }
+    .hero__scene svg { height: 100%; width: auto; max-width: 100%; }
+    .hero__copy { gap: var(--space-4); }
+    .hero__hint, .hero__scroll { display: none; }
+  }
   .hero__scene svg { overflow: visible; translate: calc(var(--px, 0) * 10px) calc(var(--py, 0) * 6px); transition: translate .6s var(--ease); }
   .hero__scene :global(.far) { translate: calc(var(--px, 0) * -18px) calc(var(--py, 0) * -8px); transition: translate .8s var(--ease); }
   .hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 60% 45%, transparent 55%, rgba(5, 11, 24, .55) 100%); }

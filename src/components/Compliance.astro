@@ -1,79 +1,50 @@
 ---
-const spots = [
-  { id: 'caudal', x: 18, y: 20, h: 40, c: '#203562', name: 'Caudal y totalizado', norma: 'La Resolución DGA N.º 1.238 exige medir el caudal extraído y el volumen acumulado de cada obra.', sh: 'Instalamos y verificamos caudalímetros en la descarga, cableados al logger.' },
-  { id: 'nivel', x: 58, y: 16, h: 70, c: '#2d4a85', name: 'Nivel freático', norma: 'En captaciones subterráneas, también se debe registrar el nivel del agua subterránea.', sh: 'Sensor de nivel sumergido, calibrado con la profundidad real de la captación.' },
-  { id: 'codigo', x: 30, y: 58, h: 55, c: '#cccf07', name: 'Código de obra', norma: 'Cada medición se asocia al código de la obra entregado por la DGA.', sh: 'El logger lleva la etiqueta con el código y QR, y Ikolu asocia cada dato a su obra.' },
-  { id: 'envio', x: 70, y: 52, h: 95, c: '#3fa7d6', name: 'Transmisión a la DGA', norma: 'Los datos se envían a la DGA con la frecuencia que exige el estándar de la obra (mayor, medio o menor).', sh: 'Envío automático desde Ikolu con comprobante de cada transmisión.' },
-  { id: 'respaldo', x: 14, y: 82, h: 30, c: '#5d6f93', name: 'Respaldo y trazabilidad', norma: 'La información debe estar disponible y ser consistente en el tiempo.', sh: 'Respaldo en el logger y en Ikolu. Si falta una hora, se recupera y se reenvía.' },
-  { id: 'sla', x: 76, y: 84, h: 50, c: '#16264a', name: 'SLA: alertas y tickets', norma: 'Un punto sin datos es un punto fuera de cumplimiento.', sh: 'Detección de desconexiones, alertas, ticket con responsable y respuesta en terreno dentro del SLA.' },
+import { normaScenes } from '../scenes/norma';
+const pieces = [
+  { id: 'caudal', name: 'Caudal y totalizado', norma: 'La Resolución DGA N.º 1.238 exige medir el caudal extraído y el volumen acumulado de cada obra.', sh: 'Instalamos y verificamos caudalímetros en la descarga, cableados al logger.' },
+  { id: 'nivel', name: 'Nivel freático', norma: 'En captaciones subterráneas también se debe registrar el nivel del agua subterránea.', sh: 'Sensor de nivel sumergido, calibrado con la profundidad real de la captación.' },
+  { id: 'codigo', name: 'Código de obra', norma: 'Cada medición se asocia al código de la obra entregado por la DGA.', sh: 'El logger lleva la etiqueta con el código y QR, y Ikolu asocia cada dato a su obra.' },
+  { id: 'envio', name: 'Transmisión a la DGA', norma: 'Los datos se envían a la DGA con la frecuencia que exige el estándar de la obra: mayor, medio o menor.', sh: 'Envío automático desde Ikolu, con comprobante de cada transmisión.' },
+  { id: 'respaldo', name: 'Respaldo y trazabilidad', norma: 'La información debe estar disponible y ser consistente en el tiempo.', sh: 'Respaldo en el logger y en Ikolu. Si falta una hora, se recupera y se reenvía.' },
+  { id: 'sla', name: 'Alertas y tickets con SLA', norma: 'Un punto sin datos es un punto fuera de cumplimiento.', sh: 'Detección de desconexiones, ticket con responsable y respuesta en terreno dentro del SLA.' },
 ];
 ---
-
 <section class="cmp section on-dark" id="cumplimiento" data-theme="dark" aria-labelledby="cmp-title">
   <div class="container">
     <header class="section-head">
       <p class="eyebrow" data-reveal>Cumplimiento normativo</p>
       <h2 class="h2" id="cmp-title" data-reveal style="--reveal-i:1">La norma DGA, pieza por pieza</h2>
-      <p class="lead" data-reveal style="--reveal-i:2">Gire el terreno y toque cada bloque: qué pide la Resolución N.º 1.238 y cómo lo cubrimos con nuestro SLA.</p>
+      <p class="lead" data-reveal style="--reveal-i:2">Seis requisitos de la Resolución N.º 1.238. Para cada uno, qué pide la norma y cómo lo cubrimos.</p>
     </header>
-    <div class="cmp__grid">
-      <div class="cmp__stage" data-lenis-prevent>
-        <div class="cmp__plane" style="--rz:-45deg">
-          {spots.map((s) => (
-            <div class="blk" style={'left:' + s.x + '%;top:' + s.y + '%;--h:' + s.h + 'px;--c:' + s.c}>
-              <span class="f top"></span><span class="f n"></span><span class="f s"></span><span class="f e"></span><span class="f w"></span>
-              <button type="button" class="pin" data-spot={s.id} aria-pressed="false"><span>{s.name}</span></button>
-            </div>
-          ))}
-        </div>
-        <div class="cmp__ctrl">
-          <button type="button" class="cmp__rot" data-rot="-45" aria-label="Girar a la izquierda">&#8634;</button>
-          <button type="button" class="cmp__rot" data-rot="45" aria-label="Girar a la derecha">&#8635;</button>
-        </div>
-      </div>
-      <div class="cmp__card" aria-live="polite">
-        {spots.map((s, i) => (
-          <article data-card={s.id} hidden={i !== 0}>
-            <h3 class="h3">{s.name}</h3>
+    <ol class="cmp__grid">
+      {pieces.map((p, i) => (
+        <li class="cmp__card" data-reveal style={'--reveal-i:' + i}>
+          <div class="cmp__viz"><svg viewBox="0 0 200 150" aria-hidden="true"><Fragment set:html={normaScenes[p.id]()} /></svg></div>
+          <div class="cmp__body">
+            <h3><span class="cmp__n">{String(i + 1).padStart(2, '0')}</span>{p.name}</h3>
             <p class="cmp__lbl">Qué pide la norma</p>
-            <p>{s.norma}</p>
-            <p class="cmp__lbl">Cómo lo resolvemos</p>
-            <p>{s.sh}</p>
-          </article>
-        ))}
-      </div>
-    </div>
+            <p>{p.norma}</p>
+            <p class="cmp__lbl cmp__lbl--ok">Cómo lo resolvemos</p>
+            <p>{p.sh}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
   </div>
 </section>
-
-<script>
-  import { initCmp } from '../scripts/cmp';
-  initCmp();
-</script>
-
 <style>
-  .cmp { background: linear-gradient(180deg, #0f1b33, #16264a); overflow: clip; }
-  .cmp__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--grid-gap); align-items: center; }
-  .cmp__stage { position: relative; height: clamp(22rem, 48vw, 32rem); display: grid; place-items: center; cursor: grab; touch-action: pan-y; user-select: none; }
-  .cmp__stage.is-drag { cursor: grabbing; }
-  .cmp__plane { position: relative; width: min(22rem, 70vw); aspect-ratio: 1; transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(var(--rz)); transition: transform 700ms var(--ease); border-radius: 1.2rem;
-    background: linear-gradient(rgba(213,222,238,.08) 1px, transparent 1px) 0 0/10% 10%, linear-gradient(90deg, rgba(213,222,238,.08) 1px, transparent 1px) 0 0/10% 10%, linear-gradient(135deg, #3d6b56, #2a4d4a);
-    box-shadow: 0 0 0 10px #22304f, 0 60px 80px rgba(0,0,0,.45); }
-  .cmp__stage.is-drag .cmp__plane { transition: none; }
-  .blk { position: absolute; width: 14%; aspect-ratio: 1; translate: -50% -50%; transform-style: preserve-3d; }
-  .f { position: absolute; background: var(--c); }
-  .top { inset: 0; transform: translateZ(var(--h)); filter: brightness(1.25); }
-  .s { left: 0; top: 100%; width: 100%; height: var(--h); transform-origin: top; transform: rotateX(90deg); filter: brightness(.8); }
-  .n { left: 0; bottom: 100%; width: 100%; height: var(--h); transform-origin: bottom; transform: rotateX(-90deg); filter: brightness(.9); }
-  .e { top: 0; left: 100%; height: 100%; width: var(--h); transform-origin: left; transform: rotateY(-90deg); filter: brightness(.7); }
-  .w { top: 0; right: 100%; height: 100%; width: var(--h); transform-origin: right; transform: rotateY(90deg); filter: brightness(.95); }
-  .pin { position: absolute; left: 50%; top: 50%; translate: -50% -100%; transform: translateZ(calc(var(--h) + 6px)) rotateZ(calc(-1 * var(--rz, -45deg))) rotateX(-58deg); transform-origin: bottom center; border: 0; padding: .35rem .7rem; border-radius: 99px; background: rgba(255,255,255,.95); color: #16264a; font-size: .75rem; font-weight: 700; white-space: nowrap; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,.35); min-height: 1.9rem; }
-  .pin[aria-pressed='true'] { background: var(--c-accent); }
-  .cmp__ctrl { position: absolute; bottom: .5rem; right: .5rem; display: flex; gap: .5rem; }
-  .cmp__rot { width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid var(--glass-dark-border); background: var(--glass-dark-bg); color: #fff; font-size: 1.2rem; cursor: pointer; }
-  .cmp__card article { display: grid; gap: var(--space-3); padding: var(--space-6); border-radius: var(--radius-xl); background: rgba(255,255,255,.06); border: 1px solid var(--glass-dark-border); animation: cin .5s var(--ease); }
-  @keyframes cin { from { opacity: 0; transform: translateY(10px); } }
-  .cmp__lbl { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--c-accent); margin-top: var(--space-2); }
-  @media (max-width: 900px) { .cmp__grid { grid-template-columns: 1fr; } }
-  @media (prefers-reduced-motion: reduce) { .cmp__plane, .cmp__card article { transition: none; animation: none; } }
+  .cmp { background: radial-gradient(60% 40% at 80% 0%, rgba(63,167,214,.14), transparent 70%), linear-gradient(180deg, #0f1b33, #16264a); overflow: clip; }
+  .cmp__grid { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+  .cmp__card { display: grid; grid-template-rows: auto 1fr; border-radius: var(--radius-xl); background: linear-gradient(180deg, rgba(45,74,133,.5), rgba(22,38,74,.75)); border: 1px solid var(--glass-dark-border); box-shadow: 0 1px 0 rgba(255,255,255,.1) inset, 0 10px 0 -3px #0b1428, 0 30px 50px -28px rgba(0,0,0,.9); overflow: hidden; transition: transform var(--dur-2) var(--ease), box-shadow var(--dur-2); }
+  .cmp__card:hover { transform: translateY(-4px); box-shadow: 0 1px 0 rgba(255,255,255,.1) inset, 0 14px 0 -3px #0b1428, 0 40px 60px -28px rgba(0,0,0,.9); }
+  .cmp__viz { background: radial-gradient(70% 80% at 50% 40%, rgba(63,167,214,.18), transparent 70%); padding: var(--space-4) var(--space-4) 0; }
+  .cmp__viz svg { display: block; width: 100%; max-width: 15rem; height: auto; margin-inline: auto; overflow: visible; }
+  .cmp__body { display: grid; gap: var(--space-2); align-content: start; padding: var(--space-4) var(--space-5) var(--space-5); }
+  .cmp__body h3 { display: flex; gap: var(--space-3); align-items: baseline; color: #fff; font-family: var(--font-display); font-size: 1.15rem; margin-bottom: var(--space-2); }
+  .cmp__n { color: var(--c-accent); font-size: .85rem; font-weight: 900; letter-spacing: .08em; }
+  .cmp__body p { color: var(--c-on-dark-muted); font-size: .9rem; line-height: 1.5; }
+  .cmp__lbl { font-size: .7rem !important; letter-spacing: .12em; text-transform: uppercase; color: #9fb0cf !important; margin-top: var(--space-2); }
+  .cmp__lbl--ok { color: var(--c-accent) !important; }
+  @media (max-width: 1100px) { .cmp__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .cmp__grid { grid-template-columns: 1fr; gap: var(--space-4); } .cmp__viz svg { max-width: 11rem; } }
 </style>

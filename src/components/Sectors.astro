@@ -1,5 +1,7 @@
 ---
 import { sectorsScene, sectors } from '../scenes/sectors';
+import { isoIcon } from '../lib/isoicons';
+const ic = { sanitarias: 'sanitaria', industrial: 'industrial', agricola: 'agricola', energia: 'energia', pesqueras: 'pesquera', constructoras: 'construccion' } as const;
 const scene = sectorsScene();
 ---
 <section class="sec-s section" id="sectores" data-theme="light" aria-labelledby="sec-title">
@@ -11,7 +13,7 @@ const scene = sectorsScene();
         <p class="lead" data-reveal style="--reveal-i:2">Distintos usos del agua, la misma cadena: medición, transmisión, Ikolu y cumplimiento.</p>
       </header>
       <ul class="sec-s__list">
-        {sectors.map((s) => <li data-sec-item={s.id}><strong>{s.label}</strong><span>{s.d}</span></li>)}
+        {sectors.map((s) => <li data-sec-item={s.id}><span class="sec-s__ic"><Fragment set:html={isoIcon(ic[s.id])} /></span><span><strong>{s.label}</strong><span>{s.d}</span></span></li>)}
       </ul>
     </div>
     <figure class="sec-s__map" data-reveal>
@@ -27,9 +29,12 @@ const scene = sectorsScene();
   .sec-s { background: #e9edf5; overflow: clip; }
   .sec-s__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--grid-gap); align-items: center; }
   .sec-s__list { list-style: none; display: grid; gap: var(--space-2); }
-  .sec-s__list li { display: grid; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border-left: 3px solid transparent; transition: background var(--dur-2), border-color var(--dur-2); }
+  .sec-s__list li { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); align-items: center; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border-left: 3px solid transparent; transition: background var(--dur-2), border-color var(--dur-2); }
   .sec-s__list li.is-on { background: #fff; border-color: var(--c-accent); }
-  .sec-s__list strong { color: var(--c-ink); }
+  .sec-s__list strong { display: block; color: var(--c-ink); }
+  .sec-s__list span span { display: block; }
+  .sec-s__ic { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: .7rem; background: #fff; border: 1px solid var(--c-line); box-shadow: 0 3px 0 #dfe5ef; color: var(--c-navy); }
+  .sec-s__ic :global(.iso-icon) { width: 1.8rem; height: 1.8rem; }
   .sec-s__list span { font-size: .9rem; }
   .sec-s__map { margin: 0; }
   .sec-s__map svg { width: 100%; height: auto; overflow: visible; }
