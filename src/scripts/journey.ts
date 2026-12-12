@@ -79,6 +79,7 @@ export function initJourney() {
     next.disabled = i === n - 1;
     bar.style.setProperty('--p', String((i + 1) / n));
     fly(target(i));
+    window.dispatchEvent(new CustomEvent('journey:step', { detail: i }));
   };
   const range = () => {
     const top = root.getBoundingClientRect().top + window.scrollY;
@@ -104,6 +105,7 @@ export function initJourney() {
     if (e.key === 'ArrowUp' && (e.target as Element).closest('.jr__nav, .jr__rail')) { e.preventDefault(); goTo(Math.max(0, active - 1)); }
   });
   window.addEventListener('journey:start', () => goTo(1));
+  window.addEventListener('journey:go', (e) => goTo((e as CustomEvent<number>).detail));
   let ticking = false;
   window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; onScroll(); }); } }, { passive: true });
   window.addEventListener('resize', () => { if (active >= 0) { cur = target(active); apply(cur); } });

@@ -10,6 +10,7 @@ const data = JSON.stringify(stops.map((s) => ({ c: s.c.map((n) => Math.round(n))
       <title id="jr-svg-t">Captación subterránea en corte isométrico: acuífero, bomba, sensor de nivel, columna, cabezal, caudalímetro, logger y transmisión a Ikolu y la DGA</title>
       <Fragment set:html={svg} />
     </svg>
+    <div class="jr__3d" data-steps={JSON.stringify(stops.map((s) => s.id))}></div>
     <div class="jr__shade" aria-hidden="true"></div>
     <div class="jr__labels" aria-hidden="true"></div>
     <div class="jr__ui container">
@@ -35,6 +36,13 @@ const data = JSON.stringify(stops.map((s) => ({ c: s.c.map((n) => Math.round(n))
           <li><button type="button" data-go={i} aria-current={i === 0 ? 'step' : undefined}><span class="jr__dot"></span><span class="jr__lbl">{s.short}</span></button></li>
         ))}
       </ol>
+      <div class="jr__tools" role="group" aria-label="Controles de la vista 3D">
+        <p class="jr__tip">Arrastre para girar</p>
+        <button type="button" class="jr__btn" data-v3d="explode" aria-pressed="false">Desarmar</button>
+        <button type="button" class="jr__btn" data-v3d="reset">Restablecer vista</button>
+        <button type="button" class="jr__btn" data-v3d="in" aria-label="Acercar">+</button>
+        <button type="button" class="jr__btn" data-v3d="out" aria-label="Alejar">&#8722;</button>
+      </div>
       <div class="jr__bar" aria-hidden="true"><i></i></div>
     </div>
   </div>
@@ -42,13 +50,23 @@ const data = JSON.stringify(stops.map((s) => ({ c: s.c.map((n) => Math.round(n))
 
 <script>
   import { initJourney } from '../scripts/journey';
+  import { initJourney3D } from '../scripts/journey3d';
   initJourney();
+  initJourney3D();
 </script>
 
 <style>
   .jr { position: relative; height: calc(var(--n) * 85svh + 100svh); background: #0b1528; }
   .jr__sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; }
   .jr__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .jr__3d { position: absolute; inset: 0; opacity: 0; transition: opacity 700ms var(--ease); background: radial-gradient(70% 60% at 64% 48%, rgba(63,167,214,.16), transparent 70%); }
+  .jr__3d :global(canvas) { display: block; width: 100%; height: 100%; cursor: grab; }
+  .jr.is-3d .jr__3d { opacity: 1; }
+  .jr.is-3d .jr__svg, .jr.is-3d .jr__labels { visibility: hidden; }
+  .jr__tools { display: none; grid-column: 2 / 4; grid-row: 3; justify-self: end; align-self: end; gap: .5rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .jr.is-3d .jr__tools { display: flex; }
+  .jr__tip { font-size: .8125rem; color: var(--c-on-dark-muted); margin-right: .25rem; }
+  .jr__tools .jr__btn[aria-pressed='true'] { background: var(--c-accent); color: var(--c-deep); border-color: transparent; }
   .jr__shade { position: absolute; inset: 0; pointer-events: none; background:
     radial-gradient(120% 80% at 70% 50%, transparent 40%, rgba(11,21,40,.55) 100%),
     linear-gradient(90deg, rgba(11,21,40,.75) 0%, rgba(11,21,40,0) 42%); }
@@ -110,6 +128,9 @@ const data = JSON.stringify(stops.map((s) => ({ c: s.c.map((n) => Math.round(n))
     .jr__card .h3 { font-size: 1.25rem; }
     .jr__card p:last-child { font-size: .95rem; line-height: 1.5; }
     .jr__bar { display: block; grid-row: 4; }
+    .jr__tools { grid-column: 1; grid-row: 2; align-self: end; justify-self: center; margin-bottom: .5rem; }
+    .jr__tip { display: none; }
+    .jr__tools .jr__btn { min-height: 2.5rem; min-width: 2.5rem; padding: 0 .75rem; font-size: .875rem; }
     .jr__shade { background: linear-gradient(0deg, rgba(11,21,40,.85) 0%, rgba(11,21,40,0) 55%), linear-gradient(180deg, rgba(11,21,40,.7) 0%, rgba(11,21,40,0) 25%); }
   }
   @media (prefers-reduced-motion: reduce) { .jr :global(*), .jr__card { animation: none !important; transition: none !important; } }

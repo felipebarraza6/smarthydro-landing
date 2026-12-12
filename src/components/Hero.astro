@@ -30,6 +30,12 @@ const scene = heroScene();
         <title id="hero-scene-t">Punto de captación subterránea en vista isométrica con caudalímetro, estación de telemetría y transmisión a Ikolu</title>
         <Fragment set:html={scene} />
       </svg>
+      <div class="hero__3d"></div>
+      <div class="hero__tools" role="group" aria-label="Controles de la vista 3D">
+        <button type="button" class="hero__tb" data-h3d="explode" aria-pressed="false">Desarmar</button>
+        <button type="button" class="hero__tb" data-h3d="reset">Restablecer vista</button>
+        <button type="button" class="hero__tb hero__tb--acc" data-h3d="see" hidden>Ver piezas</button>
+      </div>
     </figure>
   </div>
   <a class="hero__scroll" href="#recorrido"><span>{hero.scrollHint}</span><Fragment set:html={iconSvg('arrow-down', 'icon--drop')} /></a>
@@ -37,7 +43,9 @@ const scene = heroScene();
 
 <script>
   import { initHero } from '../scripts/hero';
+  import { initHero3D } from '../scripts/hero3d';
   initHero();
+  initHero3D();
 </script>
 
 <style>
@@ -57,7 +65,16 @@ const scene = heroScene();
   .hero__live dt { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--c-on-dark-muted); }
   .hero__live dd { margin: 0; font: 700 1.25rem/1.2 var(--font-display); color: #fff; font-variant-numeric: tabular-nums; }
   .hero__hint { font-size: .875rem; color: var(--c-on-dark-muted); }
-  .hero__scene { margin: 0; }
+  .hero__scene { margin: 0; position: relative; }
+  .hero__3d { position: absolute; inset: -4% -6%; opacity: 0; transition: opacity 800ms var(--ease); pointer-events: none; }
+  .hero__3d :global(canvas) { display: block; width: 100%; height: 100%; }
+  .hero.is-3d .hero__3d { opacity: 1; pointer-events: auto; }
+  .hero.is-3d .hero__scene > svg { opacity: 0; transition: opacity 600ms var(--ease); pointer-events: none; }
+  .hero__tools { position: absolute; right: 0; bottom: -.5rem; display: none; gap: .5rem; flex-wrap: wrap; justify-content: flex-end; z-index: 2; }
+  .hero.is-3d .hero__tools { display: flex; }
+  .hero__tb { min-height: 2.5rem; padding: 0 .9rem; border-radius: var(--radius-md); border: 1px solid var(--glass-dark-border); background: rgba(15,27,51,.72); color: #fff; font: 500 .875rem var(--font-body); cursor: pointer; }
+  .hero__tb[aria-pressed='true'], .hero__tb--acc { background: var(--c-accent); color: var(--c-deep); border-color: transparent; }
+  .hero__tb[hidden] { display: none; }
   @media (max-width: 900px) {
     .hero { padding-block: calc(var(--header-h) + .5rem) 3rem; align-items: start; }
     .hero__inner { grid-template-columns: 1fr; gap: var(--space-3); }
