@@ -93,7 +93,7 @@ const meter = I.tubeX(7.1, 7.35, wy, pz, pr + 0.16, '#5d6f93', '#9fb0cf') + I.tu
   I.box(7.45, wy - 0.3, pz + 0.3, 0.7, 0.6, 0.7, { top: '#e8edf5', left: '#ffffff', right: '#c9d3e3' });
 const disp = I.poly([[7.52, wy + 0.3, pz + 0.45], [8.08, wy + 0.3, pz + 0.45], [8.08, wy + 0.3, pz + 0.92], [7.52, wy + 0.3, pz + 0.92]], '#0f1b33');
 const [tx, ty] = I.p(7.57, wy + 0.3, pz + 0.6);
-const dispText = '<text aria-hidden="true" class="meter-read" transform="matrix(0.866 0.5 0 1 ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')" font-size="6.5" fill="#cccf07" font-family="monospace">12,4 L/s</text>';
+const dispText = I.poly([[7.58, wy + 0.3, pz + 0.62], [8.02, wy + 0.3, pz + 0.62], [8.02, wy + 0.3, pz + 0.76], [7.58, wy + 0.3, pz + 0.76]], '#cccf07', 'class="led"');
 
 // Estación (poste, panel solar, gabinete, antena)
 const lx = 12.6, ly = 8.4;
@@ -132,7 +132,7 @@ const scene =
   '<g class="drop" style="--d:.15s">' + terr + tree(0.8, 0.8, 1.1, 0.9) + tree(2.2, 0.6, 1.1, 0.7) + tree(4.3, 1.2, 0.6) + tree(12.4, 1.3) + tree(13.2, 2.6, 0, 0.8) + tree(1, 5.6, 0, 0.9) + tree(8.4, 1.4, 0, 0.7) + '</g>' +
   '<g class="drop" style="--d:.3s">' + pond + pondRip + '</g>' +
   '<g class="drop" style="--d:.45s">' + shaft + '<g clip-path="url(#h-shaft)"><path class="wave" d="' + wave + '" fill="url(#h-water)" opacity=".92"/>' + bubbles + '</g>' + column + '</g>' +
-  '<a class="hot drop" style="--d:.6s" href="#equipos" data-equip="caudalimetro" aria-label="Ver el caudalímetro en detalle">' + head + bolts + headRip + riser + elbow + hot('', wx - 0.9, wy + 0.4, 0.6) + '</a>' +
+  '<a class="hot drop" style="--d:.6s" href="#recorrido" data-journey="1" aria-label="Recorrer el pozo por dentro">' + head + bolts + headRip + riser + elbow + hot('', wx - 0.9, wy + 0.4, 0.6) + '</a>' +
   '<g class="drop" style="--d:.75s">' + pipe + flow + fall + '</g>' +
   '<a class="hot drop" style="--d:.9s" href="#equipos" data-equip="caudalimetro" aria-label="Desarmar el caudalímetro">' + meter + disp + dispText + hot('', 7.8, wy, pz + 1.3) + '</a>' +
   '<g class="drop" style="--d:1s">' + cable + '</g>' +

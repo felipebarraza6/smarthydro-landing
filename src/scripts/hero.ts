@@ -26,6 +26,7 @@ export function initHero() {
   });
   io.observe(root);
   if (reduce) svg.pauseAnimations();
+  root.querySelectorAll<SVGAElement>('a[data-journey]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); window.dispatchEvent(new CustomEvent('journey:start')); }));
   root.querySelectorAll<SVGAElement>('a[data-equip]').forEach((a) =>
     a.addEventListener('click', () => window.dispatchEvent(new CustomEvent('equip:open', { detail: a.dataset.equip }))),
   );

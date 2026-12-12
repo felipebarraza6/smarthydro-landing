@@ -39,12 +39,12 @@ export const seo = {
 } as const;
 
 export const nav = [
+  { href: '#recorrido', label: 'El pozo', icon: 'well' },
   { href: '#equipos', label: 'Equipos', icon: 'logger' },
   { href: '#transmision', label: 'Transmisión', icon: 'tower' },
   { href: '#ikolu', label: 'Ikolu', icon: 'cloud' },
   { href: '#operacion', label: 'Operación', icon: 'ticket' },
   { href: '#cumplimiento', label: 'Cumplimiento', icon: 'shield' },
-  { href: '#sectores', label: 'Sectores', icon: 'layers' },
 ] as const;
 
 export const hero = {
@@ -54,7 +54,7 @@ export const hero = {
     'Monitoreo avanzado y cumplimiento normativo en tiempo real. Datos operativos confiables para minería, agricultura, sanitarias e industria.',
   ctaPrimary: 'Solicitar cotización',
   ctaSecondary: 'Ingresar a Ikolu',
-  scrollHint: 'Ver los equipos',
+  scrollHint: 'Recorrer el pozo',
   imageAlt:
     'Pozo de agua en un valle con la cordillera nevada al fondo: cabezal con cañería de descarga, válvula, caudalímetro electromagnético y estación de telemetría IP67 con panel solar; en corte, el pozo con agua.',
 } as const;

@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
+import Journey from '../components/Journey.astro';
 import Equip from '../components/Equip.astro';
 import Transmission from '../components/Transmission.astro';
 import Ikolu from '../components/Ikolu.astro';
@@ -19,6 +20,7 @@ const stats = await loadPublicStats();
   <Header />
   <main id="contenido">
     <Hero />
+    <Journey />
     <Equip />
     <Transmission />
     <Ikolu />
