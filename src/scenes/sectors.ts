@@ -1,8 +1,8 @@
 import { Iso } from '../lib/iso';
 export const sectors = [
-  { id: 'sanitarias', label: 'Sanitarias', d: 'Pozos de agua potable con control continuo de extracción y nivel.' },
+  { id: 'sanitarias', label: 'Sanitarias', d: 'Captaciones de agua potable con control continuo de extracción y nivel.' },
   { id: 'industrial', label: 'Industrial', d: 'Plantas que necesitan caudal confiable y reporte sin intervención.' },
-  { id: 'agricola', label: 'Agrícola', d: 'Riego tecnificado y pozos repartidos en campos extensos.' },
+  { id: 'agricola', label: 'Agrícola', d: 'Riego tecnificado y puntos de captación repartidos en campos extensos.' },
   { id: 'energia', label: 'Energía', d: 'Centrales y proyectos con exigencias de monitoreo ambiental.' },
   { id: 'pesqueras', label: 'Pesqueras', d: 'Pisciculturas con captaciones de agua de uso continuo.' },
   { id: 'constructoras', label: 'Constructoras e inmobiliarias', d: 'Obras y proyectos con derechos de agua que reportar.' },

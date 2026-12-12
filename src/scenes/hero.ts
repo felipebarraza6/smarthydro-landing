@@ -150,7 +150,7 @@ const scene =
   '<g class="drop" style="--d:.15s">' + terr + tree(0.8, 0.8, 1.1, 0.9) + tree(2.2, 0.6, 1.1, 0.7) + tree(4.3, 1.2, 0.6) + tree(12.4, 1.3) + tree(13.2, 2.6, 0, 0.8) + tree(1, 5.6, 0, 0.9) + tree(8.4, 1.4, 0, 0.7) + '</g>' +
   '<g class="drop" style="--d:.3s">' + pond + caus + pondRip + '</g>' +
   '<g class="drop" style="--d:.45s">' + shaft + '<g clip-path="url(#h-shaft)"><path class="wave" d="' + wave + '" fill="url(#h-water)" opacity=".92"/>' + bubbles + '</g>' + column + '</g>' +
-  '<a class="hot drop" style="--d:.6s" href="#recorrido" data-journey="1" aria-label="Recorrer el pozo por dentro">' + head + bolts + headRip + riser + elbow + hot('', wx - 0.9, wy + 0.4, 0.6) + '</a>' +
+  '<a class="hot drop" style="--d:.6s" href="#recorrido" data-journey="1" aria-label="Recorrer la captación por dentro">' + head + bolts + headRip + riser + elbow + hot('', wx - 0.9, wy + 0.4, 0.6) + '</a>' +
   '<g class="drop" style="--d:.75s">' + pipe + flow + fall + '</g>' +
   '<a class="hot drop" style="--d:.9s" href="#equipos" data-equip="caudalimetro" aria-label="Desarmar el caudalímetro">' + meter + disp + dispText + hot('', 7.8, wy, pz + 1.3) + '</a>' +
   '<g class="drop" style="--d:1s">' + cable + '</g>' +

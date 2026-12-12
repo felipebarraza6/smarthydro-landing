@@ -6,7 +6,7 @@ export const modes = [
     id: 'celular',
     label: 'Red celular',
     lead: 'La opción más común. El módem del logger usa una tarjeta SIM y envía los datos por la red de telefonía móvil, como un teléfono.',
-    when: 'Cuando el pozo tiene cobertura celular, aunque sea básica.',
+    when: 'Cuando el punto de captación tiene cobertura celular, aunque sea básica.',
     pros: ['Instalación rápida, sin obras', 'Bajo consumo de energía', 'Costo de operación conocido'],
     note: 'Si la señal cae, el logger guarda los datos y los reenvía cuando vuelve.',
   },

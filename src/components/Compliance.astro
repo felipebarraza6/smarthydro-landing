@@ -1,7 +1,7 @@
 ---
 const spots = [
   { id: 'caudal', x: 18, y: 20, h: 40, c: '#203562', name: 'Caudal y totalizado', norma: 'La Resolución DGA N.º 1.238 exige medir el caudal extraído y el volumen acumulado de cada obra.', sh: 'Instalamos y verificamos caudalímetros en la descarga, cableados al logger.' },
-  { id: 'nivel', x: 58, y: 16, h: 70, c: '#2d4a85', name: 'Nivel freático', norma: 'En pozos, también se debe registrar el nivel del agua subterránea.', sh: 'Sensor de nivel sumergido, calibrado con la profundidad real del pozo.' },
+  { id: 'nivel', x: 58, y: 16, h: 70, c: '#2d4a85', name: 'Nivel freático', norma: 'En captaciones subterráneas, también se debe registrar el nivel del agua subterránea.', sh: 'Sensor de nivel sumergido, calibrado con la profundidad real de la captación.' },
   { id: 'codigo', x: 30, y: 58, h: 55, c: '#cccf07', name: 'Código de obra', norma: 'Cada medición se asocia al código de la obra entregado por la DGA.', sh: 'El logger lleva la etiqueta con el código y QR, y Ikolu asocia cada dato a su obra.' },
   { id: 'envio', x: 70, y: 52, h: 95, c: '#3fa7d6', name: 'Transmisión a la DGA', norma: 'Los datos se envían a la DGA con la frecuencia que exige el estándar de la obra (mayor, medio o menor).', sh: 'Envío automático desde Ikolu con comprobante de cada transmisión.' },
   { id: 'respaldo', x: 14, y: 82, h: 30, c: '#5d6f93', name: 'Respaldo y trazabilidad', norma: 'La información debe estar disponible y ser consistente en el tiempo.', sh: 'Respaldo en el logger y en Ikolu. Si falta una hora, se recupera y se reenvía.' },

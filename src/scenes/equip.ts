@@ -108,7 +108,7 @@ export function meterScene(): Built {
     part(I, 4, 'convertidor', 'Convertidor', [0, 0, 2.9], conv, [-0.85, 0.65, 2.3], -1) +
     part(I, 5, 'brida-out', 'Brida de salida', [1.6, 0, 0], flangeOut, [2.6, 0.9, -0.3], 1);
   const parts: Part[] = [
-    { id: 'brida-in', name: 'Brida de entrada', body: 'Une el caudalímetro a la cañería de descarga del pozo, aguas arriba.', props: [['Unión', 'Apernada'], ['Instalación', 'Tramo recto antes del equipo']] },
+    { id: 'brida-in', name: 'Brida de entrada', body: 'Une el caudalímetro a la cañería de descarga de la captación, aguas arriba.', props: [['Unión', 'Apernada'], ['Instalación', 'Tramo recto antes del equipo']] },
     { id: 'tubo', name: 'Tubo de medición', body: 'Tramo por donde pasa toda el agua de la descarga. Su revestimiento interior aísla el agua del cuerpo metálico.', props: [['Paso', 'Libre, sin partes móviles'], ['Pérdida de carga', 'Prácticamente nula']] },
     { id: 'electrodos', name: 'Electrodos', body: 'Captan el voltaje que induce el agua al pasar por el campo magnético. De esa señal sale el caudal instantáneo.', props: [['Ubicación', 'A ambos lados del tubo'], ['Señal', 'Proporcional a la velocidad']] },
     { id: 'bobina', name: 'Bobinas', body: 'Generan un campo magnético que atraviesa el tubo. El agua en movimiento induce un voltaje proporcional a su velocidad.', props: [['Principio', 'Ley de Faraday'], ['Desgaste', 'Sin piezas que se gasten']] },
@@ -139,11 +139,11 @@ export function wellScene(): Built {
     part(I, 3, 'sensor', 'Sensor de nivel', [-1.6, 1.6, 0.2], sensor, [0.45, 0.1, 2.9], -1) +
     part(I, 4, 'cabezal', 'Cabezal y brida', [0, 0, 1.6], head, [0.9, 0.5, 7.3], 1);
   const parts: Part[] = [
-    { id: 'entubacion', name: 'Entubación y rejilla', body: 'El tubo que reviste el pozo. En la zona del acuífero lleva una rejilla ranurada por donde entra el agua.', props: [['Función', 'Sostener las paredes del pozo'], ['Rejilla', 'En la zona del acuífero']] },
+    { id: 'entubacion', name: 'Entubación y rejilla', body: 'El tubo que reviste la captación. En la zona del acuífero lleva una rejilla ranurada por donde entra el agua.', props: [['Función', 'Sostener las paredes de la captación'], ['Rejilla', 'En la zona del acuífero']] },
     { id: 'bomba', name: 'Bomba sumergible', body: 'Va al fondo, bajo el nivel del agua. Su motor eléctrico impulsa el agua por la columna hasta la superficie.', props: [['Ubicación', 'Bajo el nivel dinámico'], ['Energía', 'Motor eléctrico sumergido']] },
     { id: 'columna', name: 'Columna de impulsión', body: 'La tubería que sube el agua desde la bomba hasta el cabezal. Ese flujo es el que mide el caudalímetro en superficie.', props: [['Recorrido', 'De la bomba al cabezal'], ['Medición', 'Caudalímetro en la descarga']] },
     { id: 'sensor', name: 'Sensor de nivel', body: 'Sonda que cuelga de su cable bajo el nivel del agua y mide la columna de agua sobre ella. El logger la convierte en profundidad.', props: [['Mide', 'Nivel freático'], ['Conexión', 'Cable al logger']] },
-    { id: 'cabezal', name: 'Cabezal y brida', body: 'Sella la boca del pozo. Por el centro sale la columna y por un costado pasa el cable del sensor.', props: [['Función', 'Sellar y sostener'], ['Salidas', 'Columna y cable del sensor']] },
+    { id: 'cabezal', name: 'Cabezal y brida', body: 'Sella la boca de la captación. Por el centro sale la columna y por un costado pasa el cable del sensor.', props: [['Función', 'Sellar y sostener'], ['Salidas', 'Columna y cable del sensor']] },
   ];
   return { svg, parts, viewBox: '0 0 420 470' };
 }

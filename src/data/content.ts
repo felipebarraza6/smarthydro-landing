@@ -32,14 +32,14 @@ export const company = {
 export const seo = {
   title: 'Smart Hydro | Telemetría de aguas subterráneas y cumplimiento MEE DGA',
   description:
-    'Caudalímetros, sensores de nivel y loggers IP67 con transmisión a la DGA (Resolución N.º 1.238). Monitoreo en tiempo real de pozos con la plataforma Ikolu.',
-  ogImageAlt: 'Pozo con caudalímetro en la descarga y estación de telemetría Smart Hydro en un valle andino',
+    'Caudalímetros, sensores de nivel y loggers IP67 con transmisión a la DGA (Resolución N.º 1.238). Monitoreo en tiempo real de puntos de captación con la plataforma Ikolu.',
+  ogImageAlt: 'Punto de captación con caudalímetro en la descarga y estación de telemetría Smart Hydro en un valle andino',
   notFoundTitle: 'Página no encontrada | Smart Hydro',
   notFoundDescription: 'La página que busca no existe o cambió de dirección.',
 } as const;
 
 export const nav = [
-  { href: '#recorrido', label: 'El pozo', icon: 'well' },
+  { href: '#recorrido', label: 'Captación', icon: 'well' },
   { href: '#equipos', label: 'Equipos', icon: 'logger' },
   { href: '#transmision', label: 'Transmisión', icon: 'tower' },
   { href: '#ikolu', label: 'Ikolu', icon: 'cloud' },
@@ -54,15 +54,15 @@ export const hero = {
     'Monitoreo avanzado y cumplimiento normativo en tiempo real. Datos operativos confiables para minería, agricultura, sanitarias e industria.',
   ctaPrimary: 'Solicitar cotización',
   ctaSecondary: 'Ingresar a Ikolu',
-  scrollHint: 'Recorrer el pozo',
+  scrollHint: 'Recorrer el punto de captación',
   imageAlt:
-    'Pozo de agua en un valle con la cordillera nevada al fondo: cabezal con cañería de descarga, válvula, caudalímetro electromagnético y estación de telemetría IP67 con panel solar; en corte, el pozo con agua.',
+    'Punto de captación en un valle con la cordillera nevada al fondo: cabezal con cañería de descarga, válvula, caudalímetro electromagnético y estación de telemetría IP67 con panel solar; en corte, la captación subterránea con agua.',
 } as const;
 
-/** Descenso en el orden físico real: lo que se mide arriba, luego lo que va dentro del pozo. */
+/** Descenso en el orden físico real: lo que se mide arriba, luego lo que va dentro de la captación. */
 export const journey = {
   eyebrow: 'Recorrido',
-  title: 'Así se mide un pozo',
+  title: 'Así se mide un punto de captación',
   intro: 'Del cabezal al fondo: dónde va cada equipo y qué registra.',
   railLabel: 'Etapas del recorrido',
   stageOf: 'de',
@@ -72,17 +72,17 @@ export const journey = {
       short: 'Superficie',
       title: 'En superficie',
       callouts: [
-        { key: 'wellhead', label: 'Cabezal del pozo' },
+        { key: 'wellhead', label: 'Cabezal de la captación' },
         { key: 'logger', label: 'Estación IP67' },
       ],
-      body: 'Cabezal del pozo, cañería de descarga y estación de telemetría IP67 con panel solar. Todo lo que se opera queda a la vista.',
+      body: 'Cabezal de la captación, cañería de descarga y estación de telemetría IP67 con panel solar. Todo lo que se opera queda a la vista.',
     },
     {
       id: 'caudalimetro',
       short: 'Caudalímetro',
       title: 'Caudalímetro en la descarga',
       callouts: [{ key: 'meter', label: 'Caudalímetro electromagnético' }],
-      body: 'Electromagnético, montado en la cañería de descarga a la salida del cabezal. Mide caudal instantáneo y volumen totalizado sin intervenir el pozo.',
+      body: 'Electromagnético, montado en la cañería de descarga a la salida del cabezal. Mide caudal instantáneo y volumen totalizado sin intervenir la captación.',
     },
     {
       id: 'columna',
@@ -106,7 +106,7 @@ export const journey = {
       short: 'Bomba',
       title: 'Bomba sumergible al fondo',
       callouts: [{ key: 'pump', label: 'Bomba sumergible' }],
-      body: 'Sumergida bajo el nivel del agua, en la parte baja del pozo. Impulsa el agua por la columna hasta la descarga.',
+      body: 'Sumergida bajo el nivel del agua, en la parte baja de la captación. Impulsa el agua por la columna hasta la descarga.',
     },
     {
       id: 'senal',
@@ -169,7 +169,7 @@ export const services = {
 
 export const ikoluSection = {
   eyebrow: 'Plataforma',
-  title: 'Ikolu, el centro de control de sus pozos',
+  title: 'Ikolu, el centro de control de sus puntos de captación',
   body: 'Gestión remota 24/7, reportes detallados, alertas programables y conformidad con la norma 1.238 DGA. Visualice, respalde y transmita la información desde un solo lugar.',
   cta: 'Ingresar a Ikolu',
   points: [
@@ -188,7 +188,7 @@ export const howItWorks = {
     {
       id: 'medicion',
       label: 'Medición',
-      detail: 'Caudalímetro en la descarga y sensor de nivel dentro del pozo.',
+      detail: 'Caudalímetro en la descarga y sensor de nivel dentro de la captación.',
     },
     {
       id: 'logger',
@@ -240,7 +240,7 @@ export const statsSection = {
 
 export const quote = {
   eyebrow: 'Cotiza',
-  title: 'Conversemos sobre sus pozos',
+  title: 'Conversemos sobre sus puntos de captación',
   intro: 'Cuéntenos qué necesita medir. Respondemos a la brevedad y la información se mantiene privada.',
   fields: {
     nombre: 'Nombre',
@@ -259,7 +259,7 @@ export const quote = {
     correo: 'nombre@empresa.cl',
     telefono: '+56 9 1234 5678',
     cantidadPuntos: 'Ej.: 3',
-    mensaje: 'Ubicación, profundidad del pozo, equipos actuales…',
+    mensaje: 'Ubicación, profundidad de la captación, equipos actuales…',
   },
   selectPlaceholder: 'Seleccione',
   errors: {
@@ -273,7 +273,7 @@ export const quote = {
     summary: 'Revise los campos marcados.',
   },
   captacionOptions: [
-    { value: 'pozo', label: 'Pozo' },
+    { value: 'pozo', label: 'Punto de captación' },
     { value: 'superficial', label: 'Superficial' },
   ],
   submit: 'Enviar solicitud',
@@ -319,7 +319,7 @@ export const footer = {
 
 export const notFound = {
   code: '404',
-  title: 'Este pozo está seco',
+  title: 'Esta captación está seca',
   body: 'La página que busca no existe o cambió de dirección. Vuelva al inicio o escríbanos si necesita ayuda.',
   cta: 'Volver al inicio',
 } as const;

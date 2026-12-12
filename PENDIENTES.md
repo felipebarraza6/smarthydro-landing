@@ -1,8 +1,11 @@
-# Pendientes
+# Pendientes (v6.3)
 
-- Sectores: algunas líneas del mapa cruzan sobre los bloques; ordenar por profundidad.
-- Ikolu y Cómo funciona: todavía son paneles CSS planos; podrían pasar a escenas isométricas con el mismo material.
-- Recorrido en móvil: revisar que las etiquetas no tapen equipos en las paradas 6 a 8.
-- Hero móvil: la escena queda bajo el pliegue; evaluar una versión recortada arriba del texto.
-- og-image: regenerar con node scripts/brand/og.mjs después de cambios grandes del hero.
-- Formulario: confirmar el endpoint de producción antes de publicar.
+- Desarme en 3D en vivo con rotación de cámara: hoy es isométrico SVG con animación de desarme y piezas clicables; falta el giro de ángulo.
+- "La norma DGA, pieza por pieza": separar cada requisito en tarjetas con volumen propio.
+- Llevar el sistema de diagramación de "Un mismo estándar para cada industria" a todas las secciones y auditar recortes a 1440, 1280 y 390.
+- Ikolu: reemplazar el panel CSS por una escena isométrica.
+- Sectores: algunas líneas del mapa cruzan sobre los bloques.
+- Hero móvil: la escena queda bajo el pliegue.
+- Íconos: nueva familia con trazo y volumen uniformes.
+- Procesamiento de datos: contrastar los textos con la documentación técnica interna antes de publicar.
+- Cómo funciona en móvil: tarjetas en formato compacto horizontal.

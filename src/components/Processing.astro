@@ -1,0 +1,81 @@
+---
+// Caudal instantáneo frente a caudal promedio: definiciones generales, sin intervalos inventados.
+const W = 480, H = 220, n = 48;
+const ys: number[] = [];
+let s = 7;
+for (let i = 0; i < n; i++) { s = (s * 1664525 + 1013904223) >>> 0; ys.push(12.4 + Math.sin(i / 3.2) * 1.6 + Math.sin(i / 1.3) * 0.6 + (s / 4294967296 - 0.5) * 1.2); }
+const avg = ys.reduce((a, b) => a + b, 0) / n;
+const y = (v: number) => H - 30 - ((v - 8) / 9) * (H - 60);
+const x = (i: number) => 20 + (i / (n - 1)) * (W - 40);
+const line = ys.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
+const area = line + 'L' + x(n - 1).toFixed(1) + ' ' + (H - 30) + 'L20 ' + (H - 30) + 'Z';
+const ya = y(avg).toFixed(1);
+---
+<section class="proc section" id="datos" data-theme="light" aria-labelledby="proc-title">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow" data-reveal>Procesamiento de datos</p>
+      <h2 class="h2" id="proc-title" data-reveal style="--reveal-i:1">Caudal instantáneo y caudal promedio</h2>
+      <p class="lead" data-reveal style="--reveal-i:2">Dos formas de ver el mismo bombeo. Una muestra el momento; la otra, lo que realmente se extrajo en el intervalo.</p>
+    </header>
+    <div class="proc__grid">
+      <figure class="proc__viz">
+        <div class="proc__tot" aria-label="Totalizador de ejemplo"><small>Totalizador</small><b><span data-tot>48.213,4</span> m³</b></div>
+        <svg viewBox={'0 0 ' + W + ' ' + H} role="img" aria-labelledby="proc-svg-t">
+          <title id="proc-svg-t">Curva de caudal instantáneo que varía en el tiempo y línea recta del caudal promedio del intervalo</title>
+          <defs><linearGradient id="pr-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fa7d6" stop-opacity=".35"/><stop offset="1" stop-color="#3fa7d6" stop-opacity="0"/></linearGradient></defs>
+          {[0, 1, 2, 3].map((k) => <path d={'M20 ' + (30 + k * 40) + 'H' + (W - 20)} stroke="rgba(32,53,98,.08)"/>)}
+          <path d={area} fill="url(#pr-a)"/>
+          <path id="pr-line" class="proc__line" d={line} fill="none" stroke="#1d6fae" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d={'M20 ' + ya + 'H' + (W - 20)} stroke="#cccf07" stroke-width="3" stroke-dasharray="8 6"/>
+          <circle r="5" fill="#1d6fae" stroke="#fff" stroke-width="2"><animateMotion dur="8s" repeatCount="indefinite"><mpath href="#pr-line"/></animateMotion></circle>
+          <g font-family="Roboto, sans-serif" font-size="12" font-weight="500">
+            <rect x="22" y="8" width="148" height="22" rx="11" fill="#1d6fae"/><text x="96" y="23" text-anchor="middle" fill="#fff">Caudal instantáneo (L/s)</text>
+            <rect x={W - 160} y={Number(ya) - 34} width="138" height="22" rx="11" fill="#16264a"/><text x={W - 91} y={Number(ya) - 19} text-anchor="middle" fill="#cccf07">Caudal promedio (L/s)</text>
+          </g>
+          <text x="20" y={H - 8} font-size="11" fill="#5a6478" font-family="Roboto, sans-serif">Inicio del intervalo</text>
+          <text x={W - 20} y={H - 8} font-size="11" fill="#5a6478" text-anchor="end" font-family="Roboto, sans-serif">Fin del intervalo</text>
+        </svg>
+        <p class="proc__formula"><span>Caudal promedio</span> = (volumen al final − volumen al inicio) ÷ duración del intervalo</p>
+      </figure>
+      <div class="proc__cards">
+        <article><h3>Caudal instantáneo</h3><p>Lo entrega el caudalímetro en cada lectura, en litros por segundo (L/s). Muestra cómo está bombeando el punto en ese momento y sirve para detectar detenciones o cambios bruscos.</p></article>
+        <article><h3>Caudal promedio</h3><p>Se obtiene del totalizador, que acumula el volumen en metros cúbicos (m³): la diferencia de volumen entre el inicio y el fin del intervalo, dividida por su duración. No depende del instante en que se tomó una lectura.</p></article>
+        <article><h3>Por qué importa para la DGA</h3><p>Lo que se fiscaliza es el agua extraída. Un promedio calculado desde el volumen totalizado representa ese consumo de forma consistente, aunque el caudal instantáneo varíe.</p></article>
+        <article><h3>Cómo valida Ikolu</h3><ul><li>Marca valores fuera de rango y saltos imposibles para revisión.</li><li>Detecta huecos en la serie; al volver la señal, el logger reenvía lo respaldado.</li><li>Si un punto activo pasa 60 horas sin datos, abre un ticket automático Sin señal.</li></ul></article>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  const el = document.querySelector<HTMLElement>('[data-tot]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (el && !reduce) {
+    let v = 48213.4, t = 0;
+    const nf = new Intl.NumberFormat('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    new IntersectionObserver(([e]) => {
+      clearInterval(t);
+      if (e.isIntersecting) t = window.setInterval(() => { v += 0.0124 * 8; el.textContent = nf.format(v); }, 1000);
+    }).observe(el);
+  }
+</script>
+<style>
+  .proc { background: linear-gradient(180deg, #e9edf5, var(--c-bg)); }
+  .proc__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--grid-gap); align-items: start; }
+  .proc__viz { position: relative; margin: 0; padding: var(--space-6) var(--space-5) var(--space-5); border-radius: var(--radius-xl); background: #fff; border: 1px solid var(--c-line); box-shadow: 0 1px 0 #fff inset, 0 10px 0 -2px #dfe5ef, 0 30px 60px -30px rgba(22,38,74,.35); }
+  .proc__viz svg { width: 100%; height: auto; margin-top: var(--space-5); }
+  .proc__line { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: prdraw 2.4s var(--ease) .3s forwards; }
+  @keyframes prdraw { to { stroke-dashoffset: 0; } }
+  .proc__tot { position: absolute; top: var(--space-4); right: var(--space-4); display: grid; padding: .5rem .9rem; border-radius: .7rem; background: #0f1b33; color: #cccf07; font-family: ui-monospace, monospace; box-shadow: 0 4px 0 #cccf07; }
+  .proc__tot small { color: var(--c-on-dark-muted); font-family: var(--font-body); font-size: .65rem; letter-spacing: .12em; text-transform: uppercase; }
+  .proc__formula { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--c-bg); font-size: .9rem; color: var(--c-ink); }
+  .proc__formula span { font-weight: 700; }
+  .proc__cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .proc__cards article { padding: var(--space-5); border-radius: var(--radius-lg); background: #fff; border: 1px solid var(--c-line); box-shadow: 0 6px 0 -1px #dfe5ef, var(--shadow-soft); }
+  .proc__cards h3 { font-family: var(--font-display); font-size: 1.05rem; color: var(--c-ink); margin-bottom: var(--space-2); }
+  .proc__cards p, .proc__cards li { font-size: .9rem; line-height: 1.55; color: var(--c-text); }
+  .proc__cards ul { padding-left: 1.1rem; display: grid; gap: .3rem; }
+  @media (max-width: 1000px) { .proc__grid { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .proc__cards { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .proc__line { animation: none; stroke-dashoffset: 0; } }
+</style>

@@ -7,7 +7,7 @@ const data = JSON.stringify(stops.map((s) => ({ c: s.c.map((n) => Math.round(n))
 <section class="jr on-dark" id="recorrido" data-theme="dark" aria-labelledby="jr-title" style={'--n:' + stops.length}>
   <div class="jr__sticky">
     <svg class="jr__svg" viewBox={box.map((n) => Math.round(n)).join(' ')} preserveAspectRatio="xMidYMid slice" data-stops={data} aria-labelledby="jr-svg-t">
-      <title id="jr-svg-t">Pozo en corte isométrico: acuífero, bomba, sensor de nivel, columna, cabezal, caudalímetro, logger y transmisión a Ikolu y la DGA</title>
+      <title id="jr-svg-t">Captación subterránea en corte isométrico: acuífero, bomba, sensor de nivel, columna, cabezal, caudalímetro, logger y transmisión a Ikolu y la DGA</title>
       <Fragment set:html={svg} />
     </svg>
     <div class="jr__shade" aria-hidden="true"></div>
@@ -15,7 +15,7 @@ const data = JSON.stringify(stops.map((s) => ({ c: s.c.map((n) => Math.round(n))
     <div class="jr__ui container">
       <header class="jr__head">
         <p class="eyebrow">Recorrido</p>
-        <h2 class="jr__title" id="jr-title">Así se mide un pozo</h2>
+        <h2 class="jr__title" id="jr-title">Así se mide un punto de captación</h2>
       </header>
       <div class="jr__cards" aria-live="polite">
         {stops.map((s, i) => (

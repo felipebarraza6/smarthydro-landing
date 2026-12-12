@@ -1,47 +1,67 @@
 ---
 import { opsScene } from '../scenes/ops';
 const scene = opsScene();
+const watch = ['Llegada de datos', 'Señal', 'Energía', 'Sensor', 'Configuración', 'Caudal y nivel'];
+const phases = ['ok', 'fail', 'fail', 'fail', 'field', 'done', 'done'];
+const status = ['Operando', 'Incidencia detectada', 'Ticket abierto', 'Diagnóstico remoto', 'Visita a terreno', 'Resuelto', 'Cliente informado'];
+const ticket = ['', '', 'Abierto', 'En diagnóstico', 'En terreno', 'Cerrado', 'Cerrado'];
 const cases = [
-  { id: 'desconexion', label: 'Desconexión de una estación', steps: [
-    { t: 'Detección', time: '00:00', d: 'Ikolu nota que la estación dejó de enviar datos en el horario esperado.' },
-    { t: 'Alerta', time: '00:05', d: 'Se genera una alerta automática al equipo de operaciones y al cliente, si lo configuró.' },
-    { t: 'Ticket', time: '00:10', d: 'Se abre un ticket con el punto, la hora de la última lectura y un responsable asignado, dentro del SLA comprometido.' },
-    { t: 'Resolución', time: 'SLA', d: 'Se diagnostica en remoto o se va a terreno. Al volver la señal, el logger reenvía lo que respaldó y el ticket se cierra con su registro.' },
+  { id: 'desconexion', label: 'Punto sin señal', cat: 'Sin señal', steps: [
+    { t: 'Monitoreo continuo', time: 'Siempre', d: 'Ikolu revisa cada punto: llegada de datos, señal, energía, sensor y configuración.' },
+    { t: 'Detección automática', time: '60 h sin datos', d: 'Un punto con telemetría activa lleva 60 horas sin enviar datos. Se abre un ticket automático en la categoría Sin señal.' },
+    { t: 'Ticket con SLA', time: 'Al abrirse', d: 'El ticket queda asignado a un responsable, con plazo de SLA, el punto, el cliente y la hora de la última lectura.' },
+    { t: 'Diagnóstico remoto', time: 'Primero a distancia', d: 'Se revisa en remoto la señal, la energía, el sensor y la configuración del equipo.' },
+    { t: 'Visita a terreno', time: 'Si hace falta', d: 'Si el remoto no basta, se coordina con el cliente y se repara o reemplaza el equipo en terreno.' },
+    { t: 'Resolución y cierre', time: 'Dentro del SLA', d: 'Vuelven los datos y el ticket se cierra con su diagnóstico y las acciones registradas.' },
+    { t: 'Cliente y DGA', time: 'Al cerrar', d: 'El cliente sigue el estado en Ikolu. Lo respaldado en el logger se recupera y el reporte a la DGA mantiene su continuidad.' },
   ] },
-  { id: 'corte', label: 'Corte de agua en el pozo', steps: [
-    { t: 'Detección', time: '00:00', d: 'El caudal cae a cero fuera del horario habitual de operación.' },
-    { t: 'Alerta', time: '00:02', d: 'Una alerta programable avisa al cliente: puede ser una bomba detenida, un corte eléctrico o una válvula cerrada.' },
-    { t: 'Ticket', time: '00:15', d: 'Si el cliente no lo tiene identificado, se abre un ticket para revisar el equipo y descartar fallas de medición.' },
-    { t: 'Resolución', time: 'SLA', d: 'Se restablece el bombeo y el caudal vuelve. El historial queda en Ikolu y el reporte a la DGA refleja lo ocurrido.' },
+  { id: 'corte', label: 'Corte de agua', cat: 'Caudal en cero', steps: [
+    { t: 'Monitoreo continuo', time: 'Siempre', d: 'El caudal de cada punto se compara con su operación habitual.' },
+    { t: 'Detección', time: 'En minutos', d: 'El caudal cae a cero fuera del horario habitual de operación.' },
+    { t: 'Alerta y ticket', time: 'Al detectar', d: 'Se avisa al cliente. Si no está identificado, se abre un ticket con responsable y SLA.' },
+    { t: 'Diagnóstico remoto', time: 'Primero a distancia', d: 'Se descarta una falla de medición: sensor, energía, señal y configuración.' },
+    { t: 'Visita a terreno', time: 'Si hace falta', d: 'Se revisa la bomba, el tablero o la válvula junto al cliente.' },
+    { t: 'Resolución y cierre', time: 'Dentro del SLA', d: 'Se restablece el bombeo, el caudal vuelve y el ticket se cierra con su registro.' },
+    { t: 'Cliente y DGA', time: 'Al cerrar', d: 'El historial queda en Ikolu y el reporte a la DGA refleja lo ocurrido.' },
   ] },
 ];
 ---
 
-<section class="ops section" id="operacion" data-theme="light" aria-labelledby="ops-title" data-case="desconexion" data-step="0">
+<section class="ops section" id="operacion" data-theme="light" aria-labelledby="ops-title" data-case="desconexion" data-step="0" data-phase="ok" data-phases={phases.join(',')} data-status={status.join('|')} data-ticket={ticket.join('|')}>
   <div class="container">
     <header class="section-head">
       <p class="eyebrow" data-reveal>Operación y SLA</p>
-      <h2 class="h2" id="ops-title" data-reveal style="--reveal-i:1">Detrás de cada dato hay un equipo atento</h2>
-      <p class="lead" data-reveal style="--reveal-i:2">Casos reales de operación: qué pasa desde que algo falla hasta que se resuelve.</p>
+      <h2 class="h2" id="ops-title" data-reveal style="--reveal-i:1">Así trabaja el centro de control</h2>
+      <p class="lead" data-reveal style="--reveal-i:2">Qué vigilamos en cada punto, qué pasa cuando algo falla y cómo se informa al cliente y a la DGA. Elija un caso y avance paso a paso.</p>
     </header>
+    <div class="ops__watch" aria-label="Qué vigila el centro de control">
+      <span class="ops__wlabel">Vigilamos</span>
+      {watch.map((w) => <span class="ops__chip">{w}</span>)}
+    </div>
     <div class="ops__bar">
       <div class="seg" role="group" aria-label="Caso">
-        {cases.map((c, i) => <button type="button" class="seg__btn" data-case-btn={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>{c.label}</button>)}
+        {cases.map((c, i) => <button type="button" class="seg__btn" data-case-btn={c.id} data-cat={c.cat} aria-pressed={i === 0 ? 'true' : 'false'}>{c.label}</button>)}
       </div>
-      <button type="button" class="btn btn--sm ops__play" aria-pressed="true">Pausar</button>
+      <div class="ops__ctrl">
+        <button type="button" class="btn btn--sm ops__nav" data-nav="-1" aria-label="Paso anterior">Anterior</button>
+        <button type="button" class="btn btn--sm ops__nav" data-nav="1" aria-label="Paso siguiente">Siguiente</button>
+        <button type="button" class="btn btn--sm ops__play" aria-pressed="true">Pausar</button>
+      </div>
     </div>
+    <div class="ops__progress" aria-hidden="true"><i></i></div>
     <div class="ops__grid">
       <div class="ops__stage">
         <svg viewBox="0 0 470 330" aria-hidden="true"><Fragment set:html={scene} /></svg>
         <div class="ops__status" aria-hidden="true"><span class="ops__dot"></span><span class="ops__state">Operando</span></div>
-        <div class="ops__ticket" aria-hidden="true"><small>Ticket</small><b>#1042</b><span class="ops__tstate">Abierto</span></div>
+        <div class="ops__ticket" aria-hidden="true"><small>Ticket</small><b>#1042 · <span class="ops__cat">Sin señal</span></b><span class="ops__tstate">Abierto</span><span class="ops__sla">Responsable asignado · SLA en curso</span></div>
+        <div class="ops__client" aria-hidden="true"><small>Cliente</small><b>Ve el estado en Ikolu</b><span>Datos recuperados · Reporte DGA al día</span></div>
       </div>
       {cases.map((c, ci) => (
         <ol class="ops__steps" data-steps={c.id} hidden={ci !== 0} aria-label={c.label}>
           {c.steps.map((s, i) => (
             <li><button type="button" data-step-btn={i} aria-current={i === 0 ? 'step' : undefined}>
               <span class="ops__n">{i + 1}</span>
-              <span><strong>{s.t}</strong><small>{s.time === 'SLA' ? 'Dentro del SLA' : 'T+' + s.time}</small><span class="ops__d">{s.d}</span></span>
+              <span><strong>{s.t}</strong><small>{s.time}</small><span class="ops__d">{s.d}</span></span>
             </button></li>
           ))}
         </ol>
@@ -57,6 +77,19 @@ const cases = [
 </script>
 
 <style>
+  .ops__watch { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-bottom: var(--space-5); }
+  .ops__wlabel { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--c-muted); margin-right: var(--space-2); }
+  .ops__chip { padding: .35rem .8rem; border-radius: 99px; background: #fff; border: 1px solid var(--c-line); box-shadow: 0 3px 0 #dfe5ef; font-size: .85rem; color: var(--c-ink); }
+  .ops__ctrl { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .ops__nav { border: 1px solid var(--c-line-strong); background: #fff; min-height: 2.75rem; }
+  .ops__progress { height: 4px; border-radius: 4px; background: var(--c-line); margin-bottom: var(--space-5); overflow: hidden; }
+  .ops__progress i { display: block; height: 100%; width: var(--p, 14%); background: linear-gradient(90deg, var(--c-navy), var(--c-accent)); transition: width var(--dur-3) var(--ease); }
+  .ops__client { position: absolute; right: 1rem; bottom: 1rem; display: grid; gap: .1rem; padding: .7rem 1rem; border-radius: .9rem; background: #fff; border: 1px solid var(--c-line); box-shadow: 0 6px 0 #cccf07, var(--shadow-soft); color: var(--c-ink); font-size: .85rem; opacity: 0; transform: translateY(10px); transition: opacity var(--dur-2), transform var(--dur-3) var(--ease); }
+  .ops__client small { color: var(--c-muted); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; }
+  .ops__client span { color: var(--c-muted); font-size: .8rem; }
+  .ops[data-step='6'] .ops__client { opacity: 1; transform: none; }
+  .ops__sla { font-size: .72rem; color: var(--c-on-dark-muted); }
+
   .ops { background: linear-gradient(180deg, var(--c-bg), #e9edf5); }
   .ops__bar { display: flex; flex-wrap: wrap; gap: var(--space-4); justify-content: space-between; align-items: center; margin-bottom: var(--space-5); }
   .ops__play { border: 1px solid var(--c-line-strong); background: #fff; min-height: 2.75rem; }
@@ -68,9 +101,9 @@ const cases = [
   .ops__ticket { position: absolute; right: 1rem; top: 1rem; display: grid; padding: .7rem 1rem; border-radius: .9rem; background: #16264a; color: #fff; box-shadow: 0 20px 40px -18px rgba(22,38,74,.6); opacity: 0; transform: translateY(-10px) rotateX(30deg); transition: opacity var(--dur-2), transform var(--dur-3) var(--ease); }
   .ops__ticket small { color: var(--c-on-dark-muted); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; }
   .ops__tstate { font-size: .8rem; color: var(--c-accent); }
-  .ops[data-step='2'] .ops__ticket, .ops[data-step='3'] .ops__ticket { opacity: 1; transform: none; }
-  .ops[data-step='1'] .ops__dot, .ops[data-step='2'] .ops__dot { background: #d9a21b; animation: pulse 1s infinite; }
-  .ops[data-step='0'] .ops__dot { background: #a3322f; }
+  .ops[data-ticket-on] .ops__ticket { opacity: 1; transform: none; }
+  .ops[data-phase='fail'] .ops__dot, .ops[data-phase='field'] .ops__dot { background: #d9a21b; animation: pulse 1s infinite; }
+  .ops[data-step='1'] .ops__dot { background: #a3322f; }
   @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(217,162,27,.25); } }
   .ops__steps { list-style: none; display: grid; gap: var(--space-3); }
   .ops__steps[hidden] { display: none; }
@@ -88,11 +121,11 @@ const cases = [
   @keyframes ops { from { transform: scale(.3); opacity: .9; } to { transform: scale(2); opacity: 0; } }
   .ops :global(.op-x), .ops :global(.op-zero) { opacity: 0; transition: opacity var(--dur-2); }
   .ops :global(.op-van) { transition: transform 1.4s var(--ease); }
-  .ops[data-case='desconexion']:not([data-step='3']) :global(.op-sig) { display: none; }
-  .ops[data-case='desconexion']:not([data-step='3']) :global(.op-x) { opacity: 1; }
-  .ops[data-case='corte']:not([data-step='3']) :global(.op-flow) { opacity: 0; }
-  .ops[data-case='corte']:not([data-step='3']) :global(.op-zero) { opacity: 1; }
-  .ops[data-step='3'] :global(.op-van) { transform: translate(120px, 10px); }
-  @media (max-width: 900px) { .ops__grid { grid-template-columns: 1fr; } }
+  .ops[data-case='desconexion'][data-phase='fail'] :global(.op-sig) { display: none; }
+  .ops[data-case='desconexion'][data-phase='fail'] :global(.op-x) { opacity: 1; }
+  .ops[data-case='corte'][data-phase='fail'] :global(.op-flow) { opacity: 0; }
+  .ops[data-case='corte'][data-phase='fail'] :global(.op-zero) { opacity: 1; }
+  .ops[data-phase='field'] :global(.op-van), .ops[data-phase='done'] :global(.op-van) { transform: translate(120px, 10px); }
+  @media (max-width: 900px) { .ops__grid { grid-template-columns: 1fr; } .ops__ticket { top: auto; bottom: 1rem; left: 1rem; right: auto; } .ops__client { display: none; } }
   @media (prefers-reduced-motion: reduce) { .ops :global(*) { animation: none !important; transition: none !important; } }
 </style>

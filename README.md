@@ -1,4 +1,4 @@
-# SmartHydro: landing isométrica (v6.2)
+# SmartHydro: landing isométrica (v6.3)
 
 Landing estática en Astro para SmartHydro (telemetría de aguas subterráneas). Todas las escenas son SVG isométrico generado **en build** con un motor propio; el navegador solo ejecuta scripts pequeños de interacción. No hay three.js ni WebGL.
 
@@ -43,8 +43,9 @@ Para QA, levante la vista previa en el puerto 4399:
 | Desarme (logger, caudalímetro, pozo) | components/Equip.astro | scenes/equip.ts | scripts/equip.ts |
 | Transmisión | components/Transmission.astro | scenes/tx.ts | scripts/tx.ts |
 | Ikolu | components/Ikolu.astro | (CSS) | |
-| Cómo funciona | components/Infra.astro | (CSS) | scripts/infra.ts |
-| Operación | components/Operations.astro | scenes/ops.ts | scripts/ops.ts |
+| Cómo funciona (cadena de datos) | components/Infra.astro | scenes/infra.ts | |
+| Procesamiento: caudal instantáneo y promedio | components/Processing.astro | (SVG en el componente) | script en el componente |
+| Operación y SLA (centro de control, 7 pasos por caso) | components/Operations.astro | scenes/ops.ts | scripts/ops.ts |
 | Cumplimiento (campo giratorio) | components/Compliance.astro | (CSS 3D) | scripts/cmp.ts |
 | Sectores | components/Sectors.astro | scenes/sectors.ts | scripts/sectors.ts |
 | Cifras, cotización, pie | Stats, QuoteForm, Footer | | scripts/quote-form.ts |
@@ -89,6 +90,7 @@ Con la vista previa en el puerto 4399:
     node scripts/qa/desarme.mjs <carpeta>
     node scripts/qa/formulario.mjs http://127.0.0.1:4399/ <carpeta>
     node scripts/qa/desborde.mjs                               # ancho de página en móvil (debe ser 390)
+    node scripts/qa/secciones.mjs <carpeta> id1,id2               # secciones puntuales a 1440, 1280 y 390
     sh scripts/qa/lighthouse.sh <carpeta>                       # móvil y escritorio, objetivo 90 o más
 
 Los scripts usan Chrome del sistema (/usr/bin/google-chrome); ajuste executablePath si su equipo lo tiene en otra ruta.
@@ -97,5 +99,6 @@ Los scripts usan Chrome del sistema (/usr/bin/google-chrome); ajuste executableP
 
 - Textos en español, sin emojis.
 - El único sistema interno que se nombra es Ikolu.
+- Terminología: "punto de captación" como término principal y "captación subterránea" para la obra; no usar "pozo" en textos visibles.
 - Toda animación respeta prefers-reduced-motion y se pausa fuera de pantalla.
 - Todo control funciona con teclado.

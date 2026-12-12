@@ -1,52 +1,52 @@
 ---
 import { isoIcon } from '../lib/isoicons';
-const layers = [
-  { icon: 'check', t: 'Cumplimiento', d: 'Envío a la DGA con comprobante, reportes diarios a anuales y trazabilidad de cada hora.' },
-  { icon: 'ticket', t: 'Operación y SLA', d: 'Monitoreo continuo, alertas, tickets con responsable y soporte en terreno.' },
-  { icon: 'cloud', t: 'Plataforma Ikolu', d: 'Recepción, validación, respaldo y recuperación de datos faltantes.' },
-  { icon: 'network', t: 'Conectividad', d: 'Red celular, red local o satélite de órbita baja, con respaldo en el logger.' },
-  { icon: 'logger', t: 'Terreno', d: 'Caudalímetro, sensor de nivel y logger IP67 con energía solar.' },
+import { infraScene } from '../scenes/infra';
+const scene = infraScene();
+const steps = [
+  { icon: 'meter', t: 'Medición', d: 'Caudalímetro y sensor de nivel miden en la captación, de forma continua.' },
+  { icon: 'logger', t: 'Logger', d: 'Registra cada lectura con fecha y hora, la respalda en memoria y funciona con energía solar.' },
+  { icon: 'tower', t: 'Transmisión', d: 'Red celular, red local o satélite de órbita baja. Si cae la señal, reenvía lo pendiente.' },
+  { icon: 'cloud', t: 'Plataforma Ikolu', d: 'Recibe, valida y respalda cada dato, y alerta cuando un punto deja de transmitir.' },
+  { icon: 'report', t: 'DGA y cliente', d: 'Envío a la DGA con comprobante, y reportes y alertas para su equipo.' },
 ] as const;
 ---
 <section class="infra section on-dark" id="como-funciona" data-theme="dark" aria-labelledby="infra-title">
-  <div class="container infra__grid">
-    <div class="infra__stack" aria-hidden="true">
-      {layers.map((l, i) => <div class="infra__slab" style={'--i:' + (layers.length - 1 - i)}><span><Fragment set:html={isoIcon(l.icon)} /></span></div>)}
-      <i class="infra__pkt"></i>
-    </div>
-    <div>
-      <header class="section-head">
-        <p class="eyebrow" data-reveal>Cómo funciona</p>
-        <h2 class="h2" id="infra-title" data-reveal style="--reveal-i:1">La infraestructura detrás de cada dato</h2>
-        <p class="lead" data-reveal style="--reveal-i:2">Cinco capas que trabajan juntas para que el dato medido salga del pozo y llegue, completo, a quien lo necesita.</p>
-      </header>
-      <ol class="infra__list">
-        {layers.map((l, i) => <li data-reveal style={'--reveal-i:' + i}><span class="infra__ic"><Fragment set:html={isoIcon(l.icon)} /></span><span><strong>{l.t}</strong>{l.d}</span></li>)}
-      </ol>
-    </div>
+  <div class="container">
+    <header class="section-head infra__head">
+      <p class="eyebrow" data-reveal>Cómo funciona</p>
+      <h2 class="h2" id="infra-title" data-reveal style="--reveal-i:1">La infraestructura detrás de cada dato</h2>
+      <p class="lead" data-reveal style="--reveal-i:2">Cinco etapas que trabajan juntas para que el dato medido salga de la captación y llegue, completo, a la DGA y a su equipo.</p>
+    </header>
+    <figure class="infra__stage">
+      <svg viewBox="0 100 590 330" role="img" aria-labelledby="infra-svg-t"><title id="infra-svg-t">Cadena de datos en cinco etapas: medición, logger, transmisión, plataforma Ikolu, y DGA y cliente</title><Fragment set:html={scene} /></svg>
+    </figure>
+    <ol class="infra__cards">
+      {steps.map((s, i) => (
+        <li data-reveal style={'--reveal-i:' + i}>
+          <span class="infra__n">{i + 1}</span>
+          <span class="infra__ic"><Fragment set:html={isoIcon(s.icon)} /></span>
+          <strong>{s.t}</strong>
+          <p>{s.d}</p>
+        </li>
+      ))}
+    </ol>
   </div>
 </section>
 <style>
-  .infra { background: #0f1b33; overflow: clip; }
-  .infra__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--grid-gap); align-items: center; }
-  .infra__stack { position: relative; height: 30rem; display: grid; place-items: center; }
-  .infra__slab { position: absolute; width: 15rem; aspect-ratio: 1; border-radius: 1.2rem; transform: translateY(calc(var(--i) * -2.2rem + 4rem)) rotateX(60deg) rotateZ(-45deg); background: linear-gradient(135deg, rgba(45,74,133,.95), rgba(22,38,74,.95)); border: 1px solid rgba(213,222,238,.25); box-shadow: 0 1px 0 rgba(255,255,255,.2) inset, 0 18px 0 -6px #0b1428; transition: transform 1.2s var(--ease); display: grid; place-items: center; }
-  .infra:global(.is-open) .infra__slab { transform: translateY(calc(var(--i) * -4.6rem + 9rem)) rotateX(60deg) rotateZ(-45deg); }
-  .infra__slab span { color: #d5deee; --icon-side: rgba(213,222,238,.15); --icon-side2: rgba(213,222,238,.3); rotate: 45deg; }
-  .infra__slab :global(.iso-icon) { width: 4rem; height: 4rem; }
-  .infra__slab:first-child { background: linear-gradient(135deg, #cccf07, #a8ab05); }
-  .infra__slab:first-child span { color: #16264a; --icon-top: #fff; }
-  .infra__pkt { position: absolute; left: 50%; width: 12px; height: 12px; margin-left: -6px; rotate: 45deg; background: var(--c-accent); box-shadow: 0 0 16px var(--c-accent); animation: up 3.5s var(--ease-in-out) infinite; }
-  @keyframes up { from { bottom: 6%; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { bottom: 92%; opacity: 0; } }
-  .infra__list { list-style: none; display: grid; gap: var(--space-4); }
-  .infra__list li { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4); align-items: start; }
-  .infra__list strong { display: block; color: #fff; font-family: var(--font-display); }
-  .infra__ic { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: .8rem; background: rgba(213,222,238,.08); border: 1px solid var(--glass-dark-border); color: #d5deee; --icon-side: rgba(213,222,238,.12); --icon-side2: rgba(213,222,238,.25); }
-  .infra__ic :global(.iso-icon) { width: 2rem; height: 2rem; }
-  @media (max-width: 900px) { .infra__grid { grid-template-columns: 1fr; } .infra__stack { height: 24rem; } .infra__slab { width: 11rem; } }
-  @media (prefers-reduced-motion: reduce) { .infra__slab { transition: none; } .infra__pkt { animation: none; display: none; } }
+  .infra { background: radial-gradient(60% 50% at 50% 30%, rgba(63,167,214,.14), transparent 70%), linear-gradient(180deg, #0f1b33, #13213f); overflow: clip; }
+  .infra__head { max-width: 46rem; }
+  .infra__stage { margin: 0 auto var(--space-6); max-width: 56rem; }
+  .infra__stage svg { width: 100%; height: auto; overflow: visible; }
+  .infra__stage :global(.inf-sig) { transform-box: fill-box; transform-origin: center; animation: infs 2.1s ease-out infinite; animation-delay: var(--sd); opacity: 0; }
+  @keyframes infs { from { transform: scale(.3); opacity: .9; } to { transform: scale(2.4); opacity: 0; } }
+  .infra__cards { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-4); }
+  .infra__cards li { position: relative; display: grid; gap: var(--space-2); align-content: start; padding: var(--space-5); border-radius: var(--radius-lg); background: linear-gradient(180deg, rgba(45,74,133,.45), rgba(22,38,74,.6)); border: 1px solid var(--glass-dark-border); box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 18px 40px -24px rgba(0,0,0,.8); }
+  .infra__cards strong { color: #fff; font-family: var(--font-display); font-size: 1.05rem; }
+  .infra__cards p { color: var(--c-on-dark-muted); font-size: .9rem; line-height: 1.5; }
+  .infra__n { position: absolute; top: var(--space-4); right: var(--space-4); display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--c-accent); color: var(--c-deep); font-weight: 900; font-size: .85rem; }
+  .infra__ic { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: .8rem; background: rgba(213,222,238,.08); border: 1px solid var(--glass-dark-border); color: #d5deee; --icon-side: rgba(213,222,238,.14); --icon-side2: rgba(213,222,238,.28); }
+  .infra__ic :global(.iso-icon) { width: 2.1rem; height: 2.1rem; }
+  @media (max-width: 1100px) { .infra__cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 700px) { .infra__cards { grid-template-columns: 1fr; } .infra__stage { margin-inline: calc(var(--gutter) * -0.5); } }
+  @media (prefers-reduced-motion: reduce) { .infra__stage :global(.inf-sig) { animation: none; } }
 </style>
-<script>
-  import { init } from '../scripts/infra';
-  init();
-</script>>
