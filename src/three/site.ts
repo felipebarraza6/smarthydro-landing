@@ -83,7 +83,6 @@ function builder() {
 const box = (w: number, h: number, d: number, r = 0) => (r > 0 ? new RoundedBoxGeometry(w, h, d, 3, r) : new THREE.BoxGeometry(w, h, d));
 const cyl = (r: number, h: number, s = 40, open = false) => new THREE.CylinderGeometry(r, r, h, s, 1, open);
 const X = (g: THREE.BufferGeometry) => g.rotateZ(Math.PI / 2);
-const Zr = (g: THREE.BufferGeometry) => g.rotateX(Math.PI / 2);
 
 /** Brida con pernos, eje x. */
 function flange(mesh: ReturnType<typeof builder>['mesh'], p: Part, x: number, y: number, z: number, r: number, metal: THREE.Material, ex?: [number, number, number]) {

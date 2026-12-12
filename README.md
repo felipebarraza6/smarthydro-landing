@@ -1,4 +1,4 @@
-# SmartHydro: landing isométrica (v6.5)
+# SmartHydro: landing isométrica (v6.6)
 
 Landing estática en Astro para SmartHydro (telemetría de aguas subterráneas). Todas las escenas son SVG isométrico generado **en build** con un motor propio; el navegador solo ejecuta scripts pequeños de interacción. El hero y el recorrido además tienen una versión 3D real con three.js que se carga de forma diferida (ver "3D con three.js").
 
@@ -40,8 +40,8 @@ Para QA, levante la vista previa en el puerto 4399:
 |---|---|---|---|
 | Hero | components/Hero.astro | scenes/hero.ts (SVG) y three/site.ts (3D) | scripts/hero.ts, scripts/hero3d.ts |
 | Recorrido del punto de captación | components/Journey.astro | scenes/journey.ts (SVG) y three/site.ts (3D) | scripts/journey.ts, scripts/journey3d.ts |
-| Desarme (logger, caudalímetro, captación) con Girar vista | components/Equip.astro | scenes/equip.ts | scripts/equip.ts |
-| Transmisión | components/Transmission.astro | scenes/tx.ts | scripts/tx.ts |
+| Desarme (logger, caudalímetro, captación) con Girar vista | components/Equip.astro | scenes/equip.ts (SVG) y three/site.ts buildEquip (3D) | scripts/equip.ts, scripts/equip3d.ts |
+| Transmisión | components/Transmission.astro | scenes/tx.ts (SVG) y three/site.ts buildTx (3D) | scripts/tx.ts, scripts/tx3d.ts |
 | Ikolu | components/Ikolu.astro | (CSS) | |
 | Cómo funciona (cadena de datos) | components/Infra.astro | scenes/infra.ts | |
 | Procesamiento: caudal instantáneo y promedio | components/Processing.astro | (SVG en el componente) | script en el componente |
@@ -118,7 +118,7 @@ Los scripts usan Chrome del sistema (/usr/bin/google-chrome); ajuste executableP
     node scripts/qa/giro.mjs <carpeta>                          # desarme normal y girado, por pestaña
     node scripts/qa/recortes.mjs                                # elementos recortados a 1440, 1280 y 390
 
-## 3D con three.js (v6.5)
+## 3D con three.js (v6.6)
 
 - src/three/load.ts: cargador único. loadSite() hace el import dinámico de three/site.ts (three.js queda en un chunk aparte, unos 575 KB sin comprimir), webglOK() revisa WebGL y movimiento reducido, onFirstInteraction() espera la primera interacción real.
 - src/three/site.ts: buildSite(hero) arma el modelo compartido del punto de captación (capas de suelo como volúmenes con corte, entubación translúcida, agua translúcida, bomba, sensor de nivel, columna, cabezal, caudalímetro, logger con panel solar, estanque, Ikolu y DGA). Con hero = true suma cerros y árboles. createViewer() crea renderer, luces (hemisférica + direccional con sombras), OrbitControls con límite polar y de distancia, autogiro suave que se detiene al interactuar, raycasting para elegir piezas, resaltado con pulso emisivo y desarme animado.
@@ -128,3 +128,13 @@ Los scripts usan Chrome del sistema (/usr/bin/google-chrome); ajuste executableP
 - Respaldo: sin WebGL o con prefers-reduced-motion se queda la escena SVG de v6.4.
 - Rendimiento: devicePixelRatio máximo 2, sombras 1024 en móvil y 2048 en escritorio, render pausado fuera de pantalla y con la pestaña oculta.
 - QA: node scripts/qa/v3d.mjs <carpeta> 1440,1280,390 (Chrome con SwiftShader): hero, recorrido por parada, dos ángulos de órbita y desarme.
+
+## Novedades v6.6: materiales premium y más escenas 3D
+
+- src/three/tex.ts: texturas procedurales en canvas (sin descargas): pasto con variación y ruido, suelos con estratos y grano, roca moteada, metal cepillado, pintura, hormigón, panel solar con celdas, QR y normal map de agua animado. La fábrica M entrega materiales PBR (MeshStandard y MeshPhysical con clearcoat; agua con transmisión y refracción en escritorio, versión liviana en móvil).
+- Iluminación: entorno RoomEnvironment con PMREM para reflejos, tono ACES, sombras suaves PCF, luz hemisférica y relleno; en Equipos un piso de sombra de contacto.
+- Biseles con RoundedBoxGeometry, más segmentos en cilindros, pernos en bridas, anillos en columna y bomba, prensaestopas, borneras, LED y QR.
+- Equipos en 3D: buildEquip(kind) con los mismos ids de pieza que scenes/equip.ts. scripts/equip3d.ts crea un visor por pestaña la primera vez que se muestra, sincroniza Desarmar/Armar (clase is-exploded), la ficha (data-pick) y Girar vista (media vuelta de cámara). El encuadre se calcula con la esfera envolvente armada y desarmada.
+- Transmisión en 3D: buildTx() con logger, Ikolu, torre celular, gateway de red local y satélite con órbita; paquetes animados recorren el camino de la red elegida (data-mode).
+- Encuadres del recorrido más abiertos (tabla FOCUS) para ver cada pieza con contexto.
+- QA: scripts/qa/v3d-equipos.mjs y scripts/qa/v3d-tx.mjs.
