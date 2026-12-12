@@ -1,0 +1,218 @@
+---
+import { services } from '../data/content';
+import { iconSvg } from './icons';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="services section" id="soluciones" data-theme="light" aria-labelledby="soluciones-title">
+  <div class="services__bridge" aria-hidden="true"></div>
+  <div class="container services__grid">
+    <header class="services__head">
+      <p class="eyebrow" data-reveal>{services.eyebrow}</p>
+      <h2 class="h2" id="soluciones-title" data-reveal style="--reveal-i:1">{services.title}</h2>
+      <p class="lead" data-reveal style="--reveal-i:2">{services.intro}</p>
+    </header>
+
+    <ol class="services__list">
+      {
+        services.items.map((item, i) => (
+          <li class="service" data-reveal style={`--reveal-i:${i % 2}`}>
+            <span class="service__icon">
+              <Fragment set:html={iconSvg(item.icon)} />
+            </span>
+            <div class="service__text">
+              <p class="service__index">{pad(i + 1)}</p>
+              <h3 class="h3">{item.title}</h3>
+              <p>{item.body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  <div class="container">
+    <div class="sectors" data-reveal>
+      <h3 class="sectors__title">{services.sectorsTitle}</h3>
+      <ul class="sectors__list">
+        {
+          services.sectors.map((s) => (
+            <li>
+              <Fragment set:html={iconSvg(s.icon)} />
+              <span>{s.label}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .services {
+    background: var(--c-bg);
+    padding-top: 0;
+  }
+
+  /* Puente de color desde el recorrido: degradado largo y con grano para evitar bandas */
+  .services__bridge {
+    position: relative;
+    height: clamp(6rem, 15vh, 10rem);
+    margin-bottom: clamp(var(--space-5), 4vh, var(--space-7));
+    background: linear-gradient(
+      180deg,
+      var(--c-night) 0%,
+      #1a2a4b 14%,
+      #31476f 30%,
+      #5f7399 46%,
+      #97a6c2 62%,
+      #c6cfe0 78%,
+      #e3e5ee 90%,
+      var(--c-bg) 100%
+    );
+  }
+
+  .services__bridge::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.06;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .services__grid {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .services__head {
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+    justify-items: start;
+  }
+
+  .services__list {
+    list-style: none;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .service {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-5);
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--c-line);
+  }
+
+  .service__icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--radius-md);
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    color: var(--c-navy);
+    transition:
+      background-color var(--dur-2) var(--ease),
+      border-color var(--dur-2) var(--ease),
+      color var(--dur-2) var(--ease);
+  }
+
+  .service__icon :global(.icon) {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  .service:hover .service__icon {
+    background: var(--c-accent);
+    border-color: var(--c-accent);
+    color: var(--c-deep);
+  }
+
+  .service__text {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 36rem;
+  }
+
+  .service__index {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--c-muted);
+  }
+
+  .sectors {
+    display: grid;
+    gap: var(--space-5);
+    margin-top: clamp(var(--space-8), 8vw, var(--space-9));
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--c-line-strong);
+  }
+
+  .sectors__title {
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--c-navy);
+  }
+
+  .sectors__list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: var(--space-4) var(--space-6);
+  }
+
+  .sectors__list li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 2.75rem;
+    color: var(--c-ink);
+    font-weight: 500;
+  }
+
+  .sectors__list :global(.icon) {
+    color: var(--c-navy);
+  }
+
+  @media (min-width: 960px) {
+    .services__grid {
+      grid-template-columns: 5fr 7fr;
+      gap: var(--space-9);
+    }
+
+    .services__head {
+      position: sticky;
+      top: calc(var(--header-h) + var(--space-7));
+      align-self: start;
+    }
+
+    .service {
+      grid-template-columns: 3rem 1fr;
+      gap: var(--space-6);
+      padding-block: var(--space-7);
+    }
+
+    .sectors {
+      grid-template-columns: 5fr 7fr;
+      gap: var(--space-9);
+      align-items: start;
+    }
+
+    .sectors__title {
+      padding-top: var(--space-3);
+    }
+
+    .sectors__list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,121 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import { company, seo } from '../data/content';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Ruta canónica relativa al sitio (p. ej. "/"). */
+  path?: string;
+  noindex?: boolean;
+  ogImage?: string;
+  ogImageAlt?: string;
+}
+
+const {
+  title = seo.title,
+  description = seo.description,
+  path = Astro.url.pathname,
+  noindex = false,
+  ogImage = '/og-image.jpg',
+  ogImageAlt = seo.ogImageAlt,
+} = Astro.props;
+
+const site = Astro.site ?? new URL('https://smarthydro.app');
+const canonical = new URL(path, site).href;
+const ogImageUrl = new URL(ogImage, site).href;
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': `${site.origin}/#organization`,
+  name: company.name,
+  legalName: company.legalName,
+  url: site.origin,
+  logo: new URL('/brand/smarthydro-logo-1024.png', site).href,
+  image: ogImageUrl,
+  description: company.description,
+  email: company.salesEmail,
+  telephone: company.phoneTel,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: company.street,
+    addressLocality: company.city,
+    addressCountry: 'CL',
+  },
+  areaServed: { '@type': 'Country', name: 'Chile' },
+  sameAs: [company.website, company.social.facebook, company.social.instagram],
+  contactPoint: [
+    {
+      '@type': 'ContactPoint',
+      contactType: 'sales',
+      email: company.salesEmail,
+      telephone: company.phoneTel,
+      areaServed: 'CL',
+      availableLanguage: ['es'],
+    },
+    {
+      '@type': 'ContactPoint',
+      contactType: 'technical support',
+      email: company.supportEmail,
+      areaServed: 'CL',
+      availableLanguage: ['es'],
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#16264a" />
+    <meta name="color-scheme" content="light" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CL" />
+    <meta property="og:site_name" content={company.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <Font cssVariable="--font-lato" preload={[{ weight: 900 }]} />
+    <Font cssVariable="--font-roboto" preload={[{ weight: 400 }, { weight: 500 }]} />
+    <slot name="head" />
+
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(organization)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <slot />
+    <script>
+      import { initSite } from '../scripts/site';
+      initSite();
+    </script>
+  </body>
+</html>

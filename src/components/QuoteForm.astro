@@ -1,0 +1,525 @@
+---
+import { company, quote } from '../data/content';
+import { iconSvg } from './icons';
+
+const contactEmail = import.meta.env.PUBLIC_CONTACT_EMAIL || company.salesEmail;
+const endpoint = import.meta.env.PUBLIC_QUOTE_ENDPOINT || '';
+const f = quote.fields;
+const ph = quote.placeholders;
+---
+
+<section class="quote section" id="cotiza" data-theme="light" aria-labelledby="cotiza-title">
+  <div class="container quote__grid">
+    <div class="quote__intro">
+      <p class="eyebrow" data-reveal>{quote.eyebrow}</p>
+      <h2 class="h2" id="cotiza-title" data-reveal style="--reveal-i:1">{quote.title}</h2>
+      <p class="lead" data-reveal style="--reveal-i:2">{quote.intro}</p>
+
+      <div class="quote__contact" data-reveal style="--reveal-i:3">
+        <h3 class="quote__contact-title">{quote.contactTitle}</h3>
+        <ul>
+          <li>
+            <Fragment set:html={iconSvg('mail')} />
+            <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+          </li>
+          <li>
+            <Fragment set:html={iconSvg('phone')} />
+            <a href={`tel:${company.phoneTel}`}>{company.phoneDisplay}</a>
+          </li>
+          <li>
+            <Fragment set:html={iconSvg('map-pin')} />
+            <span>{company.address}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="quote__panel glass-light" data-reveal>
+      <form
+        class="quote__form"
+        action={endpoint || `mailto:${contactEmail}`}
+        method="post"
+        enctype={endpoint ? undefined : 'text/plain'}
+        novalidate
+        data-endpoint={endpoint}
+        data-email={contactEmail}
+      >
+        <div class="quote__summary" role="alert" tabindex="-1" hidden>
+          <Fragment set:html={iconSvg('alert')} />
+          <span>{quote.errors.summary}</span>
+        </div>
+
+        <div class="quote__trap" aria-hidden="true">
+          <label for="q-website">Sitio web</label>
+          <input id="q-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="q-nombre">{f.nombre}</label>
+          <input id="q-nombre" name="nombre" type="text" autocomplete="name" required placeholder={ph.nombre} aria-describedby="q-nombre-error" />
+          <p class="field__error" id="q-nombre-error" data-message={quote.errors.nombre}></p>
+        </div>
+
+        <div class="field">
+          <label for="q-empresa">{f.empresa}</label>
+          <input id="q-empresa" name="empresa" type="text" autocomplete="organization" required placeholder={ph.empresa} aria-describedby="q-empresa-error" />
+          <p class="field__error" id="q-empresa-error" data-message={quote.errors.empresa}></p>
+        </div>
+
+        <div class="field">
+          <label for="q-correo">{f.correo}</label>
+          <input id="q-correo" name="correo" type="email" autocomplete="email" inputmode="email" required placeholder={ph.correo} aria-describedby="q-correo-error" />
+          <p class="field__error" id="q-correo-error" data-message={quote.errors.correo}></p>
+        </div>
+
+        <div class="field">
+          <label for="q-telefono">{f.telefono} <span class="field__optional">({quote.optional})</span></label>
+          <input id="q-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" placeholder={ph.telefono} aria-describedby="q-telefono-error" />
+          <p class="field__error" id="q-telefono-error" data-message={quote.errors.telefono}></p>
+        </div>
+
+        <div class="field">
+          <label for="q-region">{f.region}</label>
+          <div class="field__select">
+            <select id="q-region" name="region" required aria-describedby="q-region-error">
+              <option value="">{quote.selectPlaceholder}</option>
+              {quote.regions.map((r) => <option value={r}>{r}</option>)}
+            </select>
+            <Fragment set:html={iconSvg('chevron-down')} />
+          </div>
+          <p class="field__error" id="q-region-error" data-message={quote.errors.region}></p>
+        </div>
+
+        <div class="field">
+          <label for="q-cantidad">{f.cantidadPuntos}</label>
+          <input id="q-cantidad" name="cantidadPuntos" type="number" inputmode="numeric" min="1" max="9999" step="1" required placeholder={ph.cantidadPuntos} aria-describedby="q-cantidad-error" />
+          <p class="field__error" id="q-cantidad-error" data-message={quote.errors.cantidadPuntos}></p>
+        </div>
+
+        <fieldset class="field field--wide">
+          <legend>{f.tipoCaptacion}</legend>
+          <div class="segmented">
+            {
+              quote.captacionOptions.map((o) => (
+                <label>
+                  <input type="radio" name="tipoCaptacion" value={o.value} required aria-describedby="q-tipo-error" />
+                  <span>{o.label}</span>
+                </label>
+              ))
+            }
+          </div>
+          <p class="field__error" id="q-tipo-error" data-message={quote.errors.tipoCaptacion}></p>
+        </fieldset>
+
+        <div class="field field--wide">
+          <label for="q-mensaje">{f.mensaje} <span class="field__optional">({quote.optional})</span></label>
+          <textarea id="q-mensaje" name="mensaje" rows="4" placeholder={ph.mensaje}></textarea>
+        </div>
+
+        <div class="quote__actions field--wide">
+          <button class="btn btn--primary quote__submit" type="submit">
+            <span class="quote__submit-label">{quote.submit}</span>
+            <span class="quote__submit-busy" aria-hidden="true">{quote.submitting}</span>
+            <Fragment set:html={iconSvg('arrow-right', 'icon--nudge')} />
+          </button>
+          <p class="quote__privacy">
+            <Fragment set:html={iconSvg('shield')} />
+            {quote.privacy}
+          </p>
+        </div>
+        <p class="sr-only" role="status" aria-live="polite" data-live></p>
+      </form>
+
+      <div class="quote__result" data-state="success" tabindex="-1" hidden>
+        <span class="quote__result-icon is-ok"><Fragment set:html={iconSvg('check')} /></span>
+        <h3 class="h3">{quote.successTitle}</h3>
+        <p>{quote.success}</p>
+        <button class="btn btn--ghost" type="button" data-reset>{quote.again}</button>
+      </div>
+
+      <div class="quote__result" data-state="mailto" tabindex="-1" hidden>
+        <span class="quote__result-icon is-ok"><Fragment set:html={iconSvg('mail')} /></span>
+        <h3 class="h3">{quote.mailtoTitle}</h3>
+        <p>{quote.mailtoBody}</p>
+        <div class="quote__result-actions">
+          <a class="btn btn--primary" href={`mailto:${contactEmail}`} data-mailto>
+            {quote.mailtoOpen}
+            <Fragment set:html={iconSvg('arrow-up-right')} />
+          </a>
+          <button class="btn btn--ghost" type="button" data-reset>{quote.again}</button>
+        </div>
+      </div>
+
+      <div class="quote__result" data-state="error" tabindex="-1" hidden>
+        <span class="quote__result-icon is-error"><Fragment set:html={iconSvg('alert')} /></span>
+        <h3 class="h3">{quote.errorTitle}</h3>
+        <p>{quote.error}</p>
+        <div class="quote__result-actions">
+          <a class="btn btn--primary" href={`mailto:${contactEmail}`} data-mailto>{quote.mailtoFallback}</a>
+          <button class="btn btn--ghost" type="button" data-retry>{quote.submit}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initQuoteForm } from '../scripts/quote-form';
+  initQuoteForm(document.querySelector<HTMLElement>('.quote__panel')!);
+</script>
+
+<style>
+  .quote {
+    background:
+      radial-gradient(60% 70% at 90% 20%, rgba(213, 222, 238, 0.95), transparent 70%),
+      radial-gradient(50% 60% at 10% 90%, rgba(213, 222, 238, 0.7), transparent 70%),
+      var(--c-bg);
+  }
+
+  .quote__grid {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .quote__intro {
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+    justify-items: start;
+  }
+
+  .quote__contact {
+    margin-top: var(--space-5);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--c-line);
+    width: 100%;
+  }
+
+  .quote__contact-title {
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--c-navy);
+    margin-bottom: var(--space-4);
+  }
+
+  .quote__contact ul {
+    list-style: none;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .quote__contact li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--c-ink);
+  }
+
+  .quote__contact :global(.icon) {
+    color: var(--c-navy);
+  }
+
+  .quote__contact a {
+    text-decoration-color: var(--c-line-strong);
+  }
+
+  .quote__contact a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .quote__panel {
+    position: relative;
+    padding: clamp(var(--space-5), 4vw, var(--space-7));
+    border-radius: var(--radius-xl);
+  }
+
+  .quote__form {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  /* Al enfocar un campo inválido, su etiqueta queda visible bajo la cabecera. */
+  .quote__form :is(input, select, textarea) {
+    scroll-margin-top: var(--space-7);
+  }
+
+  .field {
+    display: grid;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .field label,
+  .field legend {
+    padding: 0;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--c-ink);
+  }
+
+  .field legend {
+    margin-bottom: var(--space-2);
+  }
+
+  .field__optional {
+    font-weight: 400;
+    color: var(--c-muted);
+  }
+
+  .field input:not([type='radio']),
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 0.95rem;
+    border: 1px solid rgba(32, 53, 98, 0.24);
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.86);
+    color: var(--c-ink);
+    font-size: 1rem;
+    transition:
+      border-color var(--dur-2) var(--ease),
+      box-shadow var(--dur-2) var(--ease),
+      background-color var(--dur-2) var(--ease);
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 7rem;
+  }
+
+  .field ::placeholder {
+    color: #6b7486;
+  }
+
+  .field input:not([type='radio']):hover,
+  .field select:hover,
+  .field textarea:hover {
+    border-color: rgba(32, 53, 98, 0.42);
+  }
+
+  .field input:not([type='radio']):focus-visible,
+  .field select:focus-visible,
+  .field textarea:focus-visible {
+    outline: none;
+    border-color: var(--c-navy);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(32, 53, 98, 0.18);
+  }
+
+  .field [aria-invalid='true'] {
+    border-color: var(--c-error) !important;
+    box-shadow: 0 0 0 3px rgba(163, 50, 47, 0.12);
+  }
+
+  .field__select {
+    position: relative;
+  }
+
+  .field__select select {
+    appearance: none;
+    padding-right: 2.75rem;
+    cursor: pointer;
+  }
+
+  .field__select :global(.icon) {
+    position: absolute;
+    right: 0.9rem;
+    top: 50%;
+    translate: 0 -50%;
+    pointer-events: none;
+    color: var(--c-navy);
+  }
+
+  .field__error {
+    min-height: 0;
+    font-size: 0.875rem;
+    color: var(--c-error);
+  }
+
+  .field__error:empty {
+    display: none;
+  }
+
+  .segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+  }
+
+  .segmented label {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .segmented input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .segmented span {
+    display: grid;
+    place-items: center;
+    min-height: 3rem;
+    border: 1px solid rgba(32, 53, 98, 0.24);
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.86);
+    font-weight: 500;
+    color: var(--c-ink);
+    transition:
+      background-color var(--dur-2) var(--ease),
+      border-color var(--dur-2) var(--ease),
+      color var(--dur-2) var(--ease);
+  }
+
+  .segmented input:checked + span {
+    background: var(--c-navy);
+    border-color: var(--c-navy);
+    color: #fff;
+  }
+
+  .segmented input:focus-visible + span {
+    outline: 3px solid var(--c-navy);
+    outline-offset: 2px;
+  }
+
+  .segmented input[aria-invalid='true'] + span {
+    border-color: var(--c-error);
+  }
+
+  .quote__trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .quote__summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: rgba(163, 50, 47, 0.08);
+    border: 1px solid rgba(163, 50, 47, 0.28);
+    color: var(--c-error);
+    font-weight: 500;
+  }
+
+  .quote__actions {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    margin-top: var(--space-2);
+  }
+
+  .quote__submit-busy {
+    display: none;
+  }
+
+  .quote__form[aria-busy='true'] .quote__submit {
+    opacity: 0.8;
+    cursor: progress;
+  }
+
+  .quote__form[aria-busy='true'] .quote__submit-label {
+    display: none;
+  }
+
+  .quote__form[aria-busy='true'] .quote__submit-busy {
+    display: inline;
+  }
+
+  .quote__privacy {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 0.875rem;
+    color: var(--c-muted);
+  }
+
+  .quote__privacy :global(.icon) {
+    width: 1rem;
+    height: 1rem;
+    color: var(--c-ok);
+  }
+
+  .quote__result {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    padding-block: var(--space-6);
+    outline: none;
+  }
+
+  .quote__result-icon {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+  }
+
+  .quote__result-icon :global(.icon) {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .quote__result-icon.is-ok {
+    background: rgba(47, 107, 47, 0.12);
+    color: var(--c-ok);
+  }
+
+  .quote__result-icon.is-error {
+    background: rgba(163, 50, 47, 0.1);
+    color: var(--c-error);
+  }
+
+  .quote__result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  @media (min-width: 640px) {
+    .quote__form {
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--space-5);
+    }
+
+    .quote__summary,
+    .field--wide {
+      grid-column: 1 / -1;
+    }
+
+    .quote__actions {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: var(--space-5);
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .quote__grid {
+      grid-template-columns: 5fr 7fr;
+      gap: var(--space-9);
+      align-items: start;
+    }
+
+    .quote__intro {
+      position: sticky;
+      top: calc(var(--header-h) + var(--space-7));
+    }
+  }
+</style>

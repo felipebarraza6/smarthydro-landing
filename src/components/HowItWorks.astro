@@ -1,0 +1,312 @@
+---
+import iso from '../assets/renders/iso.webp';
+import isoMeta from '../assets/renders/iso.json';
+import { howItWorks } from '../data/content';
+import { responsive } from '../lib/media';
+
+const [isoAvif, isoWebp] = await Promise.all([
+  responsive(iso, [800, 1200, 1600, 2400], 'avif', 55),
+  responsive(iso, [800, 1200, 1600, 2400], 'webp', 76),
+]);
+const a = isoMeta.anchors as unknown as Record<string, [number, number]>;
+const RATIO = 1600 / 2400;
+
+const markers = [
+  { key: 'meter', step: 1, label: 'Caudalímetro' },
+  { key: 'sensor', step: 1, label: 'Sensor de nivel' },
+  { key: 'logger', step: 2, label: 'Logger IP67' },
+  { key: 'antenna', step: 3, label: 'Antena celular' },
+].filter((m) => a[m.key]);
+
+const antenna = a.antenna ?? [52, 24];
+const nodes = { ikolu: [78, 11], dga: [91, 27] } as const;
+const ay = (v: number) => (v * RATIO).toFixed(2);
+const signalPath = `M ${antenna[0]} ${ay(antenna[1])} C ${antenna[0] + 6} ${ay(antenna[1] - 14)}, ${nodes.ikolu[0] - 12} ${ay(nodes.ikolu[1])}, ${nodes.ikolu[0]} ${ay(nodes.ikolu[1])}`;
+const reportPath = `M ${nodes.ikolu[0]} ${ay(nodes.ikolu[1])} C ${nodes.ikolu[0] + 8} ${ay(nodes.ikolu[1])}, ${nodes.dga[0] - 2} ${ay(nodes.dga[1] - 10)}, ${nodes.dga[0]} ${ay(nodes.dga[1])}`;
+---
+
+<section class="how section" id="como-funciona" data-theme="light" aria-labelledby="como-title">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow" data-reveal>{howItWorks.eyebrow}</p>
+      <h2 class="h2" id="como-title" data-reveal style="--reveal-i:1">{howItWorks.title}</h2>
+      <p class="lead" data-reveal style="--reveal-i:2">{howItWorks.intro}</p>
+    </header>
+
+    <div class="how__body">
+      <figure class="how__figure" data-reveal>
+        <div class="how__art">
+          <picture>
+            <source type="image/avif" srcset={isoAvif.srcset} sizes="(min-width: 1080px) 760px, 100vw" />
+            <img
+              src={isoWebp.src}
+              srcset={isoWebp.srcset}
+              sizes="(min-width: 1080px) 760px, 100vw"
+              width="2400"
+              height="1600"
+              alt="Vista isométrica de un pozo en corte: la bomba sumergible al fondo y el sensor de nivel bajo el agua; en superficie, la cañería de descarga con el caudalímetro, el logger IP67 con panel solar y antena, y un estanque de acumulación."
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+
+          <svg class="how__signal" viewBox={`0 0 100 ${(100 * RATIO).toFixed(3)}`} aria-hidden="true">
+            <path class="how__path" d={signalPath} />
+            <path class="how__path" d={reportPath} />
+            <circle class="how__pulse" r="0.6">
+              <animateMotion dur="2.6s" repeatCount="indefinite" path={signalPath} />
+            </circle>
+            <circle class="how__pulse" r="0.6">
+              <animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" path={reportPath} />
+            </circle>
+          </svg>
+
+          <ul class="how__markers" aria-hidden="true">
+            {
+              markers.map((m) => (
+                <li style={`left:${a[m.key]![0]}%;top:${a[m.key]![1]}%`} class:list={[`is-${m.key}`, { 'is-left': m.key === 'logger' || m.key === 'antenna' }]}>
+                  <span class="how__dot">{m.step}</span>
+                  <span class="how__label">{m.label}</span>
+                </li>
+              ))
+            }
+            <li class="how__node" style={`left:${nodes.ikolu[0]}%;top:${nodes.ikolu[1]}%`}>
+              <span class="how__dot">4</span>
+              <span class="how__label">Ikolu</span>
+            </li>
+            <li class="how__node" style={`left:${nodes.dga[0]}%;top:${nodes.dga[1]}%`}>
+              <span class="how__dot">5</span>
+              <span class="how__label">DGA</span>
+            </li>
+          </ul>
+        </div>
+      </figure>
+
+      <ol class="how__steps">
+        {
+          howItWorks.steps.map((step, i) => (
+            <li data-reveal style={`--reveal-i:${i}`}>
+              <span class="how__num">{i + 1}</span>
+              <div>
+                <h3 class="h4">{step.label}</h3>
+                <p>{step.detail}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .how {
+    background: var(--c-bg);
+  }
+
+  .how__body {
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .how__figure {
+    margin: 0;
+  }
+
+  .how__art {
+    position: relative;
+    aspect-ratio: 3 / 2;
+  }
+
+  .how__art::before {
+    content: '';
+    position: absolute;
+    inset: 72% 14% 0 10%;
+    background: radial-gradient(50% 50% at 50% 50%, rgba(22, 38, 74, 0.22), transparent 70%);
+    filter: blur(12px);
+  }
+
+  .how__art img,
+  .how__signal {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .how__path {
+    fill: none;
+    stroke: var(--c-navy);
+    stroke-width: 0.22;
+    stroke-dasharray: 0.9 0.7;
+    stroke-linecap: round;
+    animation: dash 1.6s linear infinite;
+  }
+
+  @keyframes dash {
+    to {
+      stroke-dashoffset: -3.2;
+    }
+  }
+
+  .how__pulse {
+    fill: var(--c-accent);
+    stroke: var(--c-deep);
+    stroke-width: 0.18;
+  }
+
+  .how__markers {
+    position: absolute;
+    inset: 0;
+    list-style: none;
+  }
+
+  .how__markers li {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    transform: translate(-0.875rem, -50%);
+  }
+
+  .how__markers li.is-left {
+    flex-direction: row-reverse;
+    transform: translate(calc(-100% + 0.875rem), -50%);
+  }
+
+  .how__dot {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--c-navy);
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.7);
+  }
+
+  .how__node .how__dot {
+    background: var(--c-accent);
+    color: var(--c-deep);
+  }
+
+  .how__label {
+    display: none;
+    padding: 0.3rem 0.65rem;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid var(--c-line);
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: var(--c-ink);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .how__node .how__label {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  .how__steps {
+    list-style: none;
+    display: grid;
+    counter-reset: step;
+  }
+
+  .how__steps li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: var(--space-4);
+    padding-bottom: var(--space-6);
+  }
+
+  .how__steps li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: calc(1.25rem - 0.5px);
+    top: 2.75rem;
+    bottom: 0.5rem;
+    width: 1px;
+    background: var(--c-line-strong);
+  }
+
+  .how__num {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: 1px solid var(--c-line-strong);
+    background: var(--c-surface);
+    color: var(--c-navy);
+    font-weight: 500;
+  }
+
+  .how__steps h3 {
+    padding-top: 0.45rem;
+  }
+
+  .how__steps p {
+    margin-top: var(--space-1);
+    color: var(--c-text);
+  }
+
+  @media (max-width: 719px) {
+    .how__dot {
+      width: 1.375rem;
+      height: 1.375rem;
+      font-size: 0.75rem;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.7);
+    }
+
+    .how__markers li,
+    .how__markers li.is-left {
+      transform: translate(-50%, -50%);
+    }
+
+    .how__markers li.is-antenna {
+      transform: translate(-50%, calc(-50% - 0.45rem));
+    }
+
+    .how__markers li.is-logger {
+      transform: translate(-50%, calc(-50% + 0.4rem));
+    }
+
+    .how__node .how__label {
+      display: none;
+    }
+  }
+
+  @media (min-width: 720px) {
+    .how__label {
+      display: block;
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .how__body {
+      grid-template-columns: 8fr 4fr;
+      gap: var(--space-8);
+      align-items: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .how__path {
+      animation: none;
+    }
+
+    .how__pulse {
+      display: none;
+    }
+  }
+</style>

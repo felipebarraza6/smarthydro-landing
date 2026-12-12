@@ -1,0 +1,157 @@
+---
+import { Image } from 'astro:assets';
+import { company, footer, nav } from '../data/content';
+import { iconSvg } from './icons';
+import wordmarkWhite from '../assets/brand/smarthydro-wordmark-blanco.png';
+import bCorpWhite from '../assets/brand/bcorp-blanco.png';
+
+const year = new Date().getFullYear();
+const contactEmail = import.meta.env.PUBLIC_CONTACT_EMAIL || company.salesEmail;
+---
+
+<footer class="site-footer on-dark" data-theme="dark">
+  <div class="container">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <Image src={wordmarkWhite} height={48} densities={[1, 2]} alt={company.name} class="site-footer__logo" />
+        <p>{footer.claim}</p>
+        <a class="btn btn--ghost-dark btn--sm" href={company.platformUrl} target="_blank" rel="noopener">
+          {footer.platformCta}
+          <Fragment set:html={iconSvg('arrow-up-right')} />
+          <span class="sr-only">(abre en una pestaña nueva)</span>
+        </a>
+      </div>
+
+      <nav class="site-footer__col" aria-label="Sitio">
+        <h2 class="site-footer__title">Sitio</h2>
+        <ul>
+          {
+            nav.map((item) => (
+              <li>
+                <a href={`/${item.href}`}>{item.label}</a>
+              </li>
+            ))
+          }
+          <li><a href="/#cotiza">Cotizar</a></li>
+        </ul>
+      </nav>
+
+      <div class="site-footer__col">
+        <h2 class="site-footer__title">Contacto</h2>
+        <ul>
+          <li><a href={`mailto:${contactEmail}`}>{contactEmail}</a></li>
+          <li><a href={`mailto:${company.supportEmail}`}>{company.supportEmail}</a></li>
+          <li><a href={`tel:${company.phoneTel}`}>{company.phoneDisplay}</a></li>
+          <li><span>{company.address}</span></li>
+        </ul>
+      </div>
+
+      <div class="site-footer__col">
+        <h2 class="site-footer__title">Smart Hydro</h2>
+        <ul>
+          <li><a href={company.website} rel="noopener">smarthydro.cl</a></li>
+          <li><a href={company.social.instagram} rel="noopener">Instagram</a></li>
+          <li><a href={company.social.facebook} rel="noopener">Facebook</a></li>
+          <li><a href={footer.privacyUrl} rel="noopener">Política de privacidad</a></li>
+          <li><a href={footer.transparencyUrl} rel="noopener">Transparencia</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__bottom">
+      <Image src={bCorpWhite} height={48} densities={[1, 2]} alt={company.bCorp} class="site-footer__bcorp" />
+      <p>© {year} {footer.rights}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--c-deep);
+    color: var(--c-on-dark-muted);
+    padding-block: clamp(var(--space-8), 8vw, var(--space-9)) var(--space-6);
+  }
+
+  .site-footer__top {
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .site-footer__brand {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+    max-width: 22rem;
+  }
+
+  .site-footer__logo {
+    height: 3rem;
+    width: auto;
+  }
+
+  .site-footer__title {
+    margin-bottom: var(--space-4);
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  .site-footer__col ul {
+    list-style: none;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .site-footer__col a {
+    color: var(--c-on-dark-muted);
+    text-decoration: none;
+    transition: color var(--dur-2) var(--ease);
+  }
+
+  .site-footer__col a:hover {
+    color: #fff;
+    text-decoration: underline;
+    text-decoration-color: var(--c-accent);
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    margin-top: clamp(var(--space-7), 6vw, var(--space-9));
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--c-line-dark);
+    font-size: 0.875rem;
+  }
+
+  .site-footer__bcorp {
+    height: 3rem;
+    width: auto;
+  }
+
+  @media (min-width: 720px) {
+    .site-footer__top {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .site-footer__brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .site-footer__top {
+      grid-template-columns: 4fr 2fr 3fr 2fr;
+      gap: var(--space-8);
+    }
+
+    .site-footer__brand {
+      grid-column: auto;
+    }
+  }
+</style>

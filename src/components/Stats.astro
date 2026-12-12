@@ -1,0 +1,194 @@
+---
+import type { PublicStats, StatValue } from '../data/load-stats';
+import { statsSection } from '../data/content';
+
+interface Props {
+  stats: PublicStats;
+}
+
+const { stats } = Astro.props;
+const { labels, notes } = statsSection;
+const fmt = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 0 });
+const num = (value: StatValue) => (typeof value === 'number' ? fmt.format(value) : null);
+
+type Item = { value: string; prefix?: string; suffix?: string; label: string; note?: string };
+const items: Item[] = [];
+const push = (value: string | null, rest: Omit<Item, 'value'>) => value && items.push({ value, ...rest });
+
+const catchment = num(stats.totalCatchmentPoints);
+const telemetry30 = num(stats.telemetryRecordsLast30d);
+const dga30 = num(stats.dgaReportsSentLast30d);
+
+push(num(stats.activeTelemetryPoints), {
+  label: labels.activeTelemetryPoints,
+  note: catchment ? `${notes.of} ${catchment} ${labels.totalCatchmentPoints}` : undefined,
+});
+push(num(stats.clientsWithPoints), { label: labels.clientsWithPoints });
+push(num(stats.regionsCovered), { label: labels.regions });
+push(num(stats.telemetryRecordsAvgPerDayLast30d), {
+  label: labels.telemetryPerDay,
+  note: telemetry30 ? `${notes.avg30}; ${telemetry30} ${notes.in30Days}` : notes.avg30,
+});
+push(num(stats.dgaReportsSentAvgPerDayLast30d), {
+  label: labels.dgaPerDay,
+  note: dga30 ? `${notes.avg30}; ${dga30} ${notes.in30Days}` : notes.avg30,
+});
+push(num(stats.measurementFrequencyMedianMinutes), {
+  prefix: notes.every,
+  suffix: notes.minutes,
+  label: labels.frequency,
+  note: notes.median,
+});
+
+const generated = stats.generatedAt ? new Date(stats.generatedAt) : null;
+const updated =
+  generated && !Number.isNaN(generated.getTime())
+    ? new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Santiago' }).format(generated)
+    : null;
+---
+
+<section class="stats section on-dark" id="cifras" data-theme="dark" aria-labelledby="cifras-title">
+  <div class="container">
+    <header class="stats__head">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal>{statsSection.eyebrow}</p>
+        <h2 class="h2" id="cifras-title" data-reveal style="--reveal-i:1">{statsSection.title}</h2>
+        <p class="lead" data-reveal style="--reveal-i:2">{statsSection.intro}</p>
+      </div>
+      {
+        updated && (
+          <p class="stats__updated" data-reveal style="--reveal-i:3">
+            {statsSection.updated} <time datetime={stats.generatedAt!}>{updated}</time>
+          </p>
+        )
+      }
+    </header>
+
+    {items.length === 0 && <p class="stats__empty">{statsSection.empty}</p>}
+
+    {
+      items.length > 0 && (
+        <dl class="stats__grid">
+          {items.map((item, i) => (
+            <div class="stat" data-reveal style={`--reveal-i:${i % 3}`}>
+              <dt>{item.label}</dt>
+              <dd class="stat__value">
+                {item.prefix && <span class="stat__affix">{item.prefix} </span>}
+                {item.value}
+                {item.suffix && <span class="stat__affix"> {item.suffix}</span>}
+              </dd>
+              {item.note && <dd class="stat__note">{item.note}</dd>}
+            </div>
+          ))}
+        </dl>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .stats {
+    background:
+      radial-gradient(70% 90% at 100% 0%, rgba(58, 104, 170, 0.32), transparent 60%),
+      radial-gradient(60% 80% at 0% 100%, rgba(204, 207, 7, 0.08), transparent 60%),
+      var(--c-navy);
+  }
+
+  .stats__head {
+    display: grid;
+    gap: var(--space-5);
+    align-items: end;
+    margin-bottom: clamp(var(--space-7), 6vw, var(--space-9));
+  }
+
+  .stats__head .section-head {
+    margin-bottom: 0;
+  }
+
+  .stats__updated {
+    font-size: 0.875rem;
+    color: var(--c-on-dark-muted);
+  }
+
+  .stats__updated time {
+    color: #fff;
+  }
+
+  .stats__grid {
+    display: grid;
+    margin: 0;
+    border-top: 1px solid rgba(213, 222, 238, 0.2);
+  }
+
+  .stat {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding-block: var(--space-6);
+    border-bottom: 1px solid rgba(213, 222, 238, 0.2);
+  }
+
+  .stat dt {
+    order: 2;
+    color: #fff;
+    font-weight: 500;
+  }
+
+  .stat__value {
+    order: 1;
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 2rem + 3vw, 4.25rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat__affix {
+    font-size: 0.42em;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--c-accent);
+  }
+
+  .stat__note {
+    order: 3;
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--c-on-dark-muted);
+  }
+
+  .stats__empty {
+    max-width: 36rem;
+  }
+
+  @media (min-width: 720px) {
+    .stats__grid {
+      grid-template-columns: repeat(2, 1fr);
+      column-gap: var(--grid-gap);
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .stats__head {
+      grid-template-columns: 1fr auto;
+    }
+
+    .stats__grid {
+      grid-template-columns: repeat(3, 1fr);
+      column-gap: 0;
+    }
+
+    .stat {
+      padding-inline: var(--space-6);
+      border-left: 1px solid rgba(213, 222, 238, 0.2);
+    }
+
+    .stat:nth-child(3n + 1) {
+      padding-left: 0;
+      border-left: 0;
+    }
+  }
+</style>

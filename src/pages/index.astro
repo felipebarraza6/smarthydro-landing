@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import WellJourney from '../components/WellJourney/WellJourney.astro';
+import Services from '../components/Services.astro';
+import Ikolu from '../components/Ikolu.astro';
+import HowItWorks from '../components/HowItWorks.astro';
+import Stats from '../components/Stats.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import Footer from '../components/Footer.astro';
+import { loadPublicStats } from '../data/load-stats';
+
+const stats = await loadPublicStats();
+---
+
+<BaseLayout path="/">
+  <Header />
+  <main id="contenido">
+    <Hero />
+    <WellJourney />
+    <Services />
+    <Ikolu />
+    <HowItWorks />
+    <Stats stats={stats} />
+    <QuoteForm />
+  </main>
+  <Footer />
+</BaseLayout>

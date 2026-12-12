@@ -1,0 +1,410 @@
+---
+import { Image } from 'astro:assets';
+import { company, nav } from '../data/content';
+import { iconSvg } from './icons';
+import wordmarkColor from '../assets/brand/smarthydro-wordmark.png';
+import wordmarkWhite from '../assets/brand/smarthydro-wordmark-blanco.png';
+---
+
+<header class="site-header" data-theme="hero">
+  <div class="site-header__inner container">
+    <a class="brand" href="/" aria-label={`${company.name}, inicio`}>
+      <Image
+        class="brand__logo brand__logo--white"
+        src={wordmarkWhite}
+        width={86}
+        densities={[1, 2]}
+        alt=""
+        loading="eager"
+        fetchpriority="high"
+      />
+      <Image class="brand__logo brand__logo--color" src={wordmarkColor} width={86} densities={[1, 2]} alt="" />
+    </a>
+
+    <nav class="site-nav" aria-label="Principal">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={`/${item.href}`}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <a class="platform-link" href={company.platformUrl} rel="noopener" target="_blank">
+        {company.platformName}
+        <Fragment set:html={iconSvg('arrow-up-right')} />
+        <span class="sr-only">(abre en una pestaña nueva)</span>
+      </a>
+      <a class="btn btn--accent btn--sm" href="/#cotiza">Cotizar</a>
+      <button class="menu-button" type="button" aria-haspopup="dialog" aria-controls="menu-movil" aria-expanded="false">
+        <Fragment set:html={iconSvg('menu')} />
+        <span class="sr-only">Abrir menú</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog class="mobile-menu on-dark" id="menu-movil" aria-label="Menú">
+  <div class="mobile-menu__top container">
+    <Image src={wordmarkWhite} width={86} densities={[1, 2]} alt="" class="mobile-menu__logo" />
+    <button class="menu-button menu-button--close" type="button" data-close>
+      <Fragment set:html={iconSvg('x')} />
+      <span class="sr-only">Cerrar menú</span>
+    </button>
+  </div>
+  <nav class="mobile-menu__nav container" aria-label="Principal">
+    <ul>
+      {
+        nav.map((item, i) => (
+          <li style={`--i:${i}`}>
+            <a href={`/${item.href}`} data-close>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <div class="mobile-menu__actions container">
+    <a class="btn btn--accent" href="/#cotiza" data-close>Solicitar cotización</a>
+    <a class="btn btn--ghost-dark" href={company.platformUrl} rel="noopener" target="_blank">
+      Ingresar a {company.platformName}
+      <Fragment set:html={iconSvg('arrow-up-right')} />
+    </a>
+  </div>
+</dialog>
+
+<script>
+  const header = document.querySelector<HTMLElement>('.site-header')!;
+  const menu = document.querySelector<HTMLDialogElement>('#menu-movil')!;
+  const openBtn = header.querySelector<HTMLButtonElement>('.menu-button')!;
+
+  let ticking = false;
+  const syncScrolled = () => {
+    ticking = false;
+    header.classList.toggle('is-scrolled', window.scrollY > 8);
+  };
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(syncScrolled);
+      }
+    },
+    { passive: true },
+  );
+  syncScrolled();
+
+  // El encabezado toma el tema de la sección que tiene debajo.
+  let observer: IntersectionObserver | undefined;
+  const watchThemes = () => {
+    observer?.disconnect();
+    const band = Math.min(48, (header.offsetHeight / 2 / window.innerHeight) * 100);
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) header.dataset.theme = (e.target as HTMLElement).dataset.theme ?? 'light';
+        }
+      },
+      { rootMargin: `-${band}% 0px -${100 - band - 0.5}% 0px` },
+    );
+    document.querySelectorAll('[data-theme]:not(.site-header)').forEach((el) => observer!.observe(el));
+  };
+  requestAnimationFrame(watchThemes);
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(watchThemes, 200);
+  });
+
+  openBtn.addEventListener('click', () => {
+    menu.showModal();
+    openBtn.setAttribute('aria-expanded', 'true');
+  });
+  menu.addEventListener('close', () => openBtn.setAttribute('aria-expanded', 'false'));
+  menu.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    if (target === menu || target.closest('[data-close]')) menu.close();
+  });
+</script>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    color: #fff;
+    transition:
+      background-color var(--dur-2) var(--ease),
+      color var(--dur-2) var(--ease),
+      box-shadow var(--dur-2) var(--ease),
+      border-color var(--dur-2) var(--ease);
+    border-bottom: 1px solid transparent;
+  }
+
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    background: rgba(15, 27, 51, 0.55);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    transition:
+      opacity var(--dur-2) var(--ease),
+      background-color var(--dur-2) var(--ease);
+  }
+
+  .site-header.is-scrolled::before {
+    opacity: 1;
+  }
+
+  .site-header.is-scrolled {
+    border-bottom-color: rgba(213, 222, 238, 0.12);
+  }
+
+  .site-header.is-scrolled[data-theme='light'] {
+    color: var(--c-ink);
+    border-bottom-color: var(--c-line);
+  }
+
+  .site-header.is-scrolled[data-theme='light']::before {
+    background: rgba(255, 255, 255, 0.72);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  .brand {
+    position: relative;
+    display: block;
+    flex: none;
+    height: 2.75rem;
+    aspect-ratio: 235 / 120;
+  }
+
+  .brand__logo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: opacity var(--dur-2) var(--ease);
+  }
+
+  .brand__logo--color {
+    opacity: 0;
+  }
+
+  .site-header.is-scrolled[data-theme='light'] .brand__logo--color {
+    opacity: 1;
+  }
+
+  .site-header.is-scrolled[data-theme='light'] .brand__logo--white {
+    opacity: 0;
+  }
+
+  .site-nav {
+    display: none;
+    margin-inline: auto;
+  }
+
+  .site-nav ul {
+    display: flex;
+    gap: var(--space-2);
+    list-style: none;
+  }
+
+  .site-nav a,
+  .platform-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: inherit;
+    text-decoration: none;
+    opacity: 0.88;
+    transition:
+      opacity var(--dur-2) var(--ease),
+      background-color var(--dur-2) var(--ease);
+  }
+
+  .site-nav a:hover,
+  .platform-link:hover {
+    opacity: 1;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-left: auto;
+  }
+
+  .platform-link {
+    display: none;
+  }
+
+  .platform-link :global(.icon) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .site-header :focus-visible {
+    outline-color: var(--c-accent);
+  }
+
+  .site-header.is-scrolled[data-theme='light'] :focus-visible {
+    outline-color: var(--c-navy);
+  }
+
+  .menu-button {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  @media (max-width: 479px) {
+    .site-header__actions .btn {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .site-nav,
+    .platform-link {
+      display: flex;
+    }
+
+    .site-header__inner {
+      gap: var(--space-5);
+    }
+
+    .site-header__actions {
+      margin-left: 0;
+    }
+
+    .site-header .menu-button {
+      display: none;
+    }
+  }
+
+  /* Menú móvil: diálogo modal nativo (foco atrapado y Escape) */
+  .mobile-menu {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0 0 max(var(--space-6), env(safe-area-inset-bottom));
+    border: 0;
+    color: #fff;
+    background:
+      radial-gradient(120% 60% at 100% 0%, rgba(58, 104, 170, 0.35), transparent 60%),
+      linear-gradient(180deg, var(--c-deep), var(--c-night));
+    display: none;
+    flex-direction: column;
+    opacity: 0;
+    transition:
+      opacity var(--dur-2) var(--ease),
+      overlay var(--dur-2) allow-discrete,
+      display var(--dur-2) allow-discrete;
+  }
+
+  .mobile-menu[open] {
+    display: flex;
+    opacity: 1;
+  }
+
+  @starting-style {
+    .mobile-menu[open] {
+      opacity: 0;
+    }
+  }
+
+  .mobile-menu::backdrop {
+    background: transparent;
+  }
+
+  :global(html:has(.mobile-menu[open])) {
+    overflow: hidden;
+  }
+
+  .mobile-menu__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header-h);
+  }
+
+  .mobile-menu__logo {
+    height: 2.75rem;
+    width: auto;
+  }
+
+  .mobile-menu__nav {
+    margin-top: var(--space-7);
+  }
+
+  .mobile-menu__nav ul {
+    list-style: none;
+    display: grid;
+  }
+
+  .mobile-menu__nav li {
+    border-bottom: 1px solid var(--c-line-dark);
+  }
+
+  .mobile-menu__nav a {
+    display: flex;
+    align-items: center;
+    min-height: 3.75rem;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 700;
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .mobile-menu[open] .mobile-menu__nav li {
+    animation: menu-in var(--dur-3) var(--ease) both;
+    animation-delay: calc(var(--i) * 40ms + 60ms);
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 0.75rem, 0);
+    }
+  }
+
+  .mobile-menu__actions {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: auto;
+    padding-top: var(--space-7);
+  }
+</style>

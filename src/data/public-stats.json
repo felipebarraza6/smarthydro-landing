@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-12-11T21:18:00-03:00",
+  "source": "api.smarthydro.app",
+  "activeTelemetryPoints": 156,
+  "totalCatchmentPoints": 218,
+  "clientsWithPoints": 60,
+  "telemetryRecordsAvgPerDayLast30d": 5525,
+  "telemetryRecordsLast30d": 165745,
+  "dgaReportsSentAvgPerDayLast30d": 1600,
+  "dgaReportsSentLast30d": 48015,
+  "regionsCovered": 10,
+  "measurementFrequencyMedianMinutes": 60
+}

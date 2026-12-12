@@ -1,0 +1,508 @@
+---
+import { Image } from 'astro:assets';
+import heroWide from '../assets/renders/hero-wide.webp';
+import heroWideBack from '../assets/renders/hero-wide-back.webp';
+import heroWideFront from '../assets/renders/hero-wide-front.webp';
+import heroMid from '../assets/renders/hero-mid.webp';
+import heroTall from '../assets/renders/hero-tall.webp';
+import { company, hero } from '../data/content';
+import bCorpWhite from '../assets/brand/bcorp-blanco.png';
+import { lqip, responsive } from '../lib/media';
+import { iconSvg } from './icons';
+
+// Dirección de arte por proporción de pantalla (no por ancho): cada render tiene su encuadre.
+const WIDE = '(min-aspect-ratio: 3/2)';
+const MID = '(min-aspect-ratio: 4/5)';
+
+const [wideAvif, wideWebp, midAvif, midWebp, tallAvif, tallWebp, backAvif, backWebp, frontAvif, frontWebp] =
+  await Promise.all([
+    responsive(heroWide, [1280, 1600, 1920, 2560], 'avif', 52),
+    responsive(heroWide, [1280, 1600, 1920, 2560], 'webp', 74),
+    responsive(heroMid, [800, 1024, 1280, 1600], 'avif', 52),
+    responsive(heroMid, [800, 1024, 1280, 1600], 'webp', 74),
+    responsive(heroTall, [480, 640, 800, 1080], 'avif', 50),
+    responsive(heroTall, [480, 640, 800, 1080], 'webp', 72),
+    responsive(heroWideBack, [1600, 1920, 2560], 'avif', 52),
+    responsive(heroWideBack, [1600, 1920, 2560], 'webp', 74),
+    responsive(heroWideFront, [1600, 1920, 2560], 'avif', 56),
+    responsive(heroWideFront, [1600, 1920, 2560], 'webp', 76),
+  ]);
+
+const [lqWide, lqMid, lqTall] = await Promise.all([
+  lqip('src/assets/renders/hero-wide.webp'),
+  lqip('src/assets/renders/hero-mid.webp'),
+  lqip('src/assets/renders/hero-tall.webp', 24),
+]);
+
+const words = hero.headline.split(' ');
+const accent = words.pop();
+---
+
+<section
+  class="hero on-dark"
+  id="inicio"
+  data-theme="hero"
+  aria-labelledby="hero-title"
+  style={`--lq-wide:url(${lqWide});--lq-mid:url(${lqMid});--lq-tall:url(${lqTall})`}
+>
+  <div class="hero__media">
+    <div class="hero__plate" data-parallax="plate">
+      <picture>
+        <source media={WIDE} type="image/avif" srcset={wideAvif.srcset} sizes="100vw" width="2560" height="1440" />
+        <source media={WIDE} type="image/webp" srcset={wideWebp.srcset} sizes="100vw" width="2560" height="1440" />
+        <source media={MID} type="image/avif" srcset={midAvif.srcset} sizes="100vw" width="1600" height="1200" />
+        <source media={MID} type="image/webp" srcset={midWebp.srcset} sizes="100vw" width="1600" height="1200" />
+        <source type="image/avif" srcset={tallAvif.srcset} sizes="100vw" width="1080" height="1920" />
+        <img
+          class="hero__img"
+          src={tallWebp.src}
+          srcset={tallWebp.srcset}
+          sizes="100vw"
+          width="1080"
+          height="1920"
+          alt={hero.imageAlt}
+          fetchpriority="high"
+          decoding="async"
+        />
+      </picture>
+      <script is:inline>
+        (function () {
+          var img = document.currentScript.previousElementSibling.querySelector('img');
+          function done() {
+            img.classList.add('is-loaded');
+          }
+          if (img.complete && img.naturalWidth) done();
+          else {
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+          }
+        })();
+      </script>
+    </div>
+
+    <div class="hero__layers" aria-hidden="true">
+      <picture class="hero__layer" data-parallax="back">
+        <source type="image/avif" data-srcset={backAvif.srcset} sizes="100vw" />
+        <img alt="" data-srcset={backWebp.srcset} sizes="100vw" width="2560" height="1440" decoding="async" />
+      </picture>
+      <picture class="hero__layer" data-parallax="front">
+        <source type="image/avif" data-srcset={frontAvif.srcset} sizes="100vw" />
+        <img alt="" data-srcset={frontWebp.srcset} sizes="100vw" width="2560" height="1440" decoding="async" />
+      </picture>
+    </div>
+    <div class="hero__scrim" aria-hidden="true"></div>
+  </div>
+
+  <div class="hero__content container">
+    <div class="hero__copy" data-parallax="copy">
+      <p class="eyebrow hero__eyebrow">{hero.eyebrow}</p>
+      <h1 id="hero-title" class="display hero__title">
+        {words.join(' ')} <span>{accent}</span>
+      </h1>
+      <p class="hero__lead">{hero.subheadline}</p>
+      <div class="hero__ctas">
+        <a class="btn btn--accent" href="#cotiza">
+          {hero.ctaPrimary}
+          <Fragment set:html={iconSvg('arrow-right', 'icon--nudge')} />
+        </a>
+        <a class="btn btn--ghost-dark" href={company.platformUrl} target="_blank" rel="noopener">
+          {hero.ctaSecondary}
+          <Fragment set:html={iconSvg('arrow-up-right')} />
+          <span class="sr-only">(abre en una pestaña nueva)</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero__foot" data-parallax="foot">
+      <Image class="hero__bcorp" src={bCorpWhite} height={40} densities={[1, 2]} alt={company.bCorp} loading="eager" />
+      <a class="hero__descend" href="#recorrido">
+        <span>{hero.scrollHint}</span>
+        <span class="hero__descend-icon"><Fragment set:html={iconSvg('arrow-down')} /></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const layered = window.matchMedia('(min-aspect-ratio: 3/2) and (min-width: 1200px) and (pointer: fine)');
+
+  const el = (name: string) => hero.querySelector<HTMLElement>(`[data-parallax="${name}"]`)!;
+  const plate = el('plate');
+  const back = el('back');
+  const front = el('front');
+  const copy = el('copy');
+  const foot = el('foot');
+  const layersBox = hero.querySelector<HTMLElement>('.hero__layers')!;
+
+  let layersOn = false;
+  let inView = true;
+  let raf = 0;
+  let last = 0;
+  const target = { s: 0, mx: 0, my: 0 };
+  const state = { s: 0, mx: 0, my: 0 };
+
+  const apply = () => {
+    const h = hero.offsetHeight;
+    const { s, mx, my } = state;
+    const plateY = s * h * 0.28;
+    plate.style.transform = `translate3d(0, ${plateY.toFixed(2)}px, 0)`;
+    if (layersOn) {
+      back.style.transform = `translate3d(${(-mx * 4).toFixed(2)}px, ${(s * h * 0.36 - my * 3).toFixed(2)}px, 0)`;
+      front.style.transform = `translate3d(${(-mx * 12).toFixed(2)}px, ${(s * h * 0.18 - my * 7).toFixed(2)}px, 0)`;
+    }
+    const fade = Math.max(0, 1 - s * 1.7);
+    copy.style.transform = `translate3d(0, ${(-s * h * 0.12).toFixed(2)}px, 0)`;
+    copy.style.opacity = fade.toFixed(3);
+    foot.style.opacity = Math.max(0, 1 - s * 3).toFixed(3);
+  };
+
+  const tick = (now: number) => {
+    const dt = Math.min(0.05, (now - (last || now)) / 1000);
+    last = now;
+    const k = 1 - Math.exp(-dt * 9);
+    let moving = false;
+    for (const key of ['s', 'mx', 'my'] as const) {
+      const d = target[key] - state[key];
+      state[key] = Math.abs(d) < 0.0005 ? target[key] : state[key] + d * k;
+      if (state[key] !== target[key]) moving = true;
+    }
+    apply();
+    raf = moving ? requestAnimationFrame(tick) : 0;
+    if (!moving) last = 0;
+  };
+
+  const kick = () => {
+    if (!raf && inView) raf = requestAnimationFrame(tick);
+  };
+
+  const readScroll = () => {
+    target.s = Math.min(1, Math.max(0, window.scrollY / hero.offsetHeight));
+    kick();
+  };
+
+  const loadLayers = async () => {
+    const imgs = [...layersBox.querySelectorAll('img')];
+    layersBox.querySelectorAll<HTMLSourceElement | HTMLImageElement>('[data-srcset]').forEach((node) => {
+      node.srcset = node.dataset.srcset!;
+    });
+    try {
+      await Promise.all(imgs.map((img) => img.decode()));
+    } catch {
+      return;
+    }
+    // Solo se intercambian si coinciden píxel a píxel con la placa (arriba del todo).
+    const swap = () => {
+      if (state.s > 0.01) return void setTimeout(swap, 400);
+      layersOn = true;
+      layersBox.classList.add('is-on');
+      window.addEventListener('pointermove', onPointer, { passive: true });
+    };
+    swap();
+  };
+
+  const onPointer = (e: PointerEvent) => {
+    target.mx = (e.clientX / window.innerWidth) * 2 - 1;
+    target.my = (e.clientY / window.innerHeight) * 2 - 1;
+    kick();
+  };
+
+  if (!reduced.matches) {
+    new IntersectionObserver(([entry]) => {
+      inView = entry!.isIntersecting;
+      if (inView) kick();
+    }).observe(hero);
+    window.addEventListener('scroll', readScroll, { passive: true });
+    readScroll();
+
+    if (layered.matches) {
+      const start = () => ('requestIdleCallback' in window ? requestIdleCallback(() => loadLayers(), { timeout: 2500 }) : setTimeout(loadLayers, 1200));
+      if (document.readyState === 'complete') start();
+      else window.addEventListener('load', start, { once: true });
+    }
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: clip;
+    background: var(--c-night);
+    color: #fff;
+  }
+
+  .hero__media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+  }
+
+  .hero__media::before {
+    content: '';
+    position: absolute;
+    inset: -6%;
+    background: var(--lq-tall) 50% 100% / cover no-repeat;
+    filter: blur(28px) saturate(1.1);
+  }
+
+  .hero__plate,
+  .hero__layer {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 50%;
+    will-change: transform;
+  }
+
+  .hero__plate picture,
+  .hero__layer,
+  .hero__img,
+  .hero__layer img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero__img,
+  .hero__layer img {
+    object-fit: cover;
+    object-position: 50% 100%;
+    scale: 1.04;
+  }
+
+  .hero__img {
+    transition: opacity var(--dur-3) var(--ease);
+  }
+
+  :global(.js) .hero__img:not(.is-loaded) {
+    opacity: 0;
+  }
+
+  .hero__layers {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--dur-3) var(--ease),
+      visibility 0s linear var(--dur-3);
+  }
+
+  .hero__layers:global(.is-on) {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--dur-3) var(--ease);
+  }
+
+  /* Velos: legibilidad del encabezado y del texto, y fundido hacia el recorrido */
+  .hero__scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(15, 27, 51, 0.5) 0%, rgba(15, 27, 51, 0) 18%),
+      linear-gradient(0deg, var(--c-night) 0%, rgba(15, 27, 51, 0.72) 7%, rgba(15, 27, 51, 0) 24%);
+  }
+
+  .hero__content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-7);
+    padding-top: calc(var(--header-h) + clamp(1.75rem, 6vh, 4rem));
+    padding-bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  }
+
+  .hero__copy {
+    display: grid;
+    justify-items: start;
+    will-change: transform, opacity;
+    text-shadow: 0 1px 28px rgba(15, 27, 51, 0.45);
+  }
+
+  .hero__eyebrow {
+    color: #fff;
+  }
+
+  .hero__title {
+    margin-top: var(--space-5);
+    max-width: 7em;
+    font-size: clamp(2.75rem, 1.25rem + 4.4vw, 6rem);
+    color: #fff;
+  }
+
+  .hero__title span {
+    color: var(--c-accent);
+  }
+
+  .hero__lead {
+    margin-top: var(--space-5);
+    max-width: 30rem;
+    font-size: var(--step-1);
+    line-height: 1.55;
+    color: #e6ebf4;
+  }
+
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+    text-shadow: none;
+  }
+
+  .hero__foot {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    margin-top: auto;
+  }
+
+  .hero__bcorp {
+    width: auto;
+    height: 2.5rem;
+    opacity: 0.92;
+  }
+
+  .hero__descend {
+    grid-column: 2;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: #fff;
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+  }
+
+  .hero__descend-icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 50%;
+    transition:
+      background-color var(--dur-2) var(--ease),
+      border-color var(--dur-2) var(--ease);
+  }
+
+  .hero__descend:hover .hero__descend-icon {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: #fff;
+  }
+
+  .hero__descend-icon :global(.icon) {
+    width: 1.125rem;
+    height: 1.125rem;
+    animation: descend 2.4s var(--ease-in-out) infinite;
+  }
+
+  @keyframes descend {
+    0%,
+    100% {
+      transform: translateY(-2px);
+    }
+    50% {
+      transform: translateY(3px);
+    }
+  }
+
+  /* Móvil y retrato: titular sobre el cielo, escena abajo */
+  @media (max-width: 479px) {
+    .hero__ctas {
+      width: 100%;
+    }
+
+    .hero__ctas .btn {
+      flex: 1 1 auto;
+      min-height: 3rem;
+      padding-inline: var(--space-4);
+      font-size: 0.9375rem;
+    }
+
+    .hero__lead {
+      font-size: 1rem;
+    }
+  }
+
+  @media (max-aspect-ratio: 4/5) {
+    .hero {
+      min-height: max(100svh, 44rem);
+    }
+
+    .hero__scrim {
+      background:
+        linear-gradient(180deg, rgba(15, 27, 51, 0.42) 0%, rgba(15, 27, 51, 0.12) 46%, rgba(15, 27, 51, 0) 60%),
+        linear-gradient(0deg, var(--c-night) 0%, rgba(15, 27, 51, 0.6) 6%, rgba(15, 27, 51, 0) 20%);
+    }
+  }
+
+  @media (min-aspect-ratio: 4/5) {
+    .hero__media::before {
+      background-image: var(--lq-mid);
+      background-position: 50% 50%;
+    }
+
+    .hero__img,
+    .hero__layer img {
+      object-position: 50% 50%;
+    }
+
+    .hero__lead {
+      max-width: 28rem;
+    }
+
+    .hero__scrim {
+      background:
+        linear-gradient(180deg, rgba(15, 27, 51, 0.5) 0%, rgba(15, 27, 51, 0) 18%),
+        linear-gradient(90deg, rgba(15, 27, 51, 0.8) 0%, rgba(15, 27, 51, 0.62) 26%, rgba(15, 27, 51, 0.24) 44%, rgba(15, 27, 51, 0) 58%),
+        linear-gradient(0deg, var(--c-night) 0%, rgba(15, 27, 51, 0.72) 7%, rgba(15, 27, 51, 0) 24%);
+    }
+  }
+
+  @media (min-aspect-ratio: 3/2) {
+    .hero__media::before {
+      background-image: var(--lq-wide);
+      background-position: 85% 45%;
+    }
+
+    .hero__img,
+    .hero__layer img {
+      object-position: 85% 45%;
+    }
+
+    .hero__lead {
+      max-width: 30rem;
+    }
+  }
+
+  @media (max-height: 760px) and (min-aspect-ratio: 4/5) {
+    .hero__content {
+      padding-top: calc(var(--header-h) + 1.5rem);
+    }
+
+    .hero__title,
+    .hero__lead {
+      margin-top: var(--space-4);
+    }
+
+    .hero__ctas {
+      margin-top: var(--space-5);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__descend-icon :global(.icon) {
+      animation: none;
+    }
+  }
+</style>
