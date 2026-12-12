@@ -1,9 +1,9 @@
 ---
 import { loggerScene, meterScene, wellScene, equipDefs } from '../scenes/equip';
 const scenes = [
-  { id: 'logger', label: 'Logger', title: 'Estación de telemetría', s: loggerScene() },
-  { id: 'caudalimetro', label: 'Caudalímetro', title: 'Caudalímetro electromagnético', s: meterScene() },
-  { id: 'pozo', label: 'Captación', title: 'Captación y bomba', s: wellScene() },
+  { id: 'logger', label: 'Logger', title: 'Estación de telemetría', s: loggerScene(), b: loggerScene(true) },
+  { id: 'caudalimetro', label: 'Caudalímetro', title: 'Caudalímetro electromagnético', s: meterScene(), b: meterScene(true) },
+  { id: 'pozo', label: 'Captación', title: 'Captación y bomba', s: wellScene(), b: wellScene(true) },
 ];
 const defs = equipDefs;
 ---
@@ -23,13 +23,17 @@ const defs = equipDefs;
             <button class="seg__btn" role="tab" type="button" id={'tab-' + sc.id} aria-controls={'panel-' + sc.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={sc.id}>{sc.label}</button>
           ))}
         </div>
-        <button class="btn btn--sm equip__toggle" type="button" aria-pressed="false">Desarmar</button>
+        <div class="equip__actions">
+          <button class="btn btn--sm equip__turn" type="button" aria-pressed="false" aria-label="Girar la vista al otro lado del equipo">Girar vista</button>
+          <button class="btn btn--sm equip__toggle" type="button" aria-pressed="false">Desarmar</button>
+        </div>
       </div>
       {scenes.map((sc, i) => (
         <div class="equip__panel" role="tabpanel" id={'panel-' + sc.id} aria-labelledby={'tab-' + sc.id} hidden={i !== 0} data-panel={sc.id}>
           <div class="equip__stage">
             <svg viewBox={sc.s.viewBox} aria-label={sc.title + ', vista isométrica con piezas seleccionables'}>
-              <Fragment set:html={sc.s.svg} />
+              <g class="view view--a"><Fragment set:html={sc.s.svg} /></g>
+              <g class="view view--b"><Fragment set:html={sc.b.svg} /></g>
             </svg>
             <p class="equip__floor" aria-hidden="true"></p>
           </div>
@@ -66,6 +70,17 @@ const defs = equipDefs;
     linear-gradient(30deg, rgba(32,53,98,.05) 1px, transparent 1px) 0 0/40px 23px,
     linear-gradient(150deg, rgba(32,53,98,.05) 1px, transparent 1px) 0 0/40px 23px, #f7f8fb; border: 1px solid var(--c-line); padding: var(--space-5); }
   .equip__stage svg { width: 100%; height: auto; overflow: visible; }
+  .equip__actions { display: flex; gap: var(--space-2); }
+  .equip__turn { min-height: 2.75rem; background: #fff; border: 1px solid var(--c-line-strong); box-shadow: 0 4px 0 #dfe5ef; }
+  .equip :global(.view--b) { display: none; }
+  .equip.is-flipped :global(.view--a) { display: none; }
+  .equip.is-flipped :global(.view--b) { display: inline; }
+  .equip__stage { perspective: 1200px; }
+  .equip.is-turning .equip__stage svg { animation: eturn .7s var(--ease) both; }
+  @keyframes eturn { 0% { transform: rotateY(0); } 50% { transform: rotateY(88deg) scale(.94); } 50.01% { transform: rotateY(-88deg) scale(.94); } 100% { transform: rotateY(0); } }
+  .equip.is-exploded :global(.part__body) { animation: elift .9s var(--ease) both; animation-delay: calc(var(--i) * 70ms); }
+  @keyframes elift { 0% { filter: none; } 40% { filter: drop-shadow(0 14px 10px rgba(22,38,74,.3)); } 100% { filter: drop-shadow(0 8px 6px rgba(22,38,74,.18)); } }
+  @media (prefers-reduced-motion: reduce) { .equip.is-turning .equip__stage svg, .equip.is-exploded :global(.part__body) { animation: none; } }
   .equip :global(.part) { cursor: pointer; transition: transform 900ms var(--ease), filter var(--dur-2) var(--ease), opacity var(--dur-2); outline: none; }
   .equip.is-exploded :global(.part) { transform: translate(var(--ex), var(--ey)); }
   .equip :global(.part:is(:hover, :focus-visible)) { filter: drop-shadow(0 0 0 #cccf07) drop-shadow(0 6px 10px rgba(22,38,74,.35)) brightness(1.08); }
@@ -115,9 +130,8 @@ const defs = equipDefs;
   .equip__list button[aria-current='true'] .equip__n { background: var(--c-accent); color: var(--c-deep); }
   .equip__card { padding: var(--space-6) var(--space-6) var(--space-5); }
   @media (max-width: 600px) {
-    .equip :global(.pl__t), .equip :global(.pl__pill rect) { display: none; }
-    .equip :global(.pl__pill circle) { r: 10; }
-    .equip :global(.pl__pill circle + text) { font-size: 12px; }
+    .equip :global(.pl__pill), .equip :global(.pl > path) { display: none; }
+    .equip :global(.pl > circle) { r: 6; }
     .equip__stage { padding: var(--space-3); }
     .equip__card { padding: var(--space-5); }
   }

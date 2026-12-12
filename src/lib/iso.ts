@@ -22,6 +22,9 @@ export class Iso {
   /** Grano en caras grandes (suelos, hormigón). Desactivar para plástico o metal pulido. */
   grain = true;
 
+  /** Espejo horizontal de la vista (1 normal, -1 vista desde el otro lado). */
+  fx = 1;
+
   /** Sin volumen ni sombras (íconos de trazo). */
   plain = false;
 
@@ -44,12 +47,12 @@ export class Iso {
   }
 
   p(x: number, y: number, z = 0): P {
-    return [this.ox + (x - y) * COS * this.s, this.oy + (x + y) * SIN * this.s - z * this.s];
+    return [this.ox + this.fx * (x - y) * COS * this.s, this.oy + (x + y) * SIN * this.s - z * this.s];
   }
 
   /** Desplazamiento en pantalla de un vector 3D (para vistas explotadas). */
   v(x: number, y: number, z = 0): P {
-    return [(x - y) * COS * this.s, (x + y) * SIN * this.s - z * this.s];
+    return [this.fx * (x - y) * COS * this.s, (x + y) * SIN * this.s - z * this.s];
   }
 
   poly(ps: [number, number, number][], fill: string, extra = '') {

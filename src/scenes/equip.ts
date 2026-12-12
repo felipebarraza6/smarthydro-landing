@@ -5,13 +5,17 @@ type Built = { svg: string; parts: Part[]; viewBox: string };
 type V3 = [number, number, number];
 const f = (n: number) => n.toFixed(1);
 
+/** En la vista girada, solo el logger refleja sus etiquetas; en el resto quedan hacia el centro. */
+let labelFlip = true;
+
 /** Pieza desarmable: grupo con desplazamiento de explosión y etiqueta con número que aparece al desarmar. */
 function part(I: Iso, i: number, id: string, name: string, ex: V3, inner: string, anchor: V3, side: 1 | -1, off: [number, number] = [26, -18]) {
   const [dx, dy] = I.v(...ex);
   const [ax, ay] = I.p(...anchor);
-  const lx = ax + side * Math.abs(off[0]), ly = ay + off[1];
+  const sd = side * (I.fx < 0 && labelFlip ? -1 : 1);
+  const lx = ax + sd * Math.abs(off[0]), ly = ay + off[1];
   const fs = 10.5, w = name.length * fs * 0.56 + 30, h = 20;
-  const rx = side > 0 ? lx : lx - w;
+  const rx = sd > 0 ? lx : lx - w;
   const label =
     '<g class="pl" aria-hidden="true"><path d="M' + f(ax) + ' ' + f(ay) + 'L' + f(lx) + ' ' + f(ly) + '" stroke="#16264a" stroke-width="1" fill="none"/>' +
     '<circle cx="' + f(ax) + '" cy="' + f(ay) + '" r="3" fill="#cccf07" stroke="#16264a" stroke-width="1.2"/>' +
@@ -25,9 +29,11 @@ const shadow = (I: Iso, x: number, y: number, z: number, r: number) => I.ellipse
 const rect = (I: Iso, plane: 'y' | 'x', c: number, a0: number, a1: number, z0: number, z1: number, fill: string, extra = '') =>
   plane === 'y' ? I.poly([[a0, c, z0], [a1, c, z0], [a1, c, z1], [a0, c, z1]], fill, extra) : I.poly([[c, a0, z0], [c, a1, z0], [c, a1, z1], [c, a0, z1]], fill, extra);
 
-export function loggerScene(): Built {
+export function loggerScene(flip = false): Built {
   const I = new Iso(36, 265, 225, false);
   I.grain = false;
+  if (flip) { I.fx = -1; I.ox = 540 - I.ox; }
+  labelFlip = true;
   const B = (x: number, y: number, z: number, w: number, d: number, h: number, t: string, l: string, r: string, extra = '') =>
     I.box(x, y, z, w, d, h, { top: t, left: l, right: r, stroke: 'rgba(255,255,255,.55)', sw: 0.6 }) + extra;
   // Gabinete abierto
@@ -79,9 +85,11 @@ export function loggerScene(): Built {
   return { svg, parts, viewBox: '0 0 540 480' };
 }
 
-export function meterScene(): Built {
+export function meterScene(flip = false): Built {
   const I = new Iso(38, 215, 225, false);
   I.grain = false;
+  if (flip) { I.fx = -1; I.ox = 440 - I.ox; }
+  labelFlip = true;
   const bolts = (x: number, r: number) => I.ringX(x, 0, 0, r, 8).map(([a, b]: P) => '<circle cx="' + f(a) + '" cy="' + f(b) + '" r="3" fill="#3d4f73"/>').join('');
   const flangeIn = I.tubeX(-3.4, -2.6, 0, 0, 0.5, 'url(#e-pipe)', '#c9d3e3') + I.tubeX(-2.6, -2.25, 0, 0, 0.95, 'url(#e-flange)', '#b3c0d6') + bolts(-2.25, 0.78);
   const tube = I.tubeX(-2.25, 2.25, 0, 0, 0.7, 'url(#e-body)', '#2d4a85') + '<polygon points="' + pts(I.ringX(2.25, 0, 0, 0.56)) + '" fill="#e8e2cc"/>' +
@@ -115,12 +123,14 @@ export function meterScene(): Built {
     { id: 'convertidor', name: 'Convertidor con pantalla', body: 'Transforma la señal en caudal y volumen totalizado, los muestra en pantalla y los envía al logger.', props: [['Muestra', 'Caudal y totalizado'], ['Salida', 'Pulsos o 4-20 mA al logger']] },
     { id: 'brida-out', name: 'Brida de salida', body: 'Cierra el tramo de medición. Por aquí sale el agua ya medida.', props: [['Unión', 'Apernada'], ['Estado', 'Agua medida en tiempo real']] },
   ];
-  return { svg, parts, viewBox: '0 0 440 380' };
+  return { svg, parts, viewBox: '-60 0 560 380' };
 }
 
-export function wellScene(): Built {
+export function wellScene(flip = false): Built {
   const I = new Iso(30, 200, 385, false);
   I.grain = false;
+  if (flip) { I.fx = -1; I.ox = 420 - I.ox; }
+  labelFlip = true;
   let casing = I.cyl(0, 0, 0, 0.78, 7, 'url(#e-casing)', '#c9d3e3') + I.ellipse(0, 0, 7, 0.62, '#16264a');
   for (let z = 0.4; z < 2.6; z += 0.28) casing += '<path d="' + I.path([[0.35, 0.78, z], [-0.25, 0.78, z]]) + '" stroke="#3d4f73" stroke-width="2.2" stroke-linecap="round"/>';
   const head = I.cyl(0, 0, 7, 1.05, 0.22, 'url(#e-flange)', '#c9d3e3') + I.cyl(0, 0, 7.22, 0.85, 0.22, 'url(#e-pipe)', '#eef2f8') +
@@ -145,7 +155,7 @@ export function wellScene(): Built {
     { id: 'sensor', name: 'Sensor de nivel', body: 'Sonda que cuelga de su cable bajo el nivel del agua y mide la columna de agua sobre ella. El logger la convierte en profundidad.', props: [['Mide', 'Nivel freático'], ['Conexión', 'Cable al logger']] },
     { id: 'cabezal', name: 'Cabezal y brida', body: 'Sella la boca de la captación. Por el centro sale la columna y por un costado pasa el cable del sensor.', props: [['Función', 'Sellar y sostener'], ['Salidas', 'Columna y cable del sensor']] },
   ];
-  return { svg, parts, viewBox: '0 0 420 470' };
+  return { svg, parts, viewBox: '-70 0 560 470' };
 }
 
 export const equipDefs = '<defs>' +

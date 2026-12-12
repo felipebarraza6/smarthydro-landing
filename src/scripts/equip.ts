@@ -31,6 +31,16 @@ export function initEquip() {
     });
   });
   toggle.addEventListener('click', () => setExploded(!root.classList.contains('is-exploded')));
+  // Girar vista: media vuelta animada y cambio al lado opuesto del equipo.
+  const turn = root.querySelector<HTMLButtonElement>('.equip__turn');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  turn?.addEventListener('click', () => {
+    const flip = () => { const on = root.classList.toggle('is-flipped'); turn.setAttribute('aria-pressed', String(on)); };
+    if (reduce) { flip(); return; }
+    root.classList.remove('is-turning'); void root.offsetWidth; root.classList.add('is-turning');
+    window.setTimeout(flip, 350);
+    window.setTimeout(() => root.classList.remove('is-turning'), 750);
+  });
   root.querySelectorAll<HTMLElement>('[data-panel]').forEach((panel) => {
     const first = panel.querySelector<HTMLElement>('[data-info]')?.dataset.info;
     if (first) pick(panel, first);
