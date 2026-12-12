@@ -14,6 +14,8 @@ export function initJourney3D() {
     if (!viewer) return;
     viewer.focus(ids[current], instant);
     viewer.setHighlight(current === 0 ? [] : [ids[current]]);
+    // Ikolu y DGA solo en la vista general y en su parada, para que no tapen los acercamientos.
+    viewer.show('senal', current === 0 || ids[current] === 'senal');
   };
   window.addEventListener('journey:step', (e) => { current = (e as CustomEvent<number>).detail; apply(); });
   const io = new IntersectionObserver(async ([e]) => {

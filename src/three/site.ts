@@ -312,6 +312,7 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
     setHighlight,
     setExploded: (on: boolean) => { explodeTo = on ? 1 : 0; if (on && opts.mode !== 'hero') focus('desarme'); else if (!on && opts.mode !== 'hero') focus(active === 'desarme' ? (steps[0] ?? 'pozo') : active); run(); },
     isExploded: () => explodeTo === 1,
+    show: (id: string, on: boolean) => { const p = parts.get(id); if (p) p.g.visible = on; },
     reset: () => { controls.autoRotate = !reduce; focus(active); },
     zoom: (k: number) => { stopIdle(); zoom(k); },
     onPick: (cb: (id: string) => void) => pickCbs.push(cb),
