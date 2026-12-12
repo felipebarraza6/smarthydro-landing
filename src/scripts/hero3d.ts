@@ -1,8 +1,8 @@
-import { loadSite, webglOK } from '../three/load';
+import { loadSite, webglOK, onFirstInteraction } from '../three/load';
 
 /**
  * Hero en 3D real. Para no afectar el LCP, primero se pinta el SVG y three.js se carga
- * con la primera interacción (puntero, toque, teclado o scroll) o cuando el navegador queda libre.
+ * con la primera interacción (puntero, toque, teclado o scroll).
  */
 export function initHero3D() {
   const root = document.querySelector<HTMLElement>('.hero');
@@ -16,7 +16,6 @@ export function initHero3D() {
   const start = async () => {
     if (started) return;
     started = true;
-    evs.forEach((ev) => window.removeEventListener(ev, start));
     try {
       const m = await loadSite();
       const v = m.createViewer(host, { mode: 'hero' });
@@ -42,8 +41,5 @@ export function initHero3D() {
       root.classList.add('is-3d');
     } catch { /* se mantiene el SVG */ }
   };
-  const evs = ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart'];
-  evs.forEach((ev) => window.addEventListener(ev, start, { once: true, passive: true }));
-  const idle = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
-  window.addEventListener('load', () => window.setTimeout(() => (idle ? idle(start, { timeout: 2000 }) : start()), 6000), { once: true });
+  onFirstInteraction(start);
 }

@@ -1,4 +1,4 @@
-import { loadSite, webglOK } from '../three/load';
+import { loadSite, webglOK, onFirstInteraction } from '../three/load';
 import type { Viewer } from '../three/site';
 
 /** Recorrido en 3D real (three.js). Si no hay WebGL o hay movimiento reducido, queda la escena SVG. */
@@ -27,8 +27,8 @@ export function initJourney3D() {
       await viewer.firstFrame();
       root.classList.add('is-3d');
     } catch { /* se mantiene el SVG */ }
-  }, { rootMargin: '700px 0px' });
-  io.observe(root);
+  }, { rootMargin: '500px 0px' });
+  onFirstInteraction(() => io.observe(root));
   root.querySelectorAll<HTMLButtonElement>('[data-v3d]').forEach((b) => b.addEventListener('click', () => {
     if (!viewer) return;
     const a = b.dataset.v3d;

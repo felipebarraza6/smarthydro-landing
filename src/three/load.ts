@@ -9,3 +9,11 @@ export function webglOK() {
     return !!(c.getContext('webgl2') || c.getContext('webgl'));
   } catch { return false; }
 }
+
+/** Ejecuta cb con la primera interacción real (puntero, toque, teclado o scroll), así three.js nunca compite con la carga inicial. */
+export function onFirstInteraction(cb: () => void) {
+  const evs = ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart', 'wheel'];
+  let done = false;
+  const go = () => { if (done) return; done = true; evs.forEach((ev) => window.removeEventListener(ev, go)); cb(); };
+  evs.forEach((ev) => window.addEventListener(ev, go, { passive: true }));
+}
