@@ -63,7 +63,7 @@ export function loggerScene(): Built {
     part(I, 0, 'gabinete', 'Gabinete IP67', [0, 0, 0], body, [3, 0.3, 3.7], 1, [30, -34]) +
     part(I, 1, 'placa', 'Placa de montaje', [0, 1.2, 0], plate, [2.75, 0.39, 3.3], 1, [44, -4]) +
     part(I, 2, 'tarjeta', 'Tarjeta electrónica', [0, 2.4, 0.2], board, [2.58, 0.48, 2.6], 1, [58, 22]) +
-    part(I, 3, 'bateria', 'Batería de respaldo', [-0.3, 2.6, -1.7], batt, [1.7, 1.0, 0.5], 1, [26, 30]) +
+    part(I, 3, 'bateria', 'Batería de respaldo', [-0.3, 2.6, -1.7], batt, [1.7, 1.0, 0.5], 1, [20, 56]) +
     part(I, 4, 'modem', 'Módem', [1.3, 2.4, -0.9], modem, [2.75, 0.87, 0.7], 1, [64, -14]) +
     part(I, 5, 'chip', 'Chip datalogger', [0, 3.8, 1.0], chip, [1.0, 0.62, 3.0], -1, [30, -36]) +
     part(I, 6, 'puerta', 'Puerta con QR DGA', [-0.5, 5.2, 0], door, [1.45, 1.2, 0.6], 1, [30, 46]);
