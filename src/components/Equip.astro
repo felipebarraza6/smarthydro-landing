@@ -14,6 +14,7 @@ const defs = '<defs><linearGradient id="m-water" x1="0" y1="0" x2="1" y2="1"><st
       <h2 class="h2" id="equipos-title" data-reveal style="--reveal-i:1">Desármelo y vea cómo mide</h2>
       <p class="lead" data-reveal style="--reveal-i:2">Cada pieza tiene una tarea. Toque una parte para ver qué hace y sus características.</p>
     </header>
+    <svg class="sr-only" width="0" height="0" aria-hidden="true" focusable="false"><Fragment set:html={defs} /></svg>
     <div class="equip__ui">
       <div class="equip__bar">
         <div class="seg" role="tablist" aria-label="Equipo">
@@ -27,7 +28,7 @@ const defs = '<defs><linearGradient id="m-water" x1="0" y1="0" x2="1" y2="1"><st
         <div class="equip__panel" role="tabpanel" id={'panel-' + sc.id} aria-labelledby={'tab-' + sc.id} hidden={i !== 0} data-panel={sc.id}>
           <div class="equip__stage">
             <svg viewBox={sc.s.viewBox} aria-label={sc.title + ', vista isométrica con piezas seleccionables'}>
-              <Fragment set:html={defs + sc.s.svg} />
+              <Fragment set:html={sc.s.svg} />
             </svg>
             <p class="equip__floor" aria-hidden="true"></p>
           </div>
