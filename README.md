@@ -1,4 +1,4 @@
-# SmartHydro: landing isométrica (v6.6)
+# SmartHydro: landing isométrica (v6.7)
 
 Landing estática en Astro para SmartHydro (telemetría de aguas subterráneas). Todas las escenas son SVG isométrico generado **en build** con un motor propio; el navegador solo ejecuta scripts pequeños de interacción. El hero y el recorrido además tienen una versión 3D real con three.js que se carga de forma diferida (ver "3D con three.js").
 
@@ -45,9 +45,9 @@ Para QA, levante la vista previa en el puerto 4399:
 | Ikolu | components/Ikolu.astro | (CSS) | |
 | Cómo funciona (cadena de datos) | components/Infra.astro | scenes/infra.ts | |
 | Procesamiento: caudal instantáneo y promedio | components/Processing.astro | (SVG en el componente) | script en el componente |
-| Operación y SLA (centro de control, 7 pasos por caso) | components/Operations.astro | scenes/ops.ts | scripts/ops.ts |
+| Operación y SLA (centro de control, 7 pasos por caso) | components/Operations.astro | scenes/ops.ts (SVG) y three/site.ts buildOps (3D) | scripts/ops.ts, scripts/ops3d.ts |
 | Cumplimiento (6 tarjetas, una por requisito) | components/Compliance.astro | scenes/norma.ts | |
-| Sectores | components/Sectors.astro | scenes/sectors.ts | scripts/sectors.ts |
+| Sectores | components/Sectors.astro | scenes/sectors.ts (SVG) y three/site.ts buildSectors (3D) | scripts/sectors.ts, scripts/sec3d.ts |
 | Cifras, cotización, pie | Stats, QuoteForm, Footer | | scripts/quote-form.ts |
 | 404 | pages/404.astro | scenes/dry.ts | |
 
@@ -118,7 +118,7 @@ Los scripts usan Chrome del sistema (/usr/bin/google-chrome); ajuste executableP
     node scripts/qa/giro.mjs <carpeta>                          # desarme normal y girado, por pestaña
     node scripts/qa/recortes.mjs                                # elementos recortados a 1440, 1280 y 390
 
-## 3D con three.js (v6.6)
+## 3D con three.js (v6.7)
 
 - src/three/load.ts: cargador único. loadSite() hace el import dinámico de three/site.ts (three.js queda en un chunk aparte, unos 575 KB sin comprimir), webglOK() revisa WebGL y movimiento reducido, onFirstInteraction() espera la primera interacción real.
 - src/three/site.ts: buildSite(hero) arma el modelo compartido del punto de captación (capas de suelo como volúmenes con corte, entubación translúcida, agua translúcida, bomba, sensor de nivel, columna, cabezal, caudalímetro, logger con panel solar, estanque, Ikolu y DGA). Con hero = true suma cerros y árboles. createViewer() crea renderer, luces (hemisférica + direccional con sombras), OrbitControls con límite polar y de distancia, autogiro suave que se detiene al interactuar, raycasting para elegir piezas, resaltado con pulso emisivo y desarme animado.
@@ -138,3 +138,11 @@ Los scripts usan Chrome del sistema (/usr/bin/google-chrome); ajuste executableP
 - Transmisión en 3D: buildTx() con logger, Ikolu, torre celular, gateway de red local y satélite con órbita; paquetes animados recorren el camino de la red elegida (data-mode).
 - Encuadres del recorrido más abiertos (tabla FOCUS) para ver cada pieza con contexto.
 - QA: scripts/qa/v3d-equipos.mjs y scripts/qa/v3d-tx.mjs.
+
+## Novedades v6.7
+
+- Operación y SLA en 3D: buildOps() con cabezal, caudalímetro, logger con baliza de estado (verde operando, rojo incidencia, ámbar en terreno), flujo de agua en la cañería que se detiene en el caso Corte de agua y camioneta que llega en la visita a terreno. scripts/ops3d.ts lee data-phase y data-case de la sección; las tarjetas de estado, ticket y cliente siguen en HTML sobre el canvas.
+- Sectores en 3D: buildSectors() con seis islas (torre de agua, planta, cultivos con riego, aerogenerador y paneles, estanques de cultivo, edificio con grúa) alrededor de Ikolu. Pasar el puntero por una isla o por la lista resalta ambos (onHover en el visor).
+- Pasto más verde bajo ACES (textura más saturada y menos reflejo de entorno) y encuadre del Logger del recorrido más abierto.
+- Etiquetas 3D con ancho según el texto. Sombras PCF (PCFSoftShadowMap ya no existe en three r187).
+- QA: scripts/qa/v3d-ops-sec.mjs.

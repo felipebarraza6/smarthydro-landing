@@ -12,7 +12,7 @@ for (const w of widths) {
   await p.goto('http://127.0.0.1:4399/', { waitUntil: 'networkidle' });
   await p.waitForTimeout(800);
   await p.mouse.move(w / 2, h / 2); await p.mouse.move(w / 2 + 20, h / 2 + 10);
-  try { await p.waitForSelector('.hero.is-3d', { timeout: 15000 }); await shot(p, 'hero-' + w); } catch { console.log('hero sin 3d', w); await shot(p, 'hero-svg-' + w); }
+  try { await p.waitForSelector('.hero.is-3d', { timeout: 40000 }); await shot(p, 'hero-' + w); } catch { console.log('hero sin 3d', w); await shot(p, 'hero-svg-' + w); }
   await p.evaluate(() => { const r = document.getElementById('recorrido'); window.scrollTo(0, r.getBoundingClientRect().top + scrollY + 5); });
   try { await p.waitForSelector('.jr.is-3d', { timeout: 20000 }); } catch { console.log('sin 3d', w); }
   await shot(p, 'rec-' + w);

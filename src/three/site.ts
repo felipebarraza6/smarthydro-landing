@@ -33,7 +33,7 @@ const FOCUS: Record<string, Focus> = {
   senal: { t: [-1.8, 2.2, -1.6], d: 25, az: 30, pol: 62 },
   hero: { t: [0, -1.6, 0], d: 33, az: 38, pol: 60 },
   tx: { t: [0, 2.2, -0.3], d: 24, az: 24, pol: 64 },
-  ops: { t: [0.1, 0.9, 0.2], d: 15.5, az: 26, pol: 60 },
+  ops: { t: [0.1, 0.9, 0.2], d: 17, az: 26, pol: 60 },
   sec: { t: [0, 0.4, 0], d: 27, az: 20, pol: 54 },
   desarme: { t: [0, -0.5, 0], d: 44, az: 36, pol: 64 },
 };
@@ -385,7 +385,7 @@ export function buildOps(): Built {
     rings.forEach((r, i) => { const k = ((now / 1600) + i / 2) % 1; r.scale.setScalar(1 + k * 2.2); (r.material as THREE.MeshBasicMaterial).opacity = st.phase === 'fail' ? 0 : 0.5 * (1 - k); });
     beaconM.emissiveIntensity = st.phase === 'fail' ? 0.6 + 0.6 * Math.abs(Math.sin(now / 250)) : 1.1;
     flow.forEach((d, i) => { d.visible = st.flow; d.position.lerpVectors(pipeA, pipeB, ((now / 1400) + i / 4) % 1); });
-    const x = tg.position.x; let nx = x + Math.sign(st.tx - x) * Math.min(Math.abs(st.tx - x), dt * 4);
+    const x = tg.position.x; let nx = x + Math.sign(st.tx - x) * Math.min(Math.abs(st.tx - x), dt * 7);
     if (st.tx === -8 && x > 5.5) nx = -8;
     tg.position.x = nx; tg.visible = nx > -5.2 && nx < 5.2;
   };
@@ -460,7 +460,7 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
   const rich = window.innerWidth >= 900;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const cv = renderer.domElement; cv.className = 'v3d__canvas';
@@ -531,7 +531,7 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
   const camFor = (id: string) => {
     const f = focusMap[id] ?? focusMap.pozo;
     const t = new THREE.Vector3(...f.t);
-    const k = host.clientWidth < 700 ? (opts.mode === 'recorrido' ? 1.45 : opts.mode === 'equip' ? 1.15 : 1.05) : 1;
+    const k = host.clientWidth < 700 ? (opts.mode === 'recorrido' ? 1.45 : opts.mode === 'equip' ? 1.15 : opts.mode === 'sec' ? 0.82 : 1.05) : 1;
     const p = new THREE.Vector3().setFromSphericalCoords(f.d * k, THREE.MathUtils.degToRad(f.pol), THREE.MathUtils.degToRad(f.az)).add(t);
     return { p, t };
   };
