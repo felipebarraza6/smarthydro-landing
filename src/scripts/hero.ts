@@ -1,0 +1,33 @@
+export function initHero() {
+
+  const root = document.querySelector<HTMLElement>('.hero');
+  if (!root) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const svg = root.querySelector('svg') as SVGSVGElement;
+  const q = root.querySelector('[data-live="q"]')!, v = root.querySelector('[data-live="v"]')!, n = root.querySelector('[data-live="n"]')!;
+  const read = root.querySelector('.meter-read');
+  const nf1 = new Intl.NumberFormat('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const nf0 = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 0 });
+  let vol = 48213, t = 0, timer = 0;
+  const tick = () => {
+    t += 1;
+    const flow = 12.4 + Math.sin(t / 3) * 0.6 + (Math.random() - 0.5) * 0.2;
+    vol += flow * 0.06;
+    q.textContent = nf1.format(flow);
+    v.textContent = nf0.format(vol);
+    n.textContent = nf1.format(38.6 + Math.sin(t / 9) * 0.3);
+    if (read) read.textContent = nf1.format(flow) + ' L/s';
+  };
+  const io = new IntersectionObserver(([e]) => {
+    root.classList.toggle('is-paused', !e.isIntersecting);
+    if (reduce) return;
+    if (e.isIntersecting) { if (!timer) timer = window.setInterval(tick, 1000); svg.unpauseAnimations(); }
+    else { clearInterval(timer); timer = 0; svg.pauseAnimations(); }
+  });
+  io.observe(root);
+  if (reduce) svg.pauseAnimations();
+  root.querySelectorAll<SVGAElement>('a[data-equip]').forEach((a) =>
+    a.addEventListener('click', () => window.dispatchEvent(new CustomEvent('equip:open', { detail: a.dataset.equip }))),
+  );
+
+}

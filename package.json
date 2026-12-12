@@ -25,11 +25,9 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
-    "@types/three": "^0.187.0",
     "astro": "^7.5.1",
     "lenis": "^1.3.30",
-    "lucide": "^1.90.0",
-    "three": "^0.187.0"
+    "lucide": "^1.90.0"
   },
   "description": "Landing interactiva SmartHydro — telemetría hídrica Chile",
   "devDependencies": {
