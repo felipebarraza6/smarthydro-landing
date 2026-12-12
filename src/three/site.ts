@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { M, waterNormal, qrTex } from './tex';
+import { M, M2, waterNormal, qrTex } from './tex';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /** Paleta 3D: mismos tonos que styles/tokens.css y lib/material.ts. */
 export const COL = {
@@ -29,7 +30,7 @@ const FOCUS: Record<string, Focus> = {
   columna: { t: [3.2, -3.2, 0.3], d: 21, az: 32, pol: 78 },
   cabezal: { t: [3.2, 0.6, -0.2], d: 12, az: 42, pol: 60 },
   caudalimetro: { t: [1.3, 1.1, 0], d: 12.5, az: 30, pol: 62 },
-  logger: { t: [0.2, 1.9, -2.4], d: 19, az: 20, pol: 56 },
+  logger: { t: [0.2, 1.9, -2.4], d: 17, az: 62, pol: 58 },
   senal: { t: [-1.8, 2.2, -1.6], d: 25, az: 30, pol: 62 },
   hero: { t: [0, -1.6, 0], d: 33, az: 38, pol: 60 },
   tx: { t: [0, 2.2, -0.3], d: 24, az: 24, pol: 64 },
@@ -97,6 +98,95 @@ function flange(mesh: ReturnType<typeof builder>['mesh'], p: Part, x: number, y:
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; mesh(p, X(cyl(0.035, 0.12, 10)), metal, x, y + Math.cos(a) * r * 0.78, z + Math.sin(a) * r * 0.78, ex); }
 }
 
+type B = ReturnType<typeof builder>;
+type V3 = [number, number, number];
+const V = THREE.Vector3;
+/** Ubica una geometría (posición y giro) antes de fusionarla. */
+const T = (g: THREE.BufferGeometry, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => g.applyMatrix4(new THREE.Matrix4().compose(new V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new V(1, 1, 1)));
+const norm = (g: THREE.BufferGeometry) => { const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); return n; };
+/** Fusiona detalles pequeños (pernos, tornillos, cables) en una sola malla: más detalle con las mismas llamadas de dibujo. */
+function mm(b: B, p: Part, geos: THREE.BufferGeometry[], m: THREE.Material, ex?: V3) {
+  const g = mergeGeometries(geos.map(norm))!; g.computeBoundingBox(); const c = g.boundingBox!.getCenter(new V()); g.translate(-c.x, -c.y, -c.z);
+  return b.mesh(p, g, m, c.x, c.y, c.z, ex);
+}
+/** Sombra de contacto sobre el suelo (no se puede seleccionar). */
+function blob(b: B, p: Part, x: number, y: number, z: number, w: number, d = w, o = 0.38) {
+  const m = b.mesh(p, new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), M2.blob(o), x, y, z); m.userData.nopick = true; m.castShadow = false; m.receiveShadow = false; return m;
+}
+/** Zona de clic invisible y más gruesa para piezas delgadas. */
+function proxy(b: B, p: Part, geo: THREE.BufferGeometry, x: number, y: number, z: number) {
+  const m = b.mesh(p, geo, new THREE.MeshBasicMaterial({ visible: false }), x, y, z); m.castShadow = false; m.receiveShadow = false; m.userData.proxy = true; return m;
+}
+/** Logger en poste: gabinete biselado con techo, puerta, bisagras, tornillos, prensaestopas con cables, antena LTE y panel solar con marco. */
+function loggerKit(b: B, p: Part, x: number, z: number, H: number, ex: boolean) {
+  const E = (v: V3) => (ex ? v : undefined);
+  const yB = H * 0.48, zf = z + 0.2;
+  const pg = [T(cyl(0.055, H, 18), x, H / 2, z), T(new THREE.SphereGeometry(0.058, 14, 8), x, H, z), T(box(0.36, 0.035, 0.36), x, 0.018, z)];
+  for (const [dx, dz] of [[-0.13, -0.13], [0.13, -0.13], [-0.13, 0.13], [0.13, 0.13]]) pg.push(T(cyl(0.018, 0.06, 6), x + dx, 0.05, z + dz));
+  for (const yy of [yB - 0.32, yB + 0.32]) { pg.push(T(new THREE.TorusGeometry(0.07, 0.012, 6, 20), x, yy, z, Math.PI / 2)); pg.push(T(box(0.05, 0.05, 0.16), x, yy, z + 0.1)); }
+  pg.push(T(box(0.05, 0.05, 0.42), x, H - 0.08, z - 0.16, 0.55));
+  mm(b, p, pg, M2.galv());
+  mm(b, p, [T(box(0.72, 0.92, 0.3, 0.05), x, yB, zf)], M2.paint(0xf4f6fa, 0.36), E([0, 0, 0.25]));
+  mm(b, p, [T(box(0.8, 0.04, 0.4, 0.015), x, yB + 0.49, zf + 0.02, 0.12)], M2.paint(0xe3e8ef, 0.4), E([0, 0.35, 0.25]));
+  mm(b, p, [T(box(0.66, 0.86, 0.03, 0.012), x, yB, zf + 0.165)], M2.paint(0xeaeef5, 0.3), E([0, 0, 0.7]));
+  const hw = [T(box(0.04, 0.14, 0.03, 0.01), x - 0.29, yB, zf + 0.19), T(cyl(0.016, 0.03, 10), x - 0.29, yB, zf + 0.21, Math.PI / 2)];
+  for (const yy of [yB - 0.3, yB + 0.3]) hw.push(T(cyl(0.018, 0.12, 10), x + 0.345, yy, zf + 0.16));
+  for (const [dx, dy] of [[-0.29, -0.39], [0.29, -0.39], [-0.29, 0.39], [0.29, 0.39]]) hw.push(T(cyl(0.014, 0.012, 10), x + dx, yB + dy, zf + 0.182, Math.PI / 2));
+  mm(b, p, hw, M2.steel(0xcfd6e2), E([0, 0, 0.72]));
+  b.mesh(p, new THREE.PlaneGeometry(0.2, 0.2), new THREE.MeshStandardMaterial({ map: qrTex(), roughness: 0.6 }), x + 0.12, yB - 0.17, zf + 0.183, E([0, 0, 0.74]));
+  b.mesh(p, new THREE.PlaneGeometry(0.5, 0.035), M.emissive(COL.accent, COL.accent, 0.35), x, yB + 0.31, zf + 0.183, E([0, 0, 0.74]));
+  b.mesh(p, new THREE.SphereGeometry(0.03, 12, 8), M.emissive(COL.ok, COL.ok, 1.4), x + 0.22, yB + 0.17, zf + 0.186, E([0, 0, 0.74]));
+  const gl: THREE.BufferGeometry[] = [];
+  for (const dx of [-0.2, 0, 0.2]) {
+    gl.push(T(cyl(0.04, 0.04, 6), x + dx, yB - 0.48, zf), T(new THREE.CylinderGeometry(0.022, 0.034, 0.06, 12), x + dx, yB - 0.53, zf));
+    gl.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V(x + dx, yB - 0.56, zf), new V(x + dx * 0.6, yB - 0.8, zf - 0.04), new V(x + dx * 0.2, yB - 1.05, z + 0.08), new V(x, 0.06, z + 0.08)]), 20, 0.014, 6));
+  }
+  mm(b, p, gl, M2.rubber(), E([0, -0.25, 0.25]));
+  const ax = x + 0.27, az = zf - 0.06, ay = yB + 0.51;
+  mm(b, p, [T(cyl(0.03, 0.05, 12), ax, ay + 0.02, az), T(new THREE.CylinderGeometry(0.012, 0.022, 0.55, 10), ax, ay + 0.32, az), T(new THREE.SphereGeometry(0.02, 10, 6), ax, ay + 0.6, az)], M2.rubber(0x10172a), E([0, 0.9, 0]));
+  const py = H + 0.1, tilt = -0.55;
+  const pan = (g: THREE.BufferGeometry) => T(g.rotateX(tilt), x, py, z - 0.05);
+  b.mesh(p, pan(box(1.1, 0.03, 0.74)), M2.solar(), 0, 0, 0, E([0, 0.6, 0]));
+  mm(b, p, [pan(T(box(1.14, 0.045, 0.03), 0, 0, 0.385)), pan(T(box(1.14, 0.045, 0.03), 0, 0, -0.385)), pan(T(box(0.03, 0.045, 0.8), 0.57)), pan(T(box(0.03, 0.045, 0.8), -0.57)), pan(T(box(0.9, 0.03, 0.05), 0, -0.035, 0))], M2.steel(0xe3e8ef, 0.35), E([0, 0.6, 0]));
+  return { ant: new V(ax, ay + 0.62, az), box: new V(x, yB, zf) };
+}
+/** Caudalímetro electromagnético en línea (eje x): carrete, bridas con pernos y tuercas, convertidor con pantalla. */
+function flowKit(b: B, p: Part, cx: number, y: number, z: number, ex: boolean) {
+  const E = (v: V3) => (ex ? v : undefined);
+  b.mesh(p, X(cyl(0.27, 0.62, 40)), M2.paint(COL.navy, 0.28), cx, y, z);
+  mm(b, p, [T(X(cyl(0.285, 0.03, 40)), cx - 0.29, y, z), T(X(cyl(0.285, 0.03, 40)), cx + 0.29, y, z)], M2.rubber(), undefined);
+  for (const s of [-1, 1]) {
+    const fx = cx + s * 0.36, g = [T(X(cyl(0.36, 0.07, 48)), fx, y, z), T(X(cyl(0.2, 0.12, 32)), fx + s * 0.07, y, z)];
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, yy = y + Math.cos(a) * 0.28, zz = z + Math.sin(a) * 0.28; g.push(T(X(cyl(0.02, 0.2, 8)), fx, yy, zz), T(X(cyl(0.034, 0.03, 6)), fx - 0.06, yy, zz), T(X(cyl(0.034, 0.03, 6)), fx + 0.06, yy, zz)); }
+    mm(b, p, g, M2.steel(0xd5dce6, 0.32), E([s * 0.45, 0, 0]));
+  }
+  mm(b, p, [T(cyl(0.07, 0.22, 16), cx, y + 0.36, z)], M2.steel(0xb9c4d4), E([0, 0.4, 0]));
+  mm(b, p, [T(box(0.5, 0.32, 0.36, 0.06), cx, y + 0.62, z)], M2.paint(0xf4f6fa, 0.32), E([0, 0.55, 0]));
+  b.mesh(p, new THREE.PlaneGeometry(0.34, 0.17), M2.lcd(), cx - 0.03, y + 0.65, z + 0.182, E([0, 0.55, 0]));
+  mm(b, p, [T(cyl(0.02, 0.02, 10), cx + 0.18, y + 0.68, z + 0.185, Math.PI / 2), T(cyl(0.02, 0.02, 10), cx + 0.18, y + 0.6, z + 0.185, Math.PI / 2), T(cyl(0.035, 0.06, 6), cx + 0.17, y + 0.45, z)], M2.rubber(0x2a3550), E([0, 0.55, 0]));
+}
+/** Válvula de compuerta con volante (eje x). */
+function valveKit(b: B, p: Part, cx: number, y: number, z: number, ex?: V3) {
+  const g = [T(new THREE.SphereGeometry(0.17, 20, 14), cx, y, z), T(X(cyl(0.22, 0.05, 32)), cx - 0.16, y, z), T(X(cyl(0.22, 0.05, 32)), cx + 0.16, y, z), T(cyl(0.07, 0.32, 16), cx, y + 0.25, z), T(cyl(0.02, 0.2, 8), cx, y + 0.5, z)];
+  mm(b, p, g, M2.paint(0x2c4a7c, 0.35), ex);
+  const w = [T(new THREE.TorusGeometry(0.16, 0.018, 8, 32), cx, y + 0.58, z, Math.PI / 2)];
+  for (let i = 0; i < 4; i++) w.push(T(box(0.32, 0.015, 0.015), cx, y + 0.58, z, 0, (i * Math.PI) / 4));
+  mm(b, p, w, M.emissive(COL.accent, COL.accent, 0.08), ex);
+}
+/** Terreno: rocas, matas de pasto y arbustos fusionados (pocas mallas). */
+function groundKit(b: B, p: Part, spots: [number, number][], seed = 3) {
+  let sd = seed; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  const rocks: THREE.BufferGeometry[] = [], tufts: THREE.BufferGeometry[] = [], bush: THREE.BufferGeometry[] = [];
+  spots.forEach(([x, z], i) => {
+    const k = 0.12 + r() * 0.18; const g = new THREE.DodecahedronGeometry(k, 0); g.scale(1, 0.6 + r() * 0.3, 0.8 + r() * 0.4);
+    rocks.push(T(g, x, k * 0.3, z, r(), r() * 3, r()));
+    if (i % 2 === 0) rocks.push(T(new THREE.DodecahedronGeometry(k * 0.5, 0), x + 0.25, k * 0.15, z + 0.12, r(), r(), r()));
+    for (let t = 0; t < 5; t++) tufts.push(T(new THREE.ConeGeometry(0.03, 0.18 + r() * 0.12, 4), THREE.MathUtils.clamp(x + (r() - 0.5) * 0.9, -5.8, 5.8), 0.1, THREE.MathUtils.clamp(z + (r() - 0.5) * 0.9, -3.8, 3.8), (r() - 0.5) * 0.4, 0, (r() - 0.5) * 0.4));
+    if (i % 3 === 1) bush.push(T(new THREE.IcosahedronGeometry(0.2 + r() * 0.1, 0), x - 0.35, 0.14, z - 0.2), T(new THREE.IcosahedronGeometry(0.15, 0), x - 0.12, 0.1, z - 0.32));
+  });
+  const rm = M.rock([1, 1]); rm.flatShading = true; rm.color.setHex(0xb8c0cc);
+  mm(b, p, rocks, rm); mm(b, p, tufts, M2.leaf(0x6ea35a)); if (bush.length) mm(b, p, bush, M2.leaf(0x4f8a52));
+}
 /** Modelo compartido del punto de captación (recorrido y hero). Unidades aproximadas en metros, y hacia arriba. */
 export function buildSite(hero: boolean, rich: boolean): Built {
   const { root, parts, part, mesh, water } = builder();
@@ -113,6 +203,9 @@ export function buildSite(hero: boolean, rich: boolean): Built {
     mesh(p, box(12, h, 4), m, 0, y, -2);
     mesh(p, box(6 + CX, h, 4), m, (-6 + CX) / 2, y, 2);
   }
+  const pasto = parts.get('capa-pasto')!;
+  groundKit({ root, parts, part, mesh, water }, pasto, [[-5.3, -3.5], [5.4, -3.4], [-0.9, 3.5], [-5.6, 1.3], [2.0, -3.6], [-2.9, 3.6], [-1.2, -3.6], [4.2, -3.3], [-4.8, -1.8]]);
+  for (const [x, z, w] of [[-3.6, 1.0, 2.9], [3.2, 0, 2.3], [0.2, -2.4, 1.0]] as const) blob({ root, parts, part, mesh, water }, pasto, x, 0.012, z, w);
   const rock = part('capa-roca', [0, -0.5, 0]);
   mesh(rock, box(12, 1.4, 8), M.rock([4, 1]), 0, -8.5, 0);
   const aq = part('acuifero', [0, 0, 0]);
@@ -125,56 +218,57 @@ export function buildSite(hero: boolean, rich: boolean): Built {
   const metal = M.metal(0xdfe6f0), metalD = M.metal(0x9aa8bf, 0.38);
   const pozo = part('pozo', [0, 0, 0]);
   mesh(pozo, cyl(0.42, 8.1, 48, true), M.glass(0.28), P, -3.75, 0);
-  const scr = new THREE.MeshStandardMaterial({ color: COL.steelD, wireframe: true, metalness: 0.6, roughness: 0.4 });
-  mesh(pozo, new THREE.CylinderGeometry(0.43, 0.43, 1.9, 36, 14, true), scr, P, -6.75, 0);
+  const scrM = mesh(pozo, new THREE.CylinderGeometry(0.43, 0.43, 1.9, 36, 1, true), M2.slot(), P, -6.75, 0); scrM.userData.see = true;
+  mm({ root, parts, part, mesh, water }, pozo, [-1.4, -3.0, -4.6, -5.8, -7.7].map((yy) => T(new THREE.TorusGeometry(0.435, 0.03, 8, 48), P, yy, 0, Math.PI / 2)), M2.steel(0xc9d2de, 0.35)).userData.see = true;
   const w = mesh(aq, cyl(0.39, 2.4, 40), M.water(rich, 0.55), P, -6.6, 0); water.push(w);
 
   const bomba = part('bomba', [0, 0, 3.2]);
-  mesh(bomba, cyl(0.2, 1.0, 40), M.paint(COL.navy, 0.35), P, -6.7, 0, [0, 0.35, 0]);
+  mesh(bomba, cyl(0.2, 1.0, 40), M2.paint(COL.navy, 0.35), P, -6.7, 0, [0, 0.35, 0]);
   for (const yy of [-6.3, -7.1]) mesh(bomba, cyl(0.215, 0.05, 40), metal, P, yy, 0, [0, 0.35, 0]);
+  mm({ root, parts, part, mesh, water }, bomba, [-6.5, -6.7, -6.9].map((yy) => T(new THREE.TorusGeometry(0.205, 0.012, 6, 32), P, yy, 0, Math.PI / 2)).concat([T(box(0.05, 1.5, 0.03), P + 0.2, -6.85, 0.02)]), M2.steel(0x9aa8bf), [0, 0.35, 0]);
+  mm({ root, parts, part, mesh, water }, bomba, [T(cyl(0.195, 0.1, 32, true), P, -7.22, 0)], M2.slot(), [0, -0.35, 0]);
   mesh(bomba, cyl(0.19, 0.55, 40), metal, P, -7.45, 0, [0, -0.35, 0]);
   const col = part('columna', [0, 0, 2.2]);
   mesh(col, cyl(0.085, 7.1, 24), metalD, P, -2.65, 0);
   for (let yy = -5.6; yy < 0; yy += 1.4) mesh(col, cyl(0.11, 0.08, 24), metalD, P, yy, 0);
+  proxy({ root, parts, part, mesh, water }, col, cyl(0.17, 7.0, 10), P, -2.65, 0);
   const niv = part('nivel', [1.2, 0, 2.6]);
+  proxy({ root, parts, part, mesh, water }, niv, cyl(0.09, 6.8, 8), P + 0.27, -3.0, 0.12);
   mesh(niv, cyl(0.07, 0.36, 24), M.plastic(COL.accent, 0.35), P + 0.27, -6.4, 0.12);
   mesh(niv, cyl(0.012, 6.6, 6), M.matte(COL.night), P + 0.27, -2.9, 0.12);
   mesh(niv, new THREE.TorusGeometry(0.39, 0.02, 8, 48).rotateX(Math.PI / 2), M.emissive(COL.waterL, COL.water, 0.5), P, -5.4, 0);
 
+  const B0 = { root, parts, part, mesh, water };
   const cab = part('cabezal', [0, 1.6, 0]);
-  mesh(cab, box(1.7, 0.25, 1.7, 0.05), M.concrete([1, 1]), P, 0.12, -0.35, [0, -0.3, 0]);
-  mesh(cab, cyl(0.58, 0.14, 48), metal, P, 0.33, 0, [0, 0.2, 0]);
-  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; mesh(cab, cyl(0.035, 0.2, 10), metal, P + Math.cos(a) * 0.48, 0.36, Math.sin(a) * 0.48, [0, 0.2, 0]); }
-  mesh(cab, cyl(0.12, 0.6, 24), metalD, P, 0.7, 0, [0, 0.5, 0]);
-  mesh(cab, new THREE.SphereGeometry(0.14, 24, 16), metalD, P, 1.0, 0, [0, 0.5, 0]);
+  mesh(cab, box(1.7, 0.25, 1.7, 0.06), M.concrete([1, 1]), P, 0.12, -0.35, [0, -0.3, 0]);
+  mm(B0, cab, [T(cyl(0.45, 0.22, 48), P, 0.33, 0)], M2.steel(0xc4cdd9, 0.38), [0, 0.1, 0]);
+  const fl = [T(cyl(0.58, 0.08, 48), P, 0.47, 0)];
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, bx = P + Math.cos(a) * 0.49, bz = Math.sin(a) * 0.49; fl.push(T(cyl(0.03, 0.16, 8), bx, 0.48, bz), T(cyl(0.05, 0.04, 6), bx, 0.53, bz)); }
+  mm(B0, cab, fl, M2.steel(0xdfe6f0, 0.3), [0, 0.2, 0]);
+  mm(B0, cab, [T(cyl(0.1, 0.26, 24), P, 0.64, 0), T(cyl(0.14, 0.05, 24), P, 0.53, 0), T(new THREE.TorusGeometry(0.25, 0.1, 14, 20, Math.PI / 2), P - 0.25, 0.75, 0)], M2.steel(0x9aa8bf, 0.36), [0, 0.5, 0]);
+  mm(B0, cab, [T(cyl(0.022, 0.24, 8), P + 0.3, 0.62, 0.22), T(cyl(0.09, 0.05, 28), P + 0.3, 0.8, 0.22, Math.PI / 2)], M2.steel(0xdfe6f0), [0, 0.5, 0.2]);
+  mesh(cab, new THREE.CircleGeometry(0.078, 28), M2.dial(), P + 0.3, 0.8, 0.247, [0, 0.5, 0.2]);
+  mm(B0, cab, [T(cyl(0.04, 0.08, 6), P + 0.27, 0.55, 0.12)], M2.rubber(), [0, 0.3, 0]);
 
   const cau = part('caudalimetro', [-0.6, 2.4, 0.8]);
-  mesh(cau, X(cyl(0.1, 2.0, 24)), metalD, P - 1.1, 1.0, 0, [0.4, 0, 0]);
-  mesh(cau, X(cyl(0.1, 3.2, 24)), metalD, -0.9, 1.0, 0, [-0.4, 0, 0]);
-  mesh(cau, X(cyl(0.27, 0.7, 40)), M.paint(COL.navy, 0.3), 1.3, 1.0, 0);
-  flange(mesh, cau, 0.92, 1.0, 0, 0.36, metal, [-0.45, 0, 0]);
-  flange(mesh, cau, 1.68, 1.0, 0, 0.36, metal, [0.45, 0, 0]);
-  mesh(cau, box(0.42, 0.24, 0.34, 0.04), M.paint(COL.white), 1.3, 1.38, 0, [0, 0.55, 0]);
-  mesh(cau, box(0.3, 0.02, 0.2), M.emissive(COL.night, COL.accent, 0.6), 1.3, 1.51, 0, [0, 0.55, 0]);
-  mesh(cau, cyl(0.1, 0.9, 24), metalD, -2.5, 0.55, 0, [-0.4, 0, 0]);
+  const pipeM = M2.steel(0x9aa8bf, 0.36);
+  mm(B0, cau, [T(X(cyl(0.1, 0.46, 24)), 1.96, 1.0, 0), T(X(cyl(0.1, 0.44, 24)), 2.73, 1.0, 0)], pipeM, [0.4, 0, 0]);
+  mm(B0, cau, [T(X(cyl(0.1, 3.12, 24)), -0.69, 1.0, 0), T(new THREE.TorusGeometry(0.25, 0.1, 14, 20, Math.PI / 2), -2.25, 0.75, 0, 0, 0, Math.PI / 2), T(cyl(0.1, 0.7, 24), -2.5, 0.4, 0)], pipeM, [-0.4, 0, 0]);
+  flowKit(B0, cau, 1.3, 1.0, 0, true);
+  valveKit(B0, cau, 2.35, 1.0, 0, [0.4, 0.2, 0]);
+  const sup: THREE.BufferGeometry[] = [];
+  for (const sx of [0, -1.5]) sup.push(T(cyl(0.035, 0.86, 10), sx, 0.45, 0), T(box(0.26, 0.04, 0.18), sx, 0.88, 0), T(box(0.22, 0.08, 0.22, 0.02), sx, 0.04, 0), T(new THREE.TorusGeometry(0.11, 0.012, 6, 16, Math.PI), sx, 1.0, 0, 0, Math.PI / 2));
+  mm(B0, cau, sup, M2.galv(), [-0.2, -0.2, 0]);
 
   const log = part('logger', [-1.5, 1.2, -0.8]);
-  mesh(log, cyl(0.06, 3.0, 16), metalD, 0.2, 1.5, -2.4);
-  mesh(log, box(0.75, 0.95, 0.34, 0.04), M.paint(0xffffff), 0.2, 1.45, -2.18, [0, 0, 0.25]);
-  mesh(log, box(0.62, 0.8, 0.03, 0.01), M.paint(COL.mist, 0.5), 0.2, 1.45, -1.99, [0, 0, 0.7]);
-  mesh(log, new THREE.PlaneGeometry(0.24, 0.24), new THREE.MeshStandardMaterial({ map: qrTex(), roughness: 0.6 }), 0.2, 1.33, -1.97, [0, 0, 0.72]);
-  mesh(log, new THREE.SphereGeometry(0.04, 12, 8), M.emissive(COL.ok, COL.ok, 1.3), 0.44, 1.75, -1.97, [0, 0, 0.72]);
-  for (const xx of [0.02, 0.2, 0.38]) mesh(log, cyl(0.035, 0.08, 12), M.plastic(COL.night), xx, 0.94, -2.18, [0, 0, 0.25]);
-  mesh(log, box(1.15, 0.05, 0.78, 0.02).rotateX(-0.55), M.solar(), 0.2, 3.08, -2.4, [0, 0.6, 0]);
-  mesh(log, box(1.19, 0.035, 0.82).rotateX(-0.55), metal, 0.2, 3.06, -2.41, [0, 0.6, 0]);
-  mesh(log, cyl(0.02, 0.9, 8), M.plastic(COL.night), 0.55, 3.5, -2.55, [0, 0.9, 0]);
+  const lk0 = loggerKit(B0, log, 0.2, -2.4, 3.0, true);
 
   const sen = part('senal', [0, 1.2, 0]);
   const ik = new THREE.Vector3(-3.6, 3.7, -2.8), dga = new THREE.Vector3(-6.0, 2.9, -1.4);
-  for (let i = 0; i < 3; i++) mesh(sen, box(1.0, 0.3, 1.0, 0.04), M.paint(COL.navy, 0.3), ik.x, ik.y - 0.36 * i, ik.z);
+  for (let i = 0; i < 3; i++) { mesh(sen, box(1.0, 0.3, 1.0, 0.04), M2.paint(COL.navy, 0.3), ik.x, ik.y - 0.36 * i, ik.z); mesh(sen, new THREE.PlaneGeometry(0.9, 0.24), M2.rack(), ik.x, ik.y - 0.36 * i, ik.z + 0.505); mesh(sen, new THREE.PlaneGeometry(0.9, 0.24).rotateY(Math.PI / 2), M2.rack(), ik.x + 0.505, ik.y - 0.36 * i, ik.z); }
   mesh(sen, box(1.02, 0.03, 1.02), M.emissive(COL.accent, COL.accent, 0.8), ik.x, ik.y + 0.165, ik.z);
   const lk = label('Ikolu'); lk.position.set(ik.x, ik.y + 0.85, ik.z); sen.g.add(lk);
-  mesh(sen, box(0.7, 0.9, 0.12, 0.03), M.paint(0xffffff), dga.x, dga.y, dga.z);
+  mesh(sen, box(0.7, 0.9, 0.12, 0.03), M2.paint(0xffffff), dga.x, dga.y, dga.z);
   const ld = label('DGA', '#ffffff', '#16264a'); ld.position.set(dga.x, dga.y + 0.85, dga.z); sen.g.add(ld);
   const lines: THREE.Line[] = [];
   const arc = (a: THREE.Vector3, b: THREE.Vector3, lift: number) => {
@@ -183,13 +277,20 @@ export function buildSite(hero: boolean, rich: boolean): Built {
     const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: COL.accent, dashSize: 0.22, gapSize: 0.18 }));
     l.computeLineDistances(); sen.g.add(l); lines.push(l);
   };
-  arc(new THREE.Vector3(0.55, 3.95, -2.55), ik.clone().add(new THREE.Vector3(0.5, 0, 0)), 1.4);
+  arc(lk0.ant.clone(), ik.clone().add(new THREE.Vector3(0.5, 0, 0)), 1.4);
   arc(ik.clone().add(new THREE.Vector3(-0.5, -0.4, 0)), dga.clone().add(new THREE.Vector3(0.3, 0.3, 0)), 0.8);
 
   const tq = part('estanque', [-0.8, 0.9, 0.6]);
-  mesh(tq, cyl(1.0, 1.4, 56), M.concrete([3, 1]), -3.6, 0.7, 1.0);
-  mesh(tq, new THREE.TorusGeometry(1.0, 0.05, 10, 56).rotateX(Math.PI / 2), M.concrete([3, 1]), -3.6, 1.4, 1.0);
-  const tw = mesh(tq, cyl(0.94, 0.04, 48), M.water(false, 0.85), -3.6, 1.32, 1.0); water.push(tw);
+  const tm = M2.ribbed(14); tm.side = THREE.DoubleSide;
+  mesh(tq, cyl(1.0, 1.4, 56, true), tm, -3.6, 0.8, 1.0);
+  mm(B0, tq, [T(new THREE.TorusGeometry(1.0, 0.045, 10, 56), -3.6, 1.5, 1.0, Math.PI / 2), T(new THREE.TorusGeometry(1.0, 0.04, 10, 56), -3.6, 0.13, 1.0, Math.PI / 2), T(new THREE.TorusGeometry(1.008, 0.016, 6, 56), -3.6, 0.58, 1.0, Math.PI / 2), T(new THREE.TorusGeometry(1.008, 0.016, 6, 56), -3.6, 1.04, 1.0, Math.PI / 2)], M2.galv(0.35));
+  mesh(tq, cyl(1.14, 0.1, 48), M.concrete([2, 1]), -3.6, 0.05, 1.0);
+  const lad: THREE.BufferGeometry[] = [];
+  for (const sz of [-0.15, 0.15]) lad.push(T(cyl(0.02, 1.75, 8), 1.08, 0.95, sz));
+  for (let yy = 0.3; yy < 1.8; yy += 0.25) lad.push(T(cyl(0.014, 0.3, 6), 1.08, yy, 0, Math.PI / 2));
+  lad.push(T(new THREE.TorusGeometry(0.15, 0.02, 6, 12, Math.PI), 1.0, 1.82, 0, 0, Math.PI / 2));
+  mm(B0, tq, lad.map((g) => T(g, -3.6, 0, 1.0, 0, -0.75, 0)), M2.galv(0.4), [0.3, 0, 0.3]);
+  const tw = mesh(tq, cyl(0.96, 0.04, 48), M.water(false, 0.85), -3.6, 1.32, 1.0); water.push(tw);
 
   const hot: THREE.Sprite[] = [];
   if (hero) {
@@ -200,12 +301,13 @@ export function buildSite(hero: boolean, rich: boolean): Built {
       mesh(ex, new THREE.ConeGeometry(r, h, 7), mtn, x, h / 2, z);
       mesh(ex, new THREE.ConeGeometry(r * 0.34, h * 0.34, 7), snow, x, h - h * 0.17 + 0.01, z);
     }
-    const leaf = new THREE.MeshStandardMaterial({ color: 0x5d8a6a, roughness: 0.85, flatShading: true }), trunk = M.matte(0x6b4f38);
+    const tr: THREE.BufferGeometry[] = [], lf: THREE.BufferGeometry[] = [], lf2: THREE.BufferGeometry[] = [];
     for (const [x, z, s] of [[-5.2, 2.8, 1], [-4.6, 3.4, 0.8], [-5.4, -0.6, 0.9], [5.3, -1.0, 0.85], [-1.6, 3.3, 0.75]] as const) {
-      mesh(ex, cyl(0.08 * s, 0.5 * s, 8), trunk, x, 0.25 * s, z);
-      mesh(ex, new THREE.ConeGeometry(0.55 * s, 1.0 * s, 9), leaf, x, 0.9 * s, z);
-      mesh(ex, new THREE.ConeGeometry(0.42 * s, 0.85 * s, 9), leaf, x, 1.4 * s, z);
+      tr.push(T(new THREE.CylinderGeometry(0.06 * s, 0.1 * s, 0.6 * s, 8), x, 0.3 * s, z));
+      lf.push(T(new THREE.ConeGeometry(0.6 * s, 0.9 * s, 8), x, 0.85 * s, z, 0, s, 0), T(new THREE.ConeGeometry(0.48 * s, 0.8 * s, 8), x, 1.3 * s, z, 0, s * 2, 0), T(new THREE.ConeGeometry(0.32 * s, 0.6 * s, 8), x, 1.7 * s, z));
     }
+    for (const [x, z, s] of [[5.4, 3.4, 0.8], [-3.0, -3.5, 0.7], [4.9, 1.5, 0.6]] as const) { tr.push(T(new THREE.CylinderGeometry(0.05 * s, 0.08 * s, 0.7 * s, 8), x, 0.35 * s, z)); lf2.push(T(new THREE.IcosahedronGeometry(0.45 * s, 1), x, 0.95 * s, z), T(new THREE.IcosahedronGeometry(0.3 * s, 1), x + 0.25 * s, 0.8 * s, z + 0.1)); }
+    mm(B0, ex, tr, M2.leaf(0x6b4f38)); mm(B0, ex, lf, M2.leaf(0x4f8662)); mm(B0, ex, lf2, M2.leaf(0x7aa35a));
     for (const [id, pos] of [['cabezal', [P, 1.5, 0]], ['caudalimetro', [1.3, 1.9, 0]], ['logger', [0.2, 2.25, -1.9]]] as const) {
       const s = ringSprite(); s.position.set(pos[0], pos[1], pos[2]); s.userData.step = id; root.add(s); hot.push(s);
     }
@@ -218,7 +320,7 @@ export function buildEquip(kind: 'logger' | 'caudalimetro' | 'pozo', rich: boole
   const { root, parts, part, mesh, water } = builder();
   const metal = M.metal(0xdfe6f0), metalD = M.metal(0x9aa8bf, 0.38);
   if (kind === 'logger') {
-    const gab = part('gabinete', [0, 0, 0]), wm = M.paint(0xffffff);
+    const gab = part('gabinete', [0, 0, 0]), wm = M2.paint(0xffffff);
     mesh(gab, box(1.4, 1.8, 0.08, 0.03), wm, 0, 0, -0.3);
     for (const sx of [-1, 1]) mesh(gab, box(0.08, 1.8, 0.62, 0.03), wm, sx * 0.66, 0, 0);
     for (const sy of [-1, 1]) mesh(gab, box(1.4, 0.08, 0.62, 0.03), wm, 0, sy * 0.86, 0);
@@ -236,16 +338,16 @@ export function buildEquip(kind: 'logger' | 'caudalimetro' | 'pozo', rich: boole
     mesh(bt, box(0.5, 0.32, 0.28, 0.03), M.plastic(0x2a3140, 0.4), 0.0, -0.45, -0.08);
     for (const xx of [-0.14, 0.14]) mesh(bt, cyl(0.03, 0.05, 12), M.plastic(xx < 0 ? COL.accent : 0xa3322f), xx, -0.27, -0.08);
     const md = part('modem', [1.1, 0.3, 0.7]);
-    mesh(md, box(0.32, 0.42, 0.12, 0.02), M.paint(COL.navy, 0.3), 0.4, 0.25, -0.15);
+    mesh(md, box(0.32, 0.42, 0.12, 0.02), M2.paint(COL.navy, 0.3), 0.4, 0.25, -0.15);
     mesh(md, cyl(0.02, 0.35, 8), M.plastic(COL.night), 0.5, 0.6, -0.15);
     const pu = part('puerta', [0, 0, 2.2]);
-    mesh(pu, box(1.42, 1.82, 0.05, 0.02), M.paint(COL.mist, 0.45), 0, 0, 0.33);
+    mesh(pu, box(1.42, 1.82, 0.05, 0.02), M2.paint(COL.mist, 0.45), 0, 0, 0.33);
     mesh(pu, new THREE.PlaneGeometry(0.34, 0.34), new THREE.MeshStandardMaterial({ map: qrTex(), roughness: 0.6 }), 0, -0.25, 0.36);
     mesh(pu, new THREE.SphereGeometry(0.045, 14, 10), M.emissive(COL.ok, COL.ok, 1.4), 0.48, 0.68, 0.36);
     mesh(pu, box(0.08, 0.28, 0.05, 0.02), metalD, 0.6, 0, 0.38);
   } else if (kind === 'caudalimetro') {
     const tb = part('tubo', [0, 0, 0]);
-    mesh(tb, X(cyl(0.36, 1.2, 56)), M.paint(COL.navy, 0.3), 0, 0, 0);
+    mesh(tb, X(cyl(0.36, 1.2, 56)), M2.paint(COL.navy, 0.3), 0, 0, 0);
     mesh(tb, X(cyl(0.29, 1.22, 48, true)), M.matte(0x1a1f2b, 0.6), 0, 0, 0);
     flange(mesh, part('brida-in', [-1.2, 0, 0]), -0.66, 0, 0, 0.56, metal);
     flange(mesh, part('brida-out', [1.2, 0, 0]), 0.66, 0, 0, 0.56, metal);
@@ -255,7 +357,7 @@ export function buildEquip(kind: 'logger' | 'caudalimetro' | 'pozo', rich: boole
     for (const sz of [-1, 1]) mesh(el, cyl(0.05, 0.14, 16).rotateX(Math.PI / 2), metal, 0, 0, sz * 0.38, [0, 0, sz * 0.9]);
     const cv = part('convertidor', [0, 1.6, 0]);
     mesh(cv, cyl(0.08, 0.3, 16), metalD, 0, 0.5, 0);
-    mesh(cv, box(0.62, 0.42, 0.36, 0.05), M.paint(0xffffff), 0, 0.82, 0);
+    mesh(cv, box(0.62, 0.42, 0.36, 0.05), M2.paint(0xffffff), 0, 0.82, 0);
     mesh(cv, box(0.42, 0.22, 0.02, 0.01), M.emissive(COL.night, COL.accent, 0.7), 0, 0.84, 0.18);
   } else {
     const en = part('entubacion', [0, 0, 0]);
@@ -263,7 +365,7 @@ export function buildEquip(kind: 'logger' | 'caudalimetro' | 'pozo', rich: boole
     mesh(en, new THREE.CylinderGeometry(0.37, 0.37, 1.3, 32, 10, true), new THREE.MeshStandardMaterial({ color: COL.steelD, wireframe: true, metalness: 0.6 }), 0, -1.35, 0);
     const wv = mesh(en, cyl(0.34, 1.9, 40), M.water(rich, 0.5), 0, -1.1, 0); water.push(wv);
     const bo = part('bomba', [1.3, 0, 0.4]);
-    mesh(bo, cyl(0.2, 0.8, 40), M.paint(COL.navy, 0.35), 0, -1.4, 0);
+    mesh(bo, cyl(0.2, 0.8, 40), M2.paint(COL.navy, 0.35), 0, -1.4, 0);
     mesh(bo, cyl(0.18, 0.45, 40), metal, 0, -2.0, 0);
     const co = part('columna', [-1.1, 0.3, 0.3]);
     mesh(co, cyl(0.075, 3.2, 24), metalD, 0, 0.6, 0);
@@ -288,12 +390,9 @@ export function buildTx(): Built {
   mesh(base, box(11, 0.5, 6.5, 0.12), M.concrete([4, 2]), 0, -0.25, 0);
   mesh(base, box(10.6, 0.06, 6.1, 0.03), M.grass([4, 2]), 0, 0.03, 0);
   // Logger con panel solar
-  mesh(base, cyl(0.06, 2.6, 16), metalD, -3.6, 1.3, 1.2);
-  mesh(base, box(0.7, 0.9, 0.32, 0.04), M.paint(0xffffff), -3.6, 1.3, 1.42);
-  mesh(base, new THREE.SphereGeometry(0.04, 12, 8), M.emissive(COL.ok, COL.ok, 1.3), -3.37, 1.6, 1.59);
-  mesh(base, box(1.1, 0.05, 0.75, 0.02).rotateX(-0.55), M.solar(), -3.6, 2.7, 1.2);
+  const txL = loggerKit({ root, parts, part, mesh, water }, base, -3.6, 1.0, 2.6, false);
   // Ikolu
-  for (let i = 0; i < 3; i++) mesh(base, box(1.3, 0.42, 1.3, 0.05), M.paint(COL.navy, 0.3), 3.6, 0.25 + 0.48 * i, -0.8);
+  for (let i = 0; i < 3; i++) { mesh(base, box(1.3, 0.42, 1.3, 0.05), M2.paint(COL.navy, 0.3), 3.6, 0.25 + 0.48 * i, -0.8); mesh(base, new THREE.PlaneGeometry(1.18, 0.34), M2.rack(), 3.6, 0.25 + 0.48 * i, -0.8 + 0.655); }
   mesh(base, box(1.32, 0.03, 1.32), M.emissive(COL.accent, COL.accent, 0.8), 3.6, 1.43, -0.8);
   const lk = label('Ikolu'); lk.position.set(3.6, 2.2, -0.8); base.g.add(lk);
   const routes: { curve: THREE.Curve<THREE.Vector3>; dots: THREE.Mesh[]; g: THREE.Group }[] = [];
@@ -306,24 +405,24 @@ export function buildTx(): Built {
     const dots = [0, 1, 2].map(() => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 10), dm); g.add(d); return d; });
     routes.push({ curve, dots, g });
   };
-  const ant = new THREE.Vector3(-3.6, 2.95, 1.2), ik = new THREE.Vector3(3.6, 1.5, -0.8);
+  const ant = txL.ant.clone(), ik = new THREE.Vector3(3.6, 1.5, -0.8);
   // Celular: torre reticulada con antenas
   const ce = part('m-celular', [0, 0, 0]);
   for (const [x, z] of [[-0.35, -0.35], [0.35, -0.35], [-0.35, 0.35], [0.35, 0.35]]) mesh(ce, cyl(0.04, 5.2, 8), metalD, x * (1 - 0) , 2.6, -2 + z);
   for (let y = 0.6; y < 5; y += 0.8) for (const r of [0, Math.PI / 2]) mesh(ce, box(0.74, 0.03, 0.03).rotateY(r), metalD, 0, y, -2);
-  for (const r of [0, 2.1, 4.2]) { const a = new THREE.Mesh(box(0.16, 0.7, 0.08, 0.02), M.paint(0xffffff)); a.position.set(Math.sin(r) * 0.42, 5.0, -2 + Math.cos(r) * 0.42); a.rotation.y = r; a.castShadow = true; ce.g.add(a); }
+  for (const r of [0, 2.1, 4.2]) { const a = new THREE.Mesh(box(0.16, 0.7, 0.08, 0.02), M2.paint(0xffffff)); a.position.set(Math.sin(r) * 0.42, 5.0, -2 + Math.cos(r) * 0.42); a.rotation.y = r; a.castShadow = true; ce.g.add(a); }
   route(ce.g, [ant, new THREE.Vector3(-1.8, 5.2, -0.2), new THREE.Vector3(0, 5.3, -2), new THREE.Vector3(2.2, 3.8, -1.4), ik]);
   // Red local: gateway en poste y tendido bajo
   const lo = part('m-local', [0, 0, 0]);
   mesh(lo, cyl(0.05, 1.6, 12), metalD, 0, 0.8, 1.6);
-  mesh(lo, box(0.5, 0.36, 0.18, 0.04), M.paint(COL.navy, 0.3), 0, 1.7, 1.6);
+  mesh(lo, box(0.5, 0.36, 0.18, 0.04), M2.paint(COL.navy, 0.3), 0, 1.7, 1.6);
   for (const x of [-0.15, 0.15]) mesh(lo, cyl(0.015, 0.35, 6), M.plastic(COL.night), x, 2.05, 1.6);
   route(lo.g, [ant, new THREE.Vector3(-1.8, 2.6, 1.6), new THREE.Vector3(0, 2.0, 1.6), new THREE.Vector3(1.8, 2.0, 0.5), ik]);
   // Satélite de órbita baja
   const sa = part('m-satelite', [0, 0, 0]);
   const sp = new THREE.Vector3(0, 6.2, -1.2);
   mesh(sa, box(0.5, 0.5, 0.7, 0.05), metal, sp.x, sp.y, sp.z);
-  for (const s of [-1, 1]) mesh(sa, box(1.3, 0.04, 0.6, 0.02), M.solar(), sp.x + s * 0.95, sp.y, sp.z);
+  for (const s of [-1, 1]) mesh(sa, box(1.3, 0.04, 0.6, 0.02), M2.solar(), sp.x + s * 0.95, sp.y, sp.z);
   const orbit = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.012, 6, 120).rotateX(Math.PI / 2 - 0.25), new THREE.MeshBasicMaterial({ color: 0x8e9bb3, transparent: true, opacity: 0.5 }));
   orbit.position.set(0, 6.2, -1.2); sa.g.add(orbit);
   route(sa.g, [ant, new THREE.Vector3(-2.2, 5.0, 0.3), sp.clone().add(new THREE.Vector3(-0.3, -0.3, 0)), new THREE.Vector3(2.4, 4.6, -1.0), ik]);
@@ -349,28 +448,22 @@ export function buildOps(): Built {
   mesh(b, cyl(0.42, 0.12, 40), metal, 2.6, 0.26, -0.6);
   mesh(b, cyl(0.1, 0.7, 24), metalD, 2.6, 0.6, -0.6);
   mesh(b, X(cyl(0.1, 3.4, 24)), metalD, 0.95, 0.9, -0.6);
-  mesh(b, X(cyl(0.26, 0.6, 40)), M.paint(COL.navy, 0.3), 1.4, 0.9, -0.6);
-  flange(mesh, b, 1.08, 0.9, -0.6, 0.34, metal); flange(mesh, b, 1.72, 0.9, -0.6, 0.34, metal);
-  mesh(b, box(0.4, 0.22, 0.3, 0.04), M.paint(0xffffff), 1.4, 1.26, -0.6);
-  mesh(b, box(0.28, 0.02, 0.18), M.emissive(COL.night, COL.accent, 0.6), 1.4, 1.38, -0.6);
+  flowKit({ root, parts, part, mesh, water }, b, 1.4, 0.9, -0.6, false);
   const flow = [0, 1, 2, 3].map(() => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), M.emissive(COL.waterL, COL.water, 1)); b.g.add(d); return d; });
   // Logger con baliza de estado
-  mesh(b, cyl(0.06, 2.6, 16), metalD, 0.2, 1.3, -1.9);
-  mesh(b, box(0.7, 0.9, 0.32, 0.04), M.paint(0xffffff), 0.2, 1.3, -1.7);
-  mesh(b, box(1.1, 0.05, 0.75, 0.02).rotateX(-0.55), M.solar(), 0.2, 2.7, -1.9);
-  mesh(b, cyl(0.02, 0.7, 8), M.plastic(COL.night), 0.55, 3.0, -2.0);
+  const opL = loggerKit({ root, parts, part, mesh, water }, b, 0.2, -1.9, 2.6, false);
   const beaconM = new THREE.MeshStandardMaterial({ color: 0x2f9e57, emissive: 0x2f9e57, emissiveIntensity: 1.2, roughness: 0.3 });
-  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 14), beaconM); beacon.position.set(0.55, 3.42, -2.0); b.g.add(beacon);
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 14), beaconM); beacon.position.copy(opL.ant).add(new THREE.Vector3(0, 0.12, 0)); b.g.add(beacon);
   const ringM = new THREE.MeshBasicMaterial({ color: 0x2f9e57, transparent: true, opacity: 0.5, side: THREE.DoubleSide });
   const rings = [0, 1].map(() => { const r = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.015, 6, 40), ringM); r.position.copy(beacon.position); b.g.add(r); return r; });
   // Camioneta de terreno
   const tr = part('camioneta', [0, 0, 0]);
   const tg = tr.g;
-  mesh(tr, box(1.0, 0.55, 0.95, 0.08), M.paint(0xffffff, 0.3), 0.9, 0.55, 0);
-  mesh(tr, box(1.3, 0.35, 0.95, 0.06), M.paint(0xffffff, 0.3), -0.25, 0.45, 0);
+  mesh(tr, box(1.0, 0.55, 0.95, 0.08), M2.paint(0xffffff, 0.3), 0.9, 0.55, 0);
+  mesh(tr, box(1.3, 0.35, 0.95, 0.06), M2.paint(0xffffff, 0.3), -0.25, 0.45, 0);
   mesh(tr, box(0.05, 0.3, 0.8), M.glass(0.7), 1.41, 0.65, 0);
-  mesh(tr, box(2.3, 0.08, 0.97), M.paint(COL.accent, 0.35), 0.3, 0.32, 0);
-  mesh(tr, box(0.5, 0.35, 0.5, 0.04), M.paint(COL.accent, 0.4), -0.35, 0.8, 0);
+  mesh(tr, box(2.3, 0.08, 0.97), M2.paint(COL.accent, 0.35), 0.3, 0.32, 0);
+  mesh(tr, box(0.5, 0.35, 0.5, 0.04), M2.paint(COL.accent, 0.4), -0.35, 0.8, 0);
   for (const [x, z] of [[0.85, 0.48], [0.85, -0.48], [-0.6, 0.48], [-0.6, -0.48]]) mesh(tr, cyl(0.2, 0.14, 24).rotateX(Math.PI / 2), M.plastic(0x1a1f2b, 0.7), x, 0.2, z);
   tg.position.set(-8, 0.07, 2.35);
   const st = { phase: 'ok', flow: true, tx: -8 };
@@ -398,7 +491,7 @@ export function buildSectors(ids: string[], names: string[]): Built {
   const { root, parts, part, mesh, water } = builder();
   const metal = M.metal(0xdfe6f0), metalD = M.metal(0x9aa8bf, 0.38);
   const c = part('ikolu', [0, 0, 0]);
-  for (let i = 0; i < 3; i++) mesh(c, box(1.3, 0.42, 1.3, 0.05), M.paint(COL.navy, 0.3), 0, 0.25 + 0.48 * i, 0);
+  for (let i = 0; i < 3; i++) { mesh(c, box(1.3, 0.42, 1.3, 0.05), M2.paint(COL.navy, 0.3), 0, 0.25 + 0.48 * i, 0); mesh(c, new THREE.PlaneGeometry(1.18, 0.34), M2.rack(), 0, 0.25 + 0.48 * i, 0.655); }
   mesh(c, box(1.32, 0.03, 1.32), M.emissive(COL.accent, COL.accent, 0.8), 0, 1.43, 0);
   const lk = label('Ikolu'); lk.position.set(0, 2.2, 0); c.g.add(lk);
   const lines: THREE.Line[] = [];
@@ -413,13 +506,13 @@ export function buildSectors(ids: string[], names: string[]): Built {
     if (id === 'sanitarias') {
       const [tx, tz] = at(-0.4, -0.2);
       for (const [lx, lz] of [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]]) mesh(p, cyl(0.04, 1.3, 8), metalD, tx + lx, 0.65, tz + lz);
-      mesh(p, cyl(0.55, 0.7, 40), M.paint(0xe8f2fb, 0.35), tx, 1.65, tz);
-      mesh(p, new THREE.ConeGeometry(0.58, 0.3, 40), M.paint(COL.water, 0.35), tx, 2.15, tz);
-      const [hx, hz] = at(0.6, 0.5); mesh(p, box(0.7, 0.5, 0.6, 0.04), M.paint(0xffffff), hx, 0.3, hz);
+      mesh(p, cyl(0.55, 0.7, 40), M2.paint(0xe8f2fb, 0.35), tx, 1.65, tz);
+      mesh(p, new THREE.ConeGeometry(0.58, 0.3, 40), M2.paint(COL.water, 0.35), tx, 2.15, tz);
+      const [hx, hz] = at(0.6, 0.5); mesh(p, box(0.7, 0.5, 0.6, 0.04), M2.paint(0xffffff), hx, 0.3, hz);
     } else if (id === 'industrial') {
       const [fx, fz] = at(-0.1, 0);
-      mesh(p, box(1.5, 0.8, 1.0, 0.05), M.paint(0xdfe6f0, 0.5), fx, 0.45, fz);
-      for (let k = 0; k < 3; k++) mesh(p, box(0.5, 0.25, 1.0).rotateZ(0.5), M.paint(0xb3c0d6, 0.5), fx - 0.5 + k * 0.5, 0.95, fz);
+      mesh(p, box(1.5, 0.8, 1.0, 0.05), M2.paint(0xdfe6f0, 0.5), fx, 0.45, fz);
+      for (let k = 0; k < 3; k++) mesh(p, box(0.5, 0.25, 1.0).rotateZ(0.5), M2.paint(0xb3c0d6, 0.5), fx - 0.5 + k * 0.5, 0.95, fz);
       mesh(p, cyl(0.12, 1.6, 20), M.concrete([1, 1]), fx + 0.6, 1.2, fz - 0.3);
     } else if (id === 'agricola') {
       for (let k = 0; k < 6; k++) { const [rx, rz] = at(-0.9 + k * 0.36, 0); mesh(p, box(0.2, 0.16, 2.1, 0.04), M.matte(0x3f7a3a, 0.9), rx, 0.12, rz); }
@@ -427,11 +520,11 @@ export function buildSectors(ids: string[], names: string[]): Built {
       for (const dx of [-0.9, 0, 0.9]) mesh(p, cyl(0.025, 0.55, 8), metalD, px + dx, 0.3, pz);
     } else if (id === 'energia') {
       const [wx, wz] = at(-0.4, 0);
-      mesh(p, new THREE.CylinderGeometry(0.05, 0.1, 2.4, 16), M.paint(0xffffff), wx, 1.2, wz);
+      mesh(p, new THREE.CylinderGeometry(0.05, 0.1, 2.4, 16), M2.paint(0xffffff), wx, 1.2, wz);
       const hub = new THREE.Group(); hub.position.set(wx, 2.4, wz + 0.12);
-      for (let k = 0; k < 3; k++) { const bl = new THREE.Mesh(box(0.08, 1.0, 0.03, 0.01), M.paint(0xffffff)); bl.position.y = 0.5; const arm = new THREE.Group(); arm.rotation.z = (k / 3) * Math.PI * 2; arm.add(bl); hub.add(arm); bl.castShadow = true; }
+      for (let k = 0; k < 3; k++) { const bl = new THREE.Mesh(box(0.08, 1.0, 0.03, 0.01), M2.paint(0xffffff)); bl.position.y = 0.5; const arm = new THREE.Group(); arm.rotation.z = (k / 3) * Math.PI * 2; arm.add(bl); hub.add(arm); bl.castShadow = true; }
       p.g.add(hub); blades = hub;
-      for (let k = 0; k < 2; k++) { const [sx, sz] = at(0.6, -0.5 + k * 0.7); mesh(p, box(0.8, 0.04, 0.5, 0.01).rotateX(-0.5), M.solar(), sx, 0.35, sz); }
+      for (let k = 0; k < 2; k++) { const [sx, sz] = at(0.6, -0.5 + k * 0.7); mesh(p, box(0.8, 0.04, 0.5, 0.01).rotateX(-0.5), M2.solar(), sx, 0.35, sz); }
     } else if (id === 'pesqueras') {
       for (const [dx, dz] of [[-0.5, -0.4], [0.5, -0.4], [0, 0.55]]) {
         const [px, pz] = at(dx, dz);
@@ -442,8 +535,8 @@ export function buildSectors(ids: string[], names: string[]): Built {
       const [bx, bz] = at(-0.3, 0.2);
       for (let k = 0; k < 4; k++) mesh(p, box(0.9, 0.38, 0.9, 0.03), M.concrete([1, 1]), bx, 0.2 + k * 0.4, bz);
       const [cx, cz] = at(0.7, -0.6);
-      mesh(p, box(0.1, 2.6, 0.1), M.paint(COL.accent, 0.4), cx, 1.3, cz);
-      mesh(p, box(1.6, 0.08, 0.1), M.paint(COL.accent, 0.4), cx - 0.55, 2.55, cz);
+      mesh(p, box(0.1, 2.6, 0.1), M2.paint(COL.accent, 0.4), cx, 1.3, cz);
+      mesh(p, box(1.6, 0.08, 0.1), M2.paint(COL.accent, 0.4), cx - 0.55, 2.55, cz);
     }
     const lb = label(names[i], '#ffffff', '#16264a'); lb.position.set(x, 3.0, z); lb.scale.multiplyScalar(0.9); p.g.add(lb);
     const pts = [new THREE.Vector3(x * 0.68, 0.1, z * 0.68), new THREE.Vector3(x * 0.2, 0.1, z * 0.2)];
@@ -462,7 +555,7 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.06;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const cv = renderer.domElement; cv.className = 'v3d__canvas';
   cv.setAttribute('aria-hidden', 'true');
@@ -482,6 +575,7 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
   Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 50 });
   scene.add(sun);
   const fill = new THREE.DirectionalLight(0x9fc3ff, 0.45); fill.position.set(10, 4, 8); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xc9dcff, 0.7); rim.position.set(4, 7, -12); scene.add(rim);
 
   const built = opts.mode === 'equip' ? buildEquip(opts.kind ?? 'logger', rich) : opts.mode === 'tx' ? buildTx() : opts.mode === 'ops' ? buildOps() : opts.mode === 'sec' ? buildSectors(opts.ids ?? [], opts.names ?? []) : buildSite(opts.mode === 'hero', rich);
   const { root, parts, hot, water } = built;
@@ -510,7 +604,7 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
     scene.environmentIntensity = opts.mode === 'equip' ? 0.8 : 0.5;
   }
   const pickables: THREE.Object3D[] = [];
-  root.traverse((o) => { if ((o as THREE.Mesh).isMesh || (o as THREE.Sprite).isSprite) pickables.push(o); });
+  root.traverse((o) => { if (((o as THREE.Mesh).isMesh || (o as THREE.Sprite).isSprite) && !o.userData.nopick) pickables.push(o); });
 
   const controls = new OrbitControls(camera, cv);
   controls.enableDamping = true; controls.dampingFactor = 0.08;
@@ -538,7 +632,8 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
   };
   const flyTo = (p: THREE.Vector3, t: THREE.Vector3, instant = false) => {
     if (instant || reduce) { camera.position.copy(p); controls.target.copy(t); controls.update(); fly = null; return; }
-    fly = { t0: performance.now(), dur: 1200, fp: camera.position.clone(), ft: controls.target.clone(), tp: p, tt: t };
+    const dd = camera.position.distanceTo(p) + controls.target.distanceTo(t);
+    fly = { t0: performance.now(), dur: THREE.MathUtils.clamp(800 + dd * 28, 950, 1700), fp: camera.position.clone(), ft: controls.target.clone(), tp: p, tt: t };
   };
   const focus = (id: string, instant = false) => {
     if (id !== 'desarme') active = id;
@@ -639,13 +734,18 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
     return b.getBoundingSphere(new THREE.Sphere());
   };
   const frameIso = (st: string) => {
-    const sp = sphereOf(st);
-    const vf = THREE.MathUtils.degToRad(camera.fov), hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
-    const d = THREE.MathUtils.clamp((sp.radius / Math.sin(Math.min(vf, hf) / 2)) * 1.42, controls.minDistance, controls.maxDistance);
+    const sp = sphereOf(st), mob = host.clientWidth < 700;
+    // La tarjeta ocupa la franja inferior: el componente se encuadra en la parte alta libre.
+    const free = mob ? 0.5 : 0.62;
+    const vf = THREE.MathUtils.degToRad(camera.fov), vfe = 2 * Math.atan(Math.tan(vf / 2) * free), hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
+    const d = THREE.MathUtils.clamp((sp.radius / Math.sin(Math.min(vfe, hf * 0.8) / 2)) * 1.12, controls.minDistance, controls.maxDistance);
     const sph = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
-    sph.phi = THREE.MathUtils.clamp(sph.phi, 0.9, 1.25); sph.radius = d;
-    const t = sp.center.clone(); t.y -= sp.radius * (host.clientWidth < 700 ? 0.38 : 0.3);
-    flyTo(new THREE.Vector3().setFromSpherical(sph).add(t), t);
+    sph.phi = THREE.MathUtils.clamp(sph.phi, 0.9, 1.22); sph.radius = d;
+    const off = new THREE.Vector3().setFromSpherical(sph), dir = off.clone().negate().normalize();
+    const up = new THREE.Vector3(0, 1, 0).sub(dir.clone().multiplyScalar(dir.y)).normalize();
+    const hh = d * Math.tan(vf / 2);
+    const t = sp.center.clone().addScaledVector(up, -hh * (1 - free));
+    flyTo(off.add(t), t);
   };
   const wn = waterNormal();
   let visible = true, raf = 0, last = performance.now();
@@ -653,7 +753,7 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
     raf = 0;
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     if (fly) {
-      const k = ease(Math.min(1, (now - fly.t0) / fly.dur));
+      const u = Math.min(1, (now - fly.t0) / fly.dur), k = u * u * u * (u * (u * 6 - 15) + 10);
       camera.position.lerpVectors(fly.fp, fly.tp, k); controls.target.lerpVectors(fly.ft, fly.tt, k);
       if (k >= 1) fly = null;
     }

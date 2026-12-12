@@ -113,3 +113,113 @@ export const M = {
   emissive: (color: number, glow: number, i = 0.8) => new THREE.MeshStandardMaterial({ color, emissive: glow, emissiveIntensity: i, roughness: 0.4 }),
   matte: (color: number, rough = 0.8) => new THREE.MeshStandardMaterial({ color, roughness: rough }),
 };
+
+/* ---------- v6.9: texturas de detalle ---------- */
+/** Ruido fino en escala de grises: rugosidad y relieve sutil para pinturas y plásticos. */
+export const noiseTex = () => once('noise', () => {
+  const [c, x] = canvas(128);
+  x.fillStyle = '#8a8a8a'; x.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 5000; i++) { const v = 100 + rnd() * 80; x.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',.35)'; x.fillRect(rnd() * 128, rnd() * 128, 1 + rnd(), 1 + rnd()); }
+  return toTex(c, false);
+});
+/** Acero galvanizado: manchas de cristalización (spangle). */
+export const galvTex = () => once('galv', () => {
+  const [c, x] = canvas();
+  x.fillStyle = '#c3cad4'; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 160; i++) { const px = rnd() * 256, py = rnd() * 256, r = 6 + rnd() * 18; x.fillStyle = hsl(214, 8 + rnd() * 8, 62 + rnd() * 22, 0.35); x.beginPath(); for (let k = 0; k < 6; k++) { const a = (k / 6) * 6.283 + rnd() * 0.5; x.lineTo(px + Math.cos(a) * r, py + Math.sin(a) * r); } x.fill(); }
+  for (let i = 0; i < 2500; i++) { x.fillStyle = 'rgba(40,50,70,' + rnd() * 0.08 + ')'; x.fillRect(rnd() * 256, rnd() * 256, 1, 1); }
+  return toTex(c);
+});
+/** Chapa ondulada: franjas verticales para relieve (estanque). */
+export const ribTex = () => once('rib', () => {
+  const [c, x] = canvas(128);
+  const g = x.createLinearGradient(0, 0, 16, 0);
+  g.addColorStop(0, '#555'); g.addColorStop(0.5, '#ddd'); g.addColorStop(1, '#555');
+  for (let i = 0; i < 128; i += 16) { x.fillStyle = g; x.save(); x.translate(i, 0); x.fillRect(0, 0, 16, 128); x.restore(); }
+  return toTex(c, false);
+});
+/** Rejilla ranurada (alpha): ranuras horizontales del filtro del pozo. */
+export const slotTex = () => once('slot', () => {
+  const [c, x] = canvas(128);
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 128);
+  x.fillStyle = '#000';
+  for (let j = 0; j < 16; j++) for (let i = 0; i < 4; i++) x.fillRect(4 + i * 32 + (j % 2) * 16, 3 + j * 8, 22, 3);
+  return toTex(c, false);
+});
+/** Pantalla LCD del convertidor: caudal y totalizado. */
+export const lcdTex = (a = '12,7', u = 'L/s', b = '48.219 m³') => once('lcd' + a + b, () => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d')!;
+  const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, '#0d1a2e'); g.addColorStop(1, '#142744');
+  x.fillStyle = g; x.fillRect(0, 0, 256, 128);
+  x.fillStyle = '#cccf07'; x.font = '700 58px Lato, system-ui, sans-serif'; x.textBaseline = 'alphabetic'; x.fillText(a, 18, 72); const wa = x.measureText(a).width;
+  x.font = '700 24px Lato, system-ui, sans-serif'; x.fillText(u, 30 + wa, 72);
+  x.fillStyle = '#9fc3ff'; x.font = '600 22px Lato, system-ui, sans-serif'; x.fillText('Σ ' + b, 18, 110);
+  x.fillStyle = 'rgba(255,255,255,.06)'; x.fillRect(0, 0, 256, 40);
+  return toTex(c);
+});
+/** Manómetro: esfera con escala y aguja. */
+export const dialTex = () => once('dial', () => {
+  const [c, x] = canvas(128);
+  x.fillStyle = '#f6f8fb'; x.beginPath(); x.arc(64, 64, 62, 0, 7); x.fill();
+  x.strokeStyle = '#16264a'; x.lineWidth = 2;
+  for (let i = 0; i <= 20; i++) { const a = Math.PI * 0.75 + (i / 20) * Math.PI * 1.5, r1 = i % 5 ? 50 : 44; x.beginPath(); x.moveTo(64 + Math.cos(a) * r1, 64 + Math.sin(a) * r1); x.lineTo(64 + Math.cos(a) * 56, 64 + Math.sin(a) * 56); x.stroke(); }
+  x.strokeStyle = '#a3322f'; x.lineWidth = 3; x.beginPath(); x.arc(64, 64, 53, Math.PI * 1.95, Math.PI * 2.25); x.stroke();
+  x.strokeStyle = '#0f1b33'; x.lineWidth = 4; x.beginPath(); x.moveTo(64, 64); x.lineTo(64 + Math.cos(-0.6) * 40, 64 + Math.sin(-0.6) * 40); x.stroke();
+  x.fillStyle = '#0f1b33'; x.beginPath(); x.arc(64, 64, 6, 0, 7); x.fill();
+  x.font = '700 13px Lato, system-ui, sans-serif'; x.textAlign = 'center'; x.fillText('bar', 64, 96);
+  return toTex(c);
+});
+/** Frente de servidor Ikolu: bahías con LED. */
+export const rackTex = () => once('rack', () => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 96; const x = c.getContext('2d')!;
+  x.fillStyle = '#1b2d55'; x.fillRect(0, 0, 256, 96);
+  for (let i = 0; i < 12; i++) { x.fillStyle = '#16264a'; x.fillRect(10 + i * 20, 14, 14, 50); x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(10 + i * 20, 14, 14, 3); }
+  for (let i = 0; i < 6; i++) { x.fillStyle = i % 3 ? '#2f9e57' : '#cccf07'; x.beginPath(); x.arc(18 + i * 40, 78, 3.2, 0, 7); x.fill(); }
+  return toTex(c);
+});
+/** Circuito impreso: pistas, pads y serigrafía. */
+export const pcbTex = () => once('pcb', () => {
+  const [c, x] = canvas();
+  x.fillStyle = '#1f5a45'; x.fillRect(0, 0, 256, 256);
+  x.strokeStyle = 'rgba(190,220,170,.35)'; x.lineWidth = 2;
+  for (let i = 0; i < 40; i++) { let px = rnd() * 256, py = rnd() * 256; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 3; k++) { if (rnd() < 0.5) px += (rnd() - 0.5) * 120; else py += (rnd() - 0.5) * 120; x.lineTo(px, py); } x.stroke(); }
+  x.fillStyle = '#d9c27a'; for (let i = 0; i < 90; i++) x.fillRect(rnd() * 252, rnd() * 252, 4, 4);
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '10px sans-serif'; for (let i = 0; i < 10; i++) x.fillText('R' + i, rnd() * 230, rnd() * 250);
+  return toTex(c);
+});
+/** Sombra de contacto: degradado radial para apoyar objetos en el suelo. */
+export const blobTex = () => once('blob', () => {
+  const [c, x] = canvas(128);
+  const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,.85)'); g.addColorStop(0.55, 'rgba(0,0,0,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  return toTex(c, false);
+});
+/** Celdas solares monocristalinas: 6 x 10 con busbars. */
+export const solar2Tex = () => once('solar2', () => {
+  const c = document.createElement('canvas'); c.width = 384; c.height = 256; const x = c.getContext('2d')!;
+  x.fillStyle = '#d8dee8'; x.fillRect(0, 0, 384, 256);
+  const nx = 10, ny = 6, gw = 384 / nx, gh = 256 / ny;
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+    const g = x.createLinearGradient(i * gw, j * gh, (i + 1) * gw, (j + 1) * gh);
+    g.addColorStop(0, '#24407a'); g.addColorStop(0.55, '#111d38'); g.addColorStop(1, '#1b3366');
+    x.fillStyle = g; x.beginPath(); x.roundRect(i * gw + 1.5, j * gh + 1.5, gw - 3, gh - 3, 3); x.fill();
+    x.fillStyle = 'rgba(210,220,235,.45)'; x.fillRect(i * gw + gw * 0.33, j * gh + 1.5, 1, gh - 3); x.fillRect(i * gw + gw * 0.66, j * gh + 1.5, 1, gh - 3);
+  }
+  return toTex(c);
+});
+
+export const M2 = {
+  paint: (color = 0xffffff, rough = 0.38) => new THREE.MeshPhysicalMaterial({ color, roughness: rough, roughnessMap: noiseTex(), bumpMap: noiseTex(), bumpScale: 0.015, metalness: 0.04, clearcoat: 0.55, clearcoatRoughness: 0.3 }),
+  galv: (rough = 0.42) => new THREE.MeshStandardMaterial({ map: galvTex(), roughnessMap: noiseTex(), metalness: 0.85, roughness: rough, envMapIntensity: 1.1 }),
+  steel: (color = 0xdfe6f0, rough = 0.3) => new THREE.MeshStandardMaterial({ color, map: brushedTex(), roughnessMap: brushedTex(), metalness: 0.92, roughness: rough, envMapIntensity: 1.15 }),
+  ribbed: (r: number) => { const m = new THREE.MeshStandardMaterial({ map: rep(galvTex(), r, 1), bumpMap: rep(ribTex(), r * 2, 1), bumpScale: 2.2, metalness: 0.82, roughness: 0.4, envMapIntensity: 1.1 }); return m; },
+  rubber: (color = 0x1b2130) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, roughnessMap: noiseTex(), metalness: 0 }),
+  slot: () => new THREE.MeshStandardMaterial({ color: 0x9aa8bf, alphaMap: rep(slotTex(), 6, 4), alphaTest: 0.5, metalness: 0.75, roughness: 0.35, side: THREE.DoubleSide }),
+  lcd: (a?: string, u?: string, b?: string) => new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: lcdTex(a, u, b), emissiveIntensity: 0.9, roughness: 0.2 }),
+  dial: () => new THREE.MeshStandardMaterial({ map: dialTex(), roughness: 0.25 }),
+  rack: () => new THREE.MeshStandardMaterial({ map: rackTex(), emissive: 0xffffff, emissiveMap: rackTex(), emissiveIntensity: 0.35, roughness: 0.35, metalness: 0.3 }),
+  pcb: () => new THREE.MeshStandardMaterial({ map: pcbTex(), roughness: 0.45, metalness: 0.1 }),
+  solar: () => new THREE.MeshPhysicalMaterial({ map: solar2Tex(), metalness: 0.3, roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.3 }),
+  blob: (o = 0.38) => new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: blobTex(), transparent: true, opacity: o, depthWrite: false }),
+  leaf: (color: number) => new THREE.MeshStandardMaterial({ color, roughness: 0.82, flatShading: true }),
+};

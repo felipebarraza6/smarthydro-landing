@@ -1,4 +1,4 @@
-# SmartHydro: landing isométrica (v6.8)
+# SmartHydro: landing isométrica (v6.9)
 
 Landing estática en Astro para SmartHydro (telemetría de aguas subterráneas). Todas las escenas son SVG isométrico generado **en build** con un motor propio; el navegador solo ejecuta scripts pequeños de interacción. El hero y el recorrido además tienen una versión 3D real con three.js que se carga de forma diferida (ver "3D con three.js").
 
@@ -157,3 +157,17 @@ Los scripts usan Chrome del sistema (/usr/bin/google-chrome); ajuste executableP
 - Se quitaron los botones "Desarmar" y "Ver piezas" del hero; queda "Restablecer vista".
 - Los anillos de señal del SVG ya no interceptan clics (`pointer-events: none`).
 - QA: `node scripts/qa/v3d-hero.mjs <carpeta> 1440,1280,390` (cola del primer clic, Esc, clic y toque en cada componente).
+
+## Novedades v6.9: salto de calidad visual
+
+- Modelos 3D más detallados y livianos (los detalles pequeños se fusionan en una malla por material con `mm()`):
+  - Logger en poste (`loggerKit`): gabinete biselado con techo, puerta, bisagras, cierre, tornillos, prensaestopas con cables, antena LTE y panel solar de 60 celdas con marco. Se usa en el hero, Transmisión y Operación.
+  - Caudalímetro (`flowKit`): carrete con liner, bridas con pernos y tuercas, convertidor con pantalla de caudal y totalizado. Válvula de compuerta con volante, codos y soportes de cañería.
+  - Cabezal con brida apernada, manómetro y prensaestopas del sensor; entubación con coplas y rejilla ranurada; bomba con anillos, guarda cable y succión.
+  - Estanque de acero ondulado con costuras, aros, escalera y base; Ikolu como servidores con frente de bahías y LED.
+  - Terreno con rocas, matas de pasto, arbustos, árboles de dos tipos y sombras de contacto.
+- Materiales nuevos en `M2` (src/three/tex.ts): pintura con rugosidad variable, galvanizado, acero cepillado, chapa ondulada, goma, rejilla ranurada, LCD, manómetro, frente de servidor y circuito impreso. Luz de contorno y exposición 1,06.
+- Cámara con easing suave (smootherstep) y duración según distancia.
+- Hero: al separar un componente, la cámara lo encuadra en la parte alta para que la tarjeta no lo tape. Columna y sensor de nivel tienen zonas de clic invisibles más gruesas. En escritorio el 3D se precarga en reposo después de la carga; en móvil sigue esperando el primer gesto.
+- Recorrido: la parada Logger se mira desde otro ángulo para que el estanque no quede detrás de la tarjeta.
+- Pulido de estilos: titulares balanceados, foco visible, botones con elevación y sombra, tarjetas con sombra más fina y entrada suave del canvas 3D.

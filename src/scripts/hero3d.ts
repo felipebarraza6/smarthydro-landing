@@ -84,4 +84,9 @@ export function initHero3D() {
     }
   }
   onFirstInteraction(() => { void start(); });
+  // Escritorio: el 3D se precarga en reposo tras la carga, sin esperar interacción (en móvil sigue esperando el primer gesto).
+  if (window.matchMedia('(min-width: 900px) and (pointer: fine)').matches) {
+    const idle = () => { const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: object) => void }).requestIdleCallback; if (ric) ric(() => void start(), { timeout: 2500 }); else setTimeout(() => void start(), 1200); };
+    if (document.readyState === 'complete') setTimeout(idle, 1200); else window.addEventListener('load', () => setTimeout(idle, 1200), { once: true });
+  }
 }

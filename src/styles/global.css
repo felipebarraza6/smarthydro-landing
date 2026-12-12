@@ -442,3 +442,18 @@ main > section[id]:not(.on-dark):not([data-theme='dark']) {
 svg .led, svg .glow { filter: drop-shadow(0 0 3px rgba(204, 207, 7, .65)); }
 .iso-icon { overflow: visible; flex: none; shape-rendering: geometricPrecision; }
 .iso-icon * { vector-effect: non-scaling-stroke; }
+
+/* v6.9: pulido general */
+h1, h2, h3 { text-wrap: balance; }
+h2 { letter-spacing: -0.018em; }
+p { text-wrap: pretty; }
+.section-head { margin-bottom: clamp(1.75rem, 3vw, 2.75rem); }
+.section-head p { max-width: 62ch; opacity: .92; }
+.btn { will-change: transform; }
+.btn:hover { transform: translateY(-1px); }
+.btn--accent:hover, .btn--primary:hover { box-shadow: 0 10px 24px -10px rgba(204, 207, 7, .55); }
+.btn:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
+.glass-light, .glass-dark { box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 18px 40px -24px rgba(8, 16, 34, .55); }
+.v3d__canvas { animation: v3d-in .7s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes v3d-in { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .btn:hover { transform: none; } .v3d__canvas { animation: none; } }
