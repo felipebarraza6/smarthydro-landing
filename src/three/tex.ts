@@ -21,7 +21,7 @@ const once = (k: string, f: () => THREE.Texture) => { let t = cache.get(k); if (
 export const grassTex = () => once('grass', () => {
   const [c, x] = canvas();
   x.fillStyle = '#86b294'; x.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 9; i++) { const g = x.createRadialGradient(rnd() * 256, rnd() * 256, 0, rnd() * 256, rnd() * 256, 60 + rnd() * 60); g.addColorStop(0, hsl(105 + rnd() * 30, 30, 45 + rnd() * 15, 0.35)); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); }
+  for (let i = 0; i < 9; i++) { const g = x.createRadialGradient(rnd() * 256, rnd() * 256, 0, rnd() * 256, rnd() * 256, 60 + rnd() * 60); g.addColorStop(0, hsl(105 + rnd() * 30, 30, 45 + rnd() * 15, 0.14)); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); }
   for (let i = 0; i < 5000; i++) { x.fillStyle = hsl(95 + rnd() * 40, 25 + rnd() * 20, 35 + rnd() * 30, 0.5); const px = rnd() * 256, py = rnd() * 256; x.fillRect(px, py, 1, 2 + rnd() * 3); }
   return toTex(c);
 });

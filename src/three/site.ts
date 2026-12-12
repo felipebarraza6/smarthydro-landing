@@ -13,9 +13,9 @@ export const COL = {
 
 export type Focus = { t: [number, number, number]; d: number; az: number; pol: number };
 type Part = { id: string; g: THREE.Group; ex: THREE.Vector3; mats: THREE.MeshStandardMaterial[]; kids: { o: THREE.Object3D; base: THREE.Vector3; ex: THREE.Vector3 }[]; clones: Map<THREE.Material, THREE.Material> };
-export type Built = { root: THREE.Group; parts: Map<string, Part>; lines: THREE.Line[]; hot: THREE.Sprite[]; water: THREE.Mesh[] };
+export type Built = { root: THREE.Group; parts: Map<string, Part>; lines: THREE.Line[]; hot: THREE.Sprite[]; water: THREE.Mesh[]; tick?: (now: number) => void };
 export type ViewerOpts = {
-  mode: 'recorrido' | 'hero' | 'equip';
+  mode: 'recorrido' | 'hero' | 'equip' | 'tx';
   kind?: 'logger' | 'caudalimetro' | 'pozo';
   steps?: string[]; shiftX?: number; shiftY?: number;
 };
@@ -31,6 +31,7 @@ const FOCUS: Record<string, Focus> = {
   logger: { t: [0.2, 2.1, -2.3], d: 14, az: 58, pol: 66 },
   senal: { t: [-1.8, 2.2, -1.6], d: 25, az: 30, pol: 62 },
   hero: { t: [0, -1.6, 0], d: 33, az: 38, pol: 60 },
+  tx: { t: [0, 2.2, -0.3], d: 24, az: 24, pol: 64 },
   desarme: { t: [0, -0.5, 0], d: 44, az: 36, pol: 64 },
 };
 
@@ -272,6 +273,60 @@ export function buildEquip(kind: 'logger' | 'caudalimetro' | 'pozo', rich: boole
   return { root, parts, lines: [], hot: [], water };
 }
 
+
+/** Transmisión: losa con logger, Ikolu y los tres caminos (celular, red local, satélite). */
+export function buildTx(): Built {
+  const { root, parts, part, mesh, water } = builder();
+  const metal = M.metal(0xdfe6f0), metalD = M.metal(0x9aa8bf, 0.38);
+  const base = part('base', [0, 0, 0]);
+  mesh(base, box(11, 0.5, 6.5, 0.12), M.concrete([4, 2]), 0, -0.25, 0);
+  mesh(base, box(10.6, 0.06, 6.1, 0.03), M.grass([4, 2]), 0, 0.03, 0);
+  // Logger con panel solar
+  mesh(base, cyl(0.06, 2.6, 16), metalD, -3.6, 1.3, 1.2);
+  mesh(base, box(0.7, 0.9, 0.32, 0.04), M.paint(0xffffff), -3.6, 1.3, 1.42);
+  mesh(base, new THREE.SphereGeometry(0.04, 12, 8), M.emissive(COL.ok, COL.ok, 1.3), -3.37, 1.6, 1.59);
+  mesh(base, box(1.1, 0.05, 0.75, 0.02).rotateX(-0.55), M.solar(), -3.6, 2.7, 1.2);
+  // Ikolu
+  for (let i = 0; i < 3; i++) mesh(base, box(1.3, 0.42, 1.3, 0.05), M.paint(COL.navy, 0.3), 3.6, 0.25 + 0.48 * i, -0.8);
+  mesh(base, box(1.32, 0.03, 1.32), M.emissive(COL.accent, COL.accent, 0.8), 3.6, 1.43, -0.8);
+  const lk = label('Ikolu'); lk.position.set(3.6, 2.2, -0.8); base.g.add(lk);
+  const routes: { curve: THREE.Curve<THREE.Vector3>; dots: THREE.Mesh[]; g: THREE.Group }[] = [];
+  const lines: THREE.Line[] = [];
+  const route = (g: THREE.Group, pts: THREE.Vector3[]) => {
+    const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.3);
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(80)), new THREE.LineDashedMaterial({ color: COL.navy, dashSize: 0.18, gapSize: 0.14 }));
+    l.computeLineDistances(); g.add(l); lines.push(l);
+    const dm = M.emissive(COL.accent, COL.accent, 1.2);
+    const dots = [0, 1, 2].map(() => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 10), dm); g.add(d); return d; });
+    routes.push({ curve, dots, g });
+  };
+  const ant = new THREE.Vector3(-3.6, 2.95, 1.2), ik = new THREE.Vector3(3.6, 1.5, -0.8);
+  // Celular: torre reticulada con antenas
+  const ce = part('m-celular', [0, 0, 0]);
+  for (const [x, z] of [[-0.35, -0.35], [0.35, -0.35], [-0.35, 0.35], [0.35, 0.35]]) mesh(ce, cyl(0.04, 5.2, 8), metalD, x * (1 - 0) , 2.6, -2 + z);
+  for (let y = 0.6; y < 5; y += 0.8) for (const r of [0, Math.PI / 2]) mesh(ce, box(0.74, 0.03, 0.03).rotateY(r), metalD, 0, y, -2);
+  for (const r of [0, 2.1, 4.2]) { const a = new THREE.Mesh(box(0.16, 0.7, 0.08, 0.02), M.paint(0xffffff)); a.position.set(Math.sin(r) * 0.42, 5.0, -2 + Math.cos(r) * 0.42); a.rotation.y = r; a.castShadow = true; ce.g.add(a); }
+  route(ce.g, [ant, new THREE.Vector3(-1.8, 5.2, -0.2), new THREE.Vector3(0, 5.3, -2), new THREE.Vector3(2.2, 3.8, -1.4), ik]);
+  // Red local: gateway en poste y tendido bajo
+  const lo = part('m-local', [0, 0, 0]);
+  mesh(lo, cyl(0.05, 1.6, 12), metalD, 0, 0.8, 1.6);
+  mesh(lo, box(0.5, 0.36, 0.18, 0.04), M.paint(COL.navy, 0.3), 0, 1.7, 1.6);
+  for (const x of [-0.15, 0.15]) mesh(lo, cyl(0.015, 0.35, 6), M.plastic(COL.night), x, 2.05, 1.6);
+  route(lo.g, [ant, new THREE.Vector3(-1.8, 2.6, 1.6), new THREE.Vector3(0, 2.0, 1.6), new THREE.Vector3(1.8, 2.0, 0.5), ik]);
+  // Satélite de órbita baja
+  const sa = part('m-satelite', [0, 0, 0]);
+  const sp = new THREE.Vector3(0, 6.2, -1.2);
+  mesh(sa, box(0.5, 0.5, 0.7, 0.05), metal, sp.x, sp.y, sp.z);
+  for (const s of [-1, 1]) mesh(sa, box(1.3, 0.04, 0.6, 0.02), M.solar(), sp.x + s * 0.95, sp.y, sp.z);
+  const orbit = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.012, 6, 120).rotateX(Math.PI / 2 - 0.25), new THREE.MeshBasicMaterial({ color: 0x8e9bb3, transparent: true, opacity: 0.5 }));
+  orbit.position.set(0, 6.2, -1.2); sa.g.add(orbit);
+  route(sa.g, [ant, new THREE.Vector3(-2.2, 5.0, 0.3), sp.clone().add(new THREE.Vector3(-0.3, -0.3, 0)), new THREE.Vector3(2.4, 4.6, -1.0), ik]);
+  const tick = (now: number) => {
+    for (const r of routes) { if (!r.g.parent?.visible && !r.g.visible) continue; r.dots.forEach((d, i) => d.position.copy(r.curve.getPointAt(((now / 2600) + i / 3) % 1))); }
+  };
+  return { root, parts, lines, hot: [], water, tick };
+}
+
 export function createViewer(host: HTMLElement, opts: ViewerOpts) {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rich = window.innerWidth >= 900;
@@ -299,11 +354,12 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
   scene.add(sun);
   const fill = new THREE.DirectionalLight(0x9fc3ff, 0.45); fill.position.set(10, 4, 8); scene.add(fill);
 
-  const built = opts.mode === 'equip' ? buildEquip(opts.kind ?? 'logger', rich) : buildSite(opts.mode === 'hero', rich);
+  const built = opts.mode === 'equip' ? buildEquip(opts.kind ?? 'logger', rich) : opts.mode === 'tx' ? buildTx() : buildSite(opts.mode === 'hero', rich);
   const { root, parts, hot, water } = built;
   scene.add(root);
   const focusMap: Record<string, Focus> = { ...FOCUS };
-  if (opts.mode === 'equip') {
+  if (opts.mode === 'equip' || opts.mode === 'tx') {
+    if (opts.mode === 'equip') {
     // Encuadre automático desde la esfera envolvente; piso que recibe sombra suave (oclusión de contacto).
     const sph = new THREE.Box3().setFromObject(root).getBoundingSphere(new THREE.Sphere());
     const c = sph.center.toArray() as [number, number, number];
@@ -318,8 +374,10 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
     focusMap.desarme = { t: sx.center.toArray() as [number, number, number], d: (sx.radius / Math.sin(THREE.MathUtils.degToRad(16))) * 0.85, az: 32, pol: 64 };
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.16 }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = sph.center.y - sph.radius * 0.95; floor.receiveShadow = true; scene.add(floor);
+    }
     sun.position.set(-3, 14, 5);
-    Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 });
+    const sb = opts.mode === 'tx' ? 8 : 6;
+    Object.assign(sun.shadow.camera, { left: -sb, right: sb, top: sb, bottom: -sb });
     scene.environmentIntensity = 0.8;
   }
   const pickables: THREE.Object3D[] = [];
@@ -336,7 +394,7 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
   const steps = opts.steps ?? [];
   const pickOk = (id: string) => opts.mode === 'hero' || opts.mode === 'equip' || steps.includes(id);
   const pickCbs: ((id: string) => void)[] = [];
-  let active = opts.mode === 'hero' ? 'hero' : opts.mode === 'equip' ? 'fit' : (steps[0] ?? 'pozo');
+  let active = opts.mode === 'hero' ? 'hero' : opts.mode === 'tx' ? 'tx' : opts.mode === 'equip' ? 'fit' : (steps[0] ?? 'pozo');
   let exploded = 0, explodeTo = 0, spin = 0;
   let fly: { t0: number; dur: number; fp: THREE.Vector3; ft: THREE.Vector3; tp: THREE.Vector3; tt: THREE.Vector3 } | null = null;
 
@@ -428,6 +486,7 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
     if (!reduce && water.length) { wn.offset.x += dt * 0.03; wn.offset.y += dt * 0.017; }
     const pulse = 0.16 + 0.14 * Math.sin(now / 260);
     parts.forEach((p) => { const on = highlight.has(p.id); p.mats.forEach((m) => { if (m.userData.e0 === undefined) { m.userData.e0 = m.emissive.getHex(); m.userData.i0 = m.emissiveIntensity; } if (on) { m.emissive.setHex(COL.accent); m.emissiveIntensity = reduce ? 0.2 : pulse; } else { m.emissive.setHex(m.userData.e0); m.emissiveIntensity = m.userData.i0; } }); });
+    built.tick?.(now);
     hot.forEach((s, i) => { const k = 0.75 + 0.12 * Math.sin(now / 300 + i); s.scale.set(k, k, 1); });
     renderer.render(scene, camera);
     if (visible && !document.hidden) raf = requestAnimationFrame(frame);

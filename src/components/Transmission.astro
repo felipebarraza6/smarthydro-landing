@@ -40,7 +40,9 @@ const scene = txScene();
 
 <script>
   import { initTx } from '../scripts/tx';
+  import { initTx3D } from '../scripts/tx3d';
   initTx();
+  initTx3D();
 </script>
 
 <style>
@@ -52,7 +54,11 @@ const scene = txScene();
   .tx__optlabel { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .55rem 1.1rem; border-radius: var(--radius-md); border: 1px solid var(--c-line-strong); background: #fff; color: var(--c-ink); font-weight: 500; box-shadow: 0 4px 0 #d5deee; transition: transform var(--dur-1) var(--ease), box-shadow var(--dur-1), background var(--dur-2); }
   .tx__opt input:checked + .tx__optlabel { background: var(--c-navy); color: #fff; border-color: var(--c-navy); box-shadow: 0 4px 0 #cccf07; transform: translateY(-2px); }
   .tx__opt input:focus-visible + .tx__optlabel { outline: 3px solid var(--c-navy); outline-offset: 3px; }
-  .tx__stage { grid-area: stage; }
+  .tx__stage { grid-area: stage; position: relative; }
+  .tx__stage :global(.tx__3d) { position: absolute; inset: 0; opacity: 0; transition: opacity 600ms var(--ease); }
+  .tx__stage :global(.tx__3d canvas) { display: block; width: 100%; height: 100%; cursor: grab; }
+  .tx__stage.is-3d :global(.tx__3d) { opacity: 1; }
+  .tx__stage.is-3d > svg { visibility: hidden; }
   .tx__stage svg { width: 100%; height: auto; overflow: visible; }
   .tx__explain { grid-area: card; }
   .tx__card { display: grid; gap: var(--space-3); padding: var(--space-6); border-radius: var(--radius-xl); background: #fff; border: 1px solid var(--c-line); box-shadow: var(--shadow-soft); animation: txIn .5s var(--ease); }
