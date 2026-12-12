@@ -1,6 +1,6 @@
-# SmartHydro: landing isométrica (v6.4)
+# SmartHydro: landing isométrica (v6.5)
 
-Landing estática en Astro para SmartHydro (telemetría de aguas subterráneas). Todas las escenas son SVG isométrico generado **en build** con un motor propio; el navegador solo ejecuta scripts pequeños de interacción. No hay three.js ni WebGL.
+Landing estática en Astro para SmartHydro (telemetría de aguas subterráneas). Todas las escenas son SVG isométrico generado **en build** con un motor propio; el navegador solo ejecuta scripts pequeños de interacción. El hero y el recorrido además tienen una versión 3D real con three.js que se carga de forma diferida (ver "3D con three.js").
 
 ## Cómo correrlo
 
@@ -38,8 +38,8 @@ Para QA, levante la vista previa en el puerto 4399:
 
 | Sección | Componente | Escena | Script |
 |---|---|---|---|
-| Hero | components/Hero.astro | scenes/hero.ts | scripts/hero.ts |
-| Recorrido del punto de captación | components/Journey.astro | scenes/journey.ts | scripts/journey.ts |
+| Hero | components/Hero.astro | scenes/hero.ts (SVG) y three/site.ts (3D) | scripts/hero.ts, scripts/hero3d.ts |
+| Recorrido del punto de captación | components/Journey.astro | scenes/journey.ts (SVG) y three/site.ts (3D) | scripts/journey.ts, scripts/journey3d.ts |
 | Desarme (logger, caudalímetro, captación) con Girar vista | components/Equip.astro | scenes/equip.ts | scripts/equip.ts |
 | Transmisión | components/Transmission.astro | scenes/tx.ts | scripts/tx.ts |
 | Ikolu | components/Ikolu.astro | (CSS) | |
@@ -117,3 +117,14 @@ Los scripts usan Chrome del sistema (/usr/bin/google-chrome); ajuste executableP
     node scripts/qa/secciones.mjs <carpeta> inicio,equipos,...   # capturas por sección a 1440, 1280 y 390
     node scripts/qa/giro.mjs <carpeta>                          # desarme normal y girado, por pestaña
     node scripts/qa/recortes.mjs                                # elementos recortados a 1440, 1280 y 390
+
+## 3D con three.js (v6.5)
+
+- src/three/load.ts: cargador único. loadSite() hace el import dinámico de three/site.ts (three.js queda en un chunk aparte, unos 575 KB sin comprimir), webglOK() revisa WebGL y movimiento reducido, onFirstInteraction() espera la primera interacción real.
+- src/three/site.ts: buildSite(hero) arma el modelo compartido del punto de captación (capas de suelo como volúmenes con corte, entubación translúcida, agua translúcida, bomba, sensor de nivel, columna, cabezal, caudalímetro, logger con panel solar, estanque, Ikolu y DGA). Con hero = true suma cerros y árboles. createViewer() crea renderer, luces (hemisférica + direccional con sombras), OrbitControls con límite polar y de distancia, autogiro suave que se detiene al interactuar, raycasting para elegir piezas, resaltado con pulso emisivo y desarme animado.
+- Encuadres por parada: tabla FOCUS en site.ts (objetivo, distancia, azimut y ángulo polar). Para agregar una pieza: créela con part('id', [dx, dy, dz]) (desplazamiento al desarmar) y mesh(...) para cada malla; si es una parada del recorrido, use el mismo id que en scenes/journey.ts y agregue su encuadre en FOCUS.
+- Recorrido: journey.ts emite journey:step y escucha journey:go; journey3d.ts mueve la cámara y resalta la pieza. Botones Desarmar, Restablecer vista, + y −. El zoom con rueda solo responde a ctrl + rueda (pellizco de trackpad) para no secuestrar el scroll.
+- Hero: se pinta primero el SVG (LCP) y el canvas reemplaza al SVG cuando su primer cuadro está listo. Captación: abre el recorrido. Caudalímetro o logger: enfoca, resalta y desarma en 3D; Ver piezas lleva al desarme detallado de Equipos.
+- Respaldo: sin WebGL o con prefers-reduced-motion se queda la escena SVG de v6.4.
+- Rendimiento: devicePixelRatio máximo 2, sombras 1024 en móvil y 2048 en escritorio, render pausado fuera de pantalla y con la pestaña oculta.
+- QA: node scripts/qa/v3d.mjs <carpeta> 1440,1280,390 (Chrome con SwiftShader): hero, recorrido por parada, dos ángulos de órbita y desarme.
