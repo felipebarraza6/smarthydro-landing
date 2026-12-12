@@ -1,11 +1,6 @@
-# Pendientes (v6.3)
+# Pendientes (v6.4)
 
-- Desarme en 3D en vivo con rotación de cámara: hoy es isométrico SVG con animación de desarme y piezas clicables; falta el giro de ángulo.
-- "La norma DGA, pieza por pieza": separar cada requisito en tarjetas con volumen propio.
-- Llevar el sistema de diagramación de "Un mismo estándar para cada industria" a todas las secciones y auditar recortes a 1440, 1280 y 390.
-- Ikolu: reemplazar el panel CSS por una escena isométrica.
-- Sectores: algunas líneas del mapa cruzan sobre los bloques.
-- Hero móvil: la escena queda bajo el pliegue.
-- Íconos: nueva familia con trazo y volumen uniformes.
-- Procesamiento de datos: contrastar los textos con la documentación técnica interna antes de publicar.
-- Cómo funciona en móvil: tarjetas en formato compacto horizontal.
+- Desarme: el giro es entre dos ángulos isométricos (frontal y opuesto). Una órbita libre de cámara requeriría WebGL; se dejó fuera para mantener el sitio liviano y con Lighthouse sobre 90.
+- Ikolu: el tablero tiene volumen por capas (losa, bordes y sombras), pero sigue siendo HTML/CSS; una escena isométrica completa queda como mejora opcional.
+- Cifras: actualizar los valores agregados cuando cambie la operación (hoy al 11 de diciembre de 2026).
+- Formulario: definir el endpoint de envío; sin endpoint, el formulario abre un correo (mailto).

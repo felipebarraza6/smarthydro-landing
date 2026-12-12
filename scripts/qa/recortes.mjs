@@ -17,6 +17,7 @@ for (const [w, h] of [[1440, 900], [1280, 800], [390, 844]]) {
       const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
       if ((own || el.tagName === 'svg' || el.tagName === 'IMG' || el.tagName === 'BUTTON') && (r.right > W + 1 || r.left < -1)) {
         const sec = el.closest('section')?.id || 'header';
+        if (el.closest('[aria-hidden="true"], .hp, [tabindex="-1"]') && r.right < 0) continue;
         if (!el.closest('.hero__scene, .jr, .site-header .mobile-menu, .mobile-menu')) out.push(sec + ' ' + el.tagName + '.' + (el.className?.baseVal ?? el.className) + ' [' + Math.round(r.left) + ',' + Math.round(r.right) + ']');
       }
       if (own && el.scrollWidth > el.clientWidth + 2 && ['hidden', 'clip'].includes(getComputedStyle(el).overflowX) && getComputedStyle(el).textOverflow !== 'ellipsis') out.push((el.closest('section')?.id || 'header') + ' cortado ' + el.tagName + ' "' + el.textContent.trim().slice(0, 30) + '"');

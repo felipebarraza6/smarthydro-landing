@@ -273,7 +273,7 @@ export const quote = {
     summary: 'Revise los campos marcados.',
   },
   captacionOptions: [
-    { value: 'pozo', label: 'Punto de captación' },
+    { value: 'pozo', label: 'Subterránea' },
     { value: 'superficial', label: 'Superficial' },
   ],
   submit: 'Enviar solicitud',

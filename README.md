@@ -1,4 +1,4 @@
-# SmartHydro: landing isométrica (v6.3)
+# SmartHydro: landing isométrica (v6.4)
 
 Landing estática en Astro para SmartHydro (telemetría de aguas subterráneas). Todas las escenas son SVG isométrico generado **en build** con un motor propio; el navegador solo ejecuta scripts pequeños de interacción. No hay three.js ni WebGL.
 
@@ -31,7 +31,7 @@ Para QA, levante la vista previa en el puerto 4399:
       data/         textos (content.ts) y cifras públicas
       styles/       tokens.css (colores, tipografía, espacios, radios, sombras de UI) y global.css
     public/textures grano.png y causticas.png (se regeneran con scripts/brand/texturas.py)
-    scripts/qa      capturas, recorrido, desarme, formulario, desborde y lighthouse
+    scripts/qa      capturas, secciones, giro, recortes, recorrido, desarme, formulario, desborde y lighthouse
     scripts/brand   íconos, og-image, texturas y hashes CSP
 
 ## Dónde vive cada sección
@@ -39,14 +39,14 @@ Para QA, levante la vista previa en el puerto 4399:
 | Sección | Componente | Escena | Script |
 |---|---|---|---|
 | Hero | components/Hero.astro | scenes/hero.ts | scripts/hero.ts |
-| Recorrido del pozo | components/Journey.astro | scenes/journey.ts | scripts/journey.ts |
-| Desarme (logger, caudalímetro, pozo) | components/Equip.astro | scenes/equip.ts | scripts/equip.ts |
+| Recorrido del punto de captación | components/Journey.astro | scenes/journey.ts | scripts/journey.ts |
+| Desarme (logger, caudalímetro, captación) con Girar vista | components/Equip.astro | scenes/equip.ts | scripts/equip.ts |
 | Transmisión | components/Transmission.astro | scenes/tx.ts | scripts/tx.ts |
 | Ikolu | components/Ikolu.astro | (CSS) | |
 | Cómo funciona (cadena de datos) | components/Infra.astro | scenes/infra.ts | |
 | Procesamiento: caudal instantáneo y promedio | components/Processing.astro | (SVG en el componente) | script en el componente |
 | Operación y SLA (centro de control, 7 pasos por caso) | components/Operations.astro | scenes/ops.ts | scripts/ops.ts |
-| Cumplimiento (campo giratorio) | components/Compliance.astro | (CSS 3D) | scripts/cmp.ts |
+| Cumplimiento (6 tarjetas, una por requisito) | components/Compliance.astro | scenes/norma.ts | |
 | Sectores | components/Sectors.astro | scenes/sectors.ts | scripts/sectors.ts |
 | Cifras, cotización, pie | Stats, QuoteForm, Footer | | scripts/quote-form.ts |
 | 404 | pages/404.astro | scenes/dry.ts | |
@@ -102,3 +102,18 @@ Los scripts usan Chrome del sistema (/usr/bin/google-chrome); ajuste executableP
 - Terminología: "punto de captación" como término principal y "captación subterránea" para la obra; no usar "pozo" en textos visibles.
 - Toda animación respeta prefers-reduced-motion y se pausa fuera de pantalla.
 - Todo control funciona con teclado.
+
+## Novedades v6.4
+
+- Girar vista (desarme): cada escena de equipos se genera dos veces; la segunda con I.fx = -1 (espejo del eje x en lib/iso.ts), así se ve desde el ángulo opuesto con el sombreado correcto. El botón alterna .view--a y .view--b con un giro rotateY corto; con movimiento reducido el cambio es inmediato. Las etiquetas se reubican con labelFlip en scenes/equip.ts.
+- La norma DGA, pieza por pieza: scenes/norma.ts entrega una mini escena isométrica por requisito (caudal, nivel, código de obra, envío, respaldo, SLA). Compliance.astro las muestra en 3 columnas, 2 bajo 1100 px y 1 bajo 640 px.
+- Procesamiento: la fórmula de caudal promedio sale del cálculo real del backend (diferencia de totalizador entre dos registros consecutivos ÷ segundos entre registros × 1.000, en L/s) y de la documentación pública de la API. No agregue fórmulas que no estén en esas fuentes.
+- Sectores: las líneas del mapa se dibujan antes que los bloques, así nunca los cruzan.
+- Íconos: trazo 1.5 uniforme (non-scaling-stroke) y caras laterales por variables --icon-side y --icon-side2.
+- Cómo funciona en móvil: tarjetas compactas horizontales.
+
+### QA nuevos
+
+    node scripts/qa/secciones.mjs <carpeta> inicio,equipos,...   # capturas por sección a 1440, 1280 y 390
+    node scripts/qa/giro.mjs <carpeta>                          # desarme normal y girado, por pestaña
+    node scripts/qa/recortes.mjs                                # elementos recortados a 1440, 1280 y 390
