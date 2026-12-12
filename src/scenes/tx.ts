@@ -28,7 +28,7 @@ export const modes = [
 ] as const;
 
 export function txScene() {
-  const I = new Iso(22, 250, 150);
+  const I = new Iso(22, 250, 262);
   const g: string[] = [];
   g.push(I.box(0, 0, -1, 16, 10, 1, { top: '#e3e9f3', left: '#c3cee2', right: '#9fb0cf' }));
   for (let i = 1; i < 16; i++) g.push('<path d="' + I.path([[i, 0, 0], [i, 10, 0]]) + '" stroke="rgba(32,53,98,.07)"/>');
@@ -50,7 +50,7 @@ export function txScene() {
   for (let k = 0; k < 3; k++) dc += I.box(13.4, 3.4, k * 1.05, 2, 2, 0.9, { top: '#2d4a85', left: '#203562', right: '#16264a' });
   g.push('<g class="tx-ikolu">' + dc + '</g>');
   const [ix, iy] = I.p(14.4, 4.4, 3.4);
-  g.push('<text x="' + ix.toFixed(1) + '" y="' + (iy - 6).toFixed(1) + '" text-anchor="middle" font-size="14" font-weight="900" fill="#16264a" font-family="Lato, sans-serif">Ikolu</text>');
+  g.push('<text x="' + ix.toFixed(1) + '" y="' + (iy - 18).toFixed(1) + '" text-anchor="middle" font-size="14" font-weight="900" fill="#16264a" font-family="Lato, sans-serif">Ikolu</text>');
   // Satélite y órbita
   const [sx, sy] = I.p(6, 0, 12.5);
   g.push('<ellipse cx="' + sx.toFixed(1) + '" cy="' + (sy + 8).toFixed(1) + '" rx="210" ry="34" fill="none" stroke="rgba(32,53,98,.14)" stroke-dasharray="3 5"/>');

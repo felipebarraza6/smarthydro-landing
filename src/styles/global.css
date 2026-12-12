@@ -419,3 +419,11 @@ a {
     navigation: none;
   }
 }
+
+/* Selector segmentado compartido */
+.seg { display: inline-flex; padding: 4px; border-radius: var(--radius-pill); background: #fff; border: 1px solid var(--c-line); box-shadow: var(--shadow-soft); }
+.seg__btn { border: 0; background: transparent; padding: .6rem 1.1rem; border-radius: var(--radius-pill); cursor: pointer; color: var(--c-ink); font-weight: 500; min-height: 2.75rem; }
+.seg__btn[aria-selected='true'] { background: var(--c-navy); color: #fff; }
+.seg { flex-wrap: wrap; }
+.seg__btn[aria-pressed='true'] { background: var(--c-navy); color: #fff; }
+@media (max-width: 600px) { .seg { border-radius: var(--radius-lg); } .seg__btn { border-radius: var(--radius-md); } }

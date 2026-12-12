@@ -21,7 +21,7 @@ const defs = '<defs><linearGradient id="m-water" x1="0" y1="0" x2="1" y2="1"><st
             <button class="seg__btn" role="tab" type="button" id={'tab-' + sc.id} aria-controls={'panel-' + sc.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={sc.id}>{sc.label}</button>
           ))}
         </div>
-        <button class="btn btn--sm btn--outline equip__toggle" type="button" aria-pressed="false">Desarmar</button>
+        <button class="btn btn--sm equip__toggle" type="button" aria-pressed="false">Desarmar</button>
       </div>
       {scenes.map((sc, i) => (
         <div class="equip__panel" role="tabpanel" id={'panel-' + sc.id} aria-labelledby={'tab-' + sc.id} hidden={i !== 0} data-panel={sc.id}>
@@ -87,10 +87,8 @@ const defs = '<defs><linearGradient id="m-water" x1="0" y1="0" x2="1" y2="1"><st
   .equip__list { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .equip__list button { border: 1px solid var(--c-line-strong); background: #fff; border-radius: var(--radius-pill); padding: .4rem .8rem; font-size: .8125rem; cursor: pointer; color: var(--c-ink); min-height: 2.25rem; }
   .equip__list button[aria-current='true'] { background: var(--c-navy); color: #fff; border-color: var(--c-navy); }
-  .seg { display: inline-flex; padding: 4px; border-radius: var(--radius-pill); background: #fff; border: 1px solid var(--c-line); box-shadow: var(--shadow-soft); }
-  .seg__btn { border: 0; background: transparent; padding: .6rem 1.1rem; border-radius: var(--radius-pill); cursor: pointer; color: var(--c-ink); font-weight: 500; min-height: 2.75rem; }
-  .seg__btn[aria-selected='true'] { background: var(--c-navy); color: #fff; }
-  .equip__toggle { min-height: 2.75rem; }
+  .equip__toggle { min-height: 2.75rem; background: #fff; border: 1px solid var(--c-line-strong); box-shadow: 0 4px 0 #d5deee; }
+  .equip__toggle[aria-pressed='true'] { background: var(--c-navy); color: #fff; box-shadow: 0 4px 0 #cccf07; }
   @media (max-width: 900px) { .equip__panel { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { .equip :global(*) { animation: none !important; transition: none !important; } }
 </style>

@@ -91,6 +91,7 @@ const bars = [42, 55, 48, 62, 70, 66, 74, 69, 80, 77, 84, 79];
     .ik__step { grid-template-columns: auto 1fr; justify-items: start; text-align: left; column-gap: var(--space-4); }
     .ik__tile { grid-row: span 2; width: 4.2rem; height: 4.2rem; }
     .ik__body { grid-template-columns: 1fr; }
+    .ik__win, .ik__board:hover .ik__win { transform: none; }
   }
   @media (prefers-reduced-motion: reduce) { .ik :global(*), .ik__flow::before, .ik__flow::after { animation: none !important; transition: none !important; } }
 </style>
