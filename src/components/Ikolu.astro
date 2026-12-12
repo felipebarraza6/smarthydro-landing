@@ -19,15 +19,6 @@ const bars = [42, 55, 48, 62, 70, 66, 74, 69, 80, 77, 84, 79];
       <h2 class="h2" id="ik-title" data-reveal style="--reveal-i:1">Del sensor en terreno al reporte en la DGA, sin cortes</h2>
       <p class="lead" data-reveal style="--reveal-i:2">Ikolu es la plataforma propia de Smart Hydro. Recibe cada medición, la valida, la respalda y la entrega a la DGA y a su equipo.</p>
     </header>
-    <ol class="ik__flow" data-reveal>
-      {steps.map((s, i) => (
-        <li class="ik__step" style={'--i:' + i}>
-          <span class="ik__tile"><Fragment set:html={isoIcon(s.icon)} /></span>
-          <strong>{s.label}</strong>
-          <span>{s.detail}</span>
-        </li>
-      ))}
-    </ol>
     <div class="ik__board" data-reveal aria-hidden="true">
       <div class="ik__win">
         <div class="ik__top"><span class="ik__logo">Ikolu</span><span class="ik__chip">En línea</span></div>
@@ -64,8 +55,8 @@ const bars = [42, 55, 48, 62, 70, 66, 74, 69, 80, 77, 84, 79];
   .ik__tile { display: grid; place-items: center; width: 5.2rem; height: 5.2rem; border-radius: 1.2rem; background: linear-gradient(160deg, #24407a, #16264a); border: 1px solid var(--glass-dark-border); box-shadow: 0 10px 0 -4px #0b1428, 0 18px 30px rgba(0,0,0,.35); color: #d5deee; --icon-side: rgba(213,222,238,.12); --icon-side2: rgba(213,222,238,.25); transition: transform var(--dur-2) var(--ease); }
   .ik__step:hover .ik__tile { transform: translateY(-4px); }
   .ik__tile :global(.iso-icon) { width: 3.2rem; height: 3.2rem; }
-  .ik__board { perspective: 1600px; }
-  .ik__win { transform: rotateX(18deg) rotateZ(-2deg); transform-origin: center top; border-radius: var(--radius-xl); background: rgba(240,239,244,.96); color: var(--c-ink); box-shadow: 0 50px 80px -30px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.4); overflow: hidden; transition: transform 1.2s var(--ease); }
+  .ik__board { perspective: 1600px; max-width: 64rem; margin-inline: auto; padding-bottom: var(--space-4); }
+  .ik__win { transform: rotateX(18deg) rotateZ(-2deg); transform-origin: center top; border-radius: var(--radius-xl); background: rgba(240,239,244,.96); color: var(--c-ink); box-shadow: 0 0 0 1px rgba(255,255,255,.4), 0 1px 0 #c5d0e3, 0 2px 0 #b3c0d6, 0 3px 0 #9fb0cf, 0 4px 0 #8e9bb3, 0 5px 0 #7c8fb3, 0 6px 0 #5d6f93, 0 8px 0 #3d4f73, 0 60px 90px -30px rgba(0,0,0,.7); overflow: hidden; transition: transform 1.2s var(--ease); }
   .ik__board:hover .ik__win, .ik__board:global(.is-in) .ik__win { transform: rotateX(8deg) rotateZ(0); }
   .ik__top { display: flex; justify-content: space-between; align-items: center; padding: .9rem 1.4rem; background: #16264a; color: #fff; }
   .ik__logo { font: 900 1.25rem var(--font-display); letter-spacing: -.02em; }
@@ -73,16 +64,16 @@ const bars = [42, 55, 48, 62, 70, 66, 74, 69, 80, 77, 84, 79];
   .ik__chip { font-size: .75rem; padding: .2rem .6rem; border-radius: 99px; background: rgba(124,255,155,.15); color: #b6ffc8; }
   .ik__body { display: grid; grid-template-columns: 1.2fr 1.8fr; gap: 1.2rem; padding: 1.4rem; }
   .ik__kpis { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
-  .ik__kpis div { display: grid; padding: .8rem 1rem; border-radius: .9rem; background: #fff; border: 1px solid var(--c-line); }
+  .ik__kpis div { display: grid; padding: .8rem 1rem; border-radius: .9rem; background: linear-gradient(180deg, #fff, #f6f8fc); border: 1px solid var(--c-line); box-shadow: 0 4px 0 -1px #d5deee, 0 12px 18px -14px rgba(22,38,74,.4); }
   .ik__kpis small { font-size: .75rem; color: var(--c-muted); }
   .ik__kpis b { font: 900 1.25rem var(--font-display); color: var(--c-ink); }
   .ik__dga b { color: var(--c-ok); }
-  .ik__chart { display: flex; align-items: flex-end; gap: 6px; height: 9rem; padding: 1rem; border-radius: .9rem; background: #fff; border: 1px solid var(--c-line); }
-  .ik__chart i { flex: 1; height: var(--h); border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #3fa7d6, #203562); transform-origin: bottom; animation: bar 1.4s var(--ease) both; animation-delay: calc(var(--i) * 60ms); }
+  .ik__chart { display: flex; align-items: flex-end; gap: 6px; height: 9rem; padding: 1rem; border-radius: .9rem; background: #fff; border: 1px solid var(--c-line); box-shadow: 0 4px 0 -1px #d5deee, 0 12px 18px -14px rgba(22,38,74,.4); }
+  .ik__chart i { flex: 1; height: var(--h); border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #3fa7d6, #203562); box-shadow: inset -5px 0 0 rgba(11,20,38,.28), inset 0 3px 0 rgba(255,255,255,.4); transform-origin: bottom; animation: bar 1.4s var(--ease) both; animation-delay: calc(var(--i) * 60ms); }
   @keyframes bar { from { transform: scaleY(.1); } }
   .ik__events { grid-column: 1 / -1; list-style: none; display: grid; gap: .5rem; font-size: .875rem; }
-  .ik__events li { display: flex; gap: .6rem; align-items: center; padding: .55rem .8rem; background: #fff; border-radius: .7rem; border: 1px solid var(--c-line); }
-  .ik__events span { width: .55rem; height: .55rem; border-radius: 50%; }
+  .ik__events li { display: flex; gap: .6rem; align-items: center; padding: .55rem .8rem; background: #fff; border-radius: .7rem; border: 1px solid var(--c-line); box-shadow: 0 3px 0 -1px #d5deee; }
+  .ik__events span { flex: none; width: .6rem; height: .6rem; border-radius: 50%; box-shadow: 0 0 0 3px rgba(47,158,87,.15); }
   .ok { background: #2f9e57; } .warn { background: #d9a21b; }
   .ik__cta { margin-top: var(--space-7); display: flex; justify-content: center; }
   @media (max-width: 900px) {

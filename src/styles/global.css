@@ -440,4 +440,5 @@ main > section[id]:not(.on-dark):not([data-theme='dark']) {
     radial-gradient(60% 60% at 0% 100%, rgba(181, 196, 222, .35), transparent 70%);
 }
 svg .led, svg .glow { filter: drop-shadow(0 0 3px rgba(204, 207, 7, .65)); }
-.iso-icon { overflow: visible; flex: none; }
+.iso-icon { overflow: visible; flex: none; shape-rendering: geometricPrecision; }
+.iso-icon * { vector-effect: non-scaling-stroke; }

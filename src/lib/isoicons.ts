@@ -4,10 +4,10 @@ import { Iso, pts } from './iso';
 const I = new Iso(6.6, 16, 7, false);
 I.plain = true;
 I.grain = false;
-const st = 'stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"';
+const st = 'stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"';
 const T = 'var(--icon-top, #cccf07)';
-const S1 = 'var(--icon-side, rgba(32,53,98,.12))';
-const S2 = 'var(--icon-side2, rgba(32,53,98,.24))';
+const S1 = 'var(--icon-side, #e8edf6)';
+const S2 = 'var(--icon-side2, #b3c0d6)';
 const box = (x: number, y: number, z: number, w: number, d: number, h: number) =>
   '<g ' + st + '>' + I.box(x, y, z, w, d, h, { top: T, left: S1, right: S2 }) + '</g>';
 const cyl = (x: number, y: number, z: number, r: number, h: number) => '<g ' + st + '>' + I.cyl(x, y, z, r, h, S1, T) + '</g>';
