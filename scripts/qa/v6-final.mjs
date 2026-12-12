@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 const url = 'http://127.0.0.1:4399/';
-const out = '/workspace/landing/v6/capturas';
+const out = process.argv[2] || '/workspace/landing/v6/capturas';
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const errs = [];
 for (const [name, w, h] of [['desktop', 1440, 900], ['mobile', 390, 844]]) {
