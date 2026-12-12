@@ -1,4 +1,4 @@
-# SmartHydro: landing isométrica (v6.7)
+# SmartHydro: landing isométrica (v6.8)
 
 Landing estática en Astro para SmartHydro (telemetría de aguas subterráneas). Todas las escenas son SVG isométrico generado **en build** con un motor propio; el navegador solo ejecuta scripts pequeños de interacción. El hero y el recorrido además tienen una versión 3D real con three.js que se carga de forma diferida (ver "3D con three.js").
 
@@ -146,3 +146,14 @@ Los scripts usan Chrome del sistema (/usr/bin/google-chrome); ajuste executableP
 - Pasto más verde bajo ACES (textura más saturada y menos reflejo de entorno) y encuadre del Logger del recorrido más abierto.
 - Etiquetas 3D con ancho según el texto. Sombras PCF (PCFSoftShadowMap ya no existe en three r187).
 - QA: scripts/qa/v3d-ops-sec.mjs.
+
+## Novedades v6.8: el hero separa el componente clicado
+
+- Al hacer clic (o tocar) un equipo del hero 3D, ese componente se separa en su lugar: sube de la isla, sus piezas se abren, el resto de la escena se atenúa y la cámara lo encuadra.
+- Aparece una tarjeta con nombre, descripción corta y "Ver más" (lleva al recorrido, a Equipos o a Transmisión). Se cierra con otro clic en el mismo equipo, clic en vacío, "Cerrar" o Esc, y todo vuelve a su sitio.
+- Componentes separables: capas de suelo, acuífero, entubación y rejilla, bomba, columna, sensor de nivel, cabezal, caudalímetro, logger con panel solar, estanque e Ikolu/DGA. Hover con realce y cursor de mano. El vidrio de la entubación no tapa la bomba, la columna ni el sensor.
+- El primer clic funciona aunque el 3D cargue con la primera interacción: un clic sobre el SVG dispara `hero:select`, queda en cola y se aplica al terminar de cargar. El toque en móvil funciona igual.
+- Los textos viven en la tabla `INFO` de `src/scripts/hero3d.ts`; la separación (`ISO`, atenuado y encuadre) en `src/three/site.ts`. API del visor: `isolate(id)`, `screenOf(id)`, `settled()`.
+- Se quitaron los botones "Desarmar" y "Ver piezas" del hero; queda "Restablecer vista".
+- Los anillos de señal del SVG ya no interceptan clics (`pointer-events: none`).
+- QA: `node scripts/qa/v3d-hero.mjs <carpeta> 1440,1280,390` (cola del primer clic, Esc, clic y toque en cada componente).

@@ -1,4 +1,4 @@
-# Pendientes (v6.7)
+# Pendientes (v6.8)
 
 - Todas las escenas principales (hero, recorrido, Equipos, Transmisión, Operación y SLA, Sectores) tienen versión 3D con three.js. Las escenas SVG quedan como respaldo sin WebGL o con movimiento reducido.
 - three.js se carga con la primera interacción (puntero, toque, teclado o scroll). Sin interacción se ve el SVG; así Lighthouse móvil se mantiene sobre 90.
