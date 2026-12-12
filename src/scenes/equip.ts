@@ -19,9 +19,9 @@ export function loggerScene(): Built {
     qrSvg += I.poly([[xx, y, zz], [xx + cell, y, zz], [xx + cell, y, zz + cell], [xx, y, zz + cell]], '#16264a');
   }
   const [lx, ly] = I.p(0.3, y, 1.95);
-  qrSvg += '<text transform="matrix(0.866 0.5 0 1 ' + lx.toFixed(1) + ' ' + ly.toFixed(1) + ')" font-size="7" font-weight="700" fill="#16264a" font-family="Lato, sans-serif">CÓDIGO DGA</text>';
+  qrSvg += '<text aria-hidden="true" transform="matrix(0.866 0.5 0 1 ' + lx.toFixed(1) + ' ' + ly.toFixed(1) + ')" font-size="7" font-weight="700" fill="#16264a" font-family="Lato, sans-serif">CÓDIGO DGA</text>';
   const [bx, by] = I.p(1.7, y, 2.8);
-  const brand = '<text transform="matrix(0.866 0.5 0 1 ' + bx.toFixed(1) + ' ' + by.toFixed(1) + ')" font-size="9" font-weight="900" fill="#203562" font-family="Lato, sans-serif">SMART HYDRO</text>';
+  const brand = '<text aria-hidden="true" transform="matrix(0.866 0.5 0 1 ' + bx.toFixed(1) + ' ' + by.toFixed(1) + ')" font-size="9" font-weight="900" fill="#203562" font-family="Lato, sans-serif">SMART HYDRO</text>';
   let traces = '';
   for (let k = 0; k < 6; k++) traces += '<path d="' + I.path([[0.55, 0.76, 1.8 + k * 0.3], [1 + (k % 3) * 0.4, 0.76, 1.8 + k * 0.3], [1.2 + (k % 3) * 0.4, 0.76, 2 + k * 0.3]]) + '" stroke="#cccf07" stroke-width=".9" fill="none" opacity=".75"/>';
   let pins = '';
@@ -66,7 +66,7 @@ export function meterScene(): Built {
     part(I, 'convertidor', 'Convertidor con pantalla', [0, 0, 3], I.cyl(0, 0, 0.88, 0.22, 0.4, 'url(#m-pipe)', '#c9d3e3') +
       I.box(-0.8, -0.6, 1.28, 1.6, 1.2, 1.0, { top: '#f4f6fa', left: '#ffffff', right: '#cfd8e7' }) +
       I.poly([[-0.65, 0.6, 1.45], [0.65, 0.6, 1.45], [0.65, 0.6, 2.12], [-0.65, 0.6, 2.12]], '#0f1b33') +
-      '<text class="meter-read" transform="matrix(0.866 0.5 0 1 ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')" font-size="12" fill="#cccf07" font-family="monospace">12,4 L/s</text>') +
+      '<text aria-hidden="true" class="meter-read" transform="matrix(0.866 0.5 0 1 ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')" font-size="12" fill="#cccf07" font-family="monospace">12,4 L/s</text>') +
     part(I, 'brida-out', 'Brida de salida', [1.6, 0, 0], I.tubeX(2.2, 2.6, 0, 0, 0.95, '#5d6f93', '#9fb0cf') + I.tubeX(2.6, 3.6, 0, 0, 0.5, 'url(#m-pipe)', '#203562') + '<g class="m-cap">' + water + '</g>');
   const parts: Part[] = [
     { id: 'tubo', name: 'Tubo de medición', body: 'Tramo por donde pasa toda el agua de la descarga. Su revestimiento interior aísla el agua del cuerpo metálico.', props: [['Paso', 'Libre, sin partes móviles'], ['Pérdida de carga', 'Prácticamente nula']] },

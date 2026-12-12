@@ -10,7 +10,7 @@ for (const [name, w, h] of [['desktop', 1440, 900], ['mobile', 390, 844]]) {
   await p.goto(url, { waitUntil: 'networkidle' });
   await p.waitForTimeout(2500);
   await p.screenshot({ path: out + '/01-hero-' + name + '.png' });
-  const go = async (id) => { await p.evaluate((id) => { const sec = document.getElementById(id); const el = sec.querySelector('.equip__ui, .tx__grid, .ik__flow, .infra__grid, .ops__bar, .cmp__grid, .sec-s__grid, .stats__grid, form, h2') || sec; window.scrollTo(0, el.getBoundingClientRect().top + scrollY - (innerWidth < 600 ? 80 : 110)); }, id); await p.waitForTimeout(1800); };
+  const go = async (id) => { await p.evaluate((id) => { const sec = document.getElementById(id); const el = sec.querySelector('.equip__panel:not([hidden]) .equip__stage, .tx__stage, .ik__flow, .infra__stack, .ops__stage, .cmp__stage, .sec-s__map, .stats__grid, form') || sec; el.scrollIntoView({ block: 'center' }); }, id); await p.waitForTimeout(1800); };
   await go('equipos'); await p.waitForTimeout(800);
   await p.screenshot({ path: out + '/02-logger-desarmado-' + name + '.png', fullPage: false });
   await p.click('[data-panel="logger"] [data-part="chip"]', { force: true }).catch(() => {});

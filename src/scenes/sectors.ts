@@ -27,7 +27,7 @@ export function sectorsScene() {
     const s = sectors[i];
     const [x, y] = cells[i];
     const [lx, ly] = I.p(x + 6, y + 6, 0);
-    out += '<g class="sec" tabindex="0" data-sec="' + s.id + '" aria-label="' + s.label + '">' +
+    out += '<g class="sec" role="img" tabindex="0" data-sec="' + s.id + '" aria-label="' + s.label + '">' +
       I.box(x, y, 0, 6, 6, 0.6, { top: '#dfe8e2', left: '#b7c7bd', right: '#9cb0a4' }) + obj[s.id](x, y) +
       '</g>';
     labels += '<g class="sec-label"><rect x="' + (lx - 46).toFixed(1) + '" y="' + (ly + 8).toFixed(1) + '" width="92" height="20" rx="10" fill="#fff" stroke="rgba(32,53,98,.15)"/><text x="' + lx.toFixed(1) + '" y="' + (ly + 22).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#16264a" font-family="Lato, sans-serif">' + s.label.split(' ')[0] + '</text></g>';
