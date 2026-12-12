@@ -12,7 +12,7 @@ export const COL = {
 };
 
 export type Focus = { t: [number, number, number]; d: number; az: number; pol: number };
-type Part = { id: string; g: THREE.Group; ex: THREE.Vector3; mats: THREE.MeshStandardMaterial[]; kids: { o: THREE.Object3D; base: THREE.Vector3; ex: THREE.Vector3 }[]; clones: Map<THREE.Material, THREE.Material> };
+type Part = { id: string; g: THREE.Group; ex: THREE.Vector3; mats: THREE.MeshStandardMaterial[]; kids: { o: THREE.Object3D; base: THREE.Vector3; ex: THREE.Vector3; explicit: boolean; iso?: THREE.Vector3 }[]; clones: Map<THREE.Material, THREE.Material> };
 export type Built = { root: THREE.Group; parts: Map<string, Part>; lines: THREE.Line[]; hot: THREE.Sprite[]; water: THREE.Mesh[]; tick?: (now: number) => void; set?: (k: string, v: string) => void };
 export type ViewerOpts = {
   mode: 'recorrido' | 'hero' | 'equip' | 'tx' | 'ops' | 'sec';
@@ -79,9 +79,10 @@ function builder() {
     else if (own !== p.id) { m = p.clones.get(m0) ?? m0.clone(); p.clones.set(m0, m); }
     const o = new THREE.Mesh(geo, m); o.position.set(x, y, z);
     const tr = (m as THREE.MeshStandardMaterial).transparent;
+    if (tr || (m as THREE.MeshPhysicalMaterial).transmission > 0 || m.opacity < 1) o.userData.see = true;
     o.castShadow = !tr; o.receiveShadow = true; p.g.add(o);
     if (m instanceof THREE.MeshStandardMaterial && !p.mats.includes(m)) p.mats.push(m);
-    if (ex) p.kids.push({ o, base: o.position.clone(), ex: new THREE.Vector3(...ex) });
+    p.kids.push({ o, base: o.position.clone(), ex: new THREE.Vector3(...(ex ?? [0, 0, 0])), explicit: !!ex });
     return o;
   };
   return { root, parts, part, mesh, water };
@@ -205,7 +206,7 @@ export function buildSite(hero: boolean, rich: boolean): Built {
       mesh(ex, new THREE.ConeGeometry(0.55 * s, 1.0 * s, 9), leaf, x, 0.9 * s, z);
       mesh(ex, new THREE.ConeGeometry(0.42 * s, 0.85 * s, 9), leaf, x, 1.4 * s, z);
     }
-    for (const [id, pos] of [['pozo', [P, 1.5, 0]], ['caudalimetro', [1.3, 1.9, 0]], ['logger', [0.2, 2.25, -1.9]]] as const) {
+    for (const [id, pos] of [['cabezal', [P, 1.5, 0]], ['caudalimetro', [1.3, 1.9, 0]], ['logger', [0.2, 2.25, -1.9]]] as const) {
       const s = ringSprite(); s.position.set(pos[0], pos[1], pos[2]); s.userData.step = id; root.add(s); hot.push(s);
     }
   }
@@ -514,7 +515,7 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
   const controls = new OrbitControls(camera, cv);
   controls.enableDamping = true; controls.dampingFactor = 0.08;
   controls.minPolarAngle = 0.25; controls.maxPolarAngle = opts.mode === 'equip' ? 1.75 : 1.38;
-  controls.minDistance = opts.mode === 'equip' ? 2 : 5; controls.maxDistance = opts.mode === 'equip' ? 30 : 60;
+  controls.minDistance = opts.mode === 'equip' ? 2 : opts.mode === 'hero' ? 2.5 : 5; controls.maxDistance = opts.mode === 'equip' ? 30 : 60;
   controls.enablePan = false; controls.enableZoom = false;
   controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.55;
   cv.style.touchAction = 'pan-y';
@@ -523,7 +524,7 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
   const pickOk = (id: string) => opts.mode === 'hero' || opts.mode === 'equip' || steps.includes(id);
   const pickCbs: ((id: string) => void)[] = [];
   const hoverCbs: ((id: string) => void)[] = [];
-  let hovered = '';
+  let hovered = '', hoverStep = '';
   let active = opts.mode === 'hero' ? 'hero' : opts.mode === 'tx' || opts.mode === 'ops' || opts.mode === 'sec' ? opts.mode : opts.mode === 'equip' ? 'fit' : (steps[0] ?? 'pozo');
   let exploded = 0, explodeTo = 0, spin = 0;
   let fly: { t0: number; dur: number; fp: THREE.Vector3; ft: THREE.Vector3; tp: THREE.Vector3; tt: THREE.Vector3 } | null = null;
@@ -556,16 +557,21 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
   cv.addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); stopIdle(); zoom(e.deltaY > 0 ? 1.08 : 0.93); }, { passive: false });
 
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  const stepOf = (o0: THREE.Object3D) => { let o: THREE.Object3D | null = o0; while (o && !o.userData.step) o = o.parent; return o?.userData.step as string | undefined; };
+  const pickHero = (hs: THREE.Intersection[]) => {
+    const h0 = hs[0]; if (!h0) return undefined;
+    const id0 = stepOf(h0.object);
+    // El vidrio de la entubación y el agua no tapan lo que hay dentro: bomba, columna y sensor.
+    if (h0.object.userData.see) for (const h of hs.slice(1)) { if (h.distance - h0.distance > 1.6) break; const i = stepOf(h.object); if (i && ['bomba', 'columna', 'nivel'].includes(i) && !h.object.userData.see) return i; }
+    return id0 && id0 !== 'entorno' ? id0 : undefined;
+  };
   const hit = (e: PointerEvent) => {
     const r = cv.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    for (const h of ray.intersectObjects(pickables, false)) {
-      let o: THREE.Object3D | null = h.object;
-      while (o && !o.userData.step) o = o.parent;
-      const id = o?.userData.step as string | undefined;
-      if (id && pickOk(id) && (opts.mode !== 'hero' || ['pozo', 'caudalimetro', 'logger', 'acuifero', 'columna', 'bomba', 'nivel', 'cabezal'].includes(id))) return id;
-    }
+    const hs = ray.intersectObjects(pickables, false);
+    if (opts.mode === 'hero') return pickHero(hs);
+    for (const h of hs) { const id = stepOf(h.object); if (id && pickOk(id)) return id; }
     return undefined;
   };
   let down: [number, number] | null = null;
@@ -574,10 +580,10 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) { down = null; return; }
     down = null;
     const id = hit(e);
-    if (id) { stopIdle(); pickCbs.forEach((cb) => cb(id)); }
+    if (id) { stopIdle(); pickCbs.forEach((cb) => cb(id)); } else if (opts.mode === 'hero') pickCbs.forEach((cb) => cb(''));
   });
-  cv.addEventListener('pointermove', (e) => { if (e.buttons) return; const id = hit(e) ?? ''; cv.style.cursor = id ? 'pointer' : 'grab'; if (id !== hovered) { hovered = id; hoverCbs.forEach((cb) => cb(id)); } });
-  cv.addEventListener('pointerleave', () => { if (hovered) { hovered = ''; hoverCbs.forEach((cb) => cb('')); } });
+  cv.addEventListener('pointermove', (e) => { if (e.buttons) return; const id = hit(e) ?? ''; cv.style.cursor = id ? 'pointer' : 'grab'; if (id !== hovered) { hovered = id; hoverStep = id; run(); hoverCbs.forEach((cb) => cb(id)); } });
+  cv.addEventListener('pointerleave', () => { if (hovered) { hovered = ''; hoverStep = ''; run(); hoverCbs.forEach((cb) => cb('')); } });
 
   const resize = () => {
     const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight);
@@ -592,12 +598,60 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
   focus(active, true);
 
   const highlight = new Set<string>();
+  // Separar un componente en su lugar (hero): sube, sus piezas se abren, el resto se atenúa y la cámara lo encuadra.
+  const ISO: Record<string, [number, number, number]> = {
+    'capa-pasto': [3.5, 0.6, 5.5], 'capa-suelo': [3.5, 0, 5.5], 'capa-arcilla': [3.5, 0, 5.5], acuifero: [3.5, 0, 5.5], 'capa-roca': [3.5, 0, 5.5],
+    pozo: [2.5, 9, 4.5], bomba: [2.5, 9.5, 4.5], columna: [2.5, 8.5, 4.5], nivel: [2.5, 9, 4.5],
+    cabezal: [0, 3.2, 0], caudalimetro: [0, 3.2, 0], logger: [0, 3, 0], senal: [0, 2.2, 0], estanque: [0, 3.2, 0],
+  };
+  let isoStep = '';
+  let savedCam: { p: THREE.Vector3; t: THREE.Vector3 } | null = null;
+  const isoAmt = new Map<Part, number>(), dimAmt = new Map<Part, number>(), liftOf = new Map<Part, THREE.Vector3>(), mlists = new Map<Part, THREE.Material[]>(), prepared = new Set<Part>();
+  let hotA = 1;
+  const partsOf = (st: string) => [...parts.values()].filter((p) => p.g.userData.step === st);
+  const lift = (p: Part) => { let v = liftOf.get(p); if (!v) { const a = ISO[p.g.userData.step as string]; v = new THREE.Vector3(...(a ?? [0, 3, 0])); liftOf.set(p, v); } return v; };
+  const prep = (p: Part) => {
+    if (prepared.has(p)) return; prepared.add(p);
+    const c = new THREE.Vector3(); p.kids.forEach((k) => c.add(k.base)); if (p.kids.length) c.divideScalar(p.kids.length);
+    const r = Math.max(0.6, new THREE.Box3().setFromObject(p.g).getBoundingSphere(new THREE.Sphere()).radius);
+    p.kids.forEach((k) => { if (k.explicit) k.iso = k.ex.clone(); else { const d = k.base.clone().sub(c); k.iso = d.lengthSq() < 1e-4 ? new THREE.Vector3(0, 0.12 * r, 0) : d.setLength(Math.min(r * 0.45, 1.6)); } });
+  };
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const place = (p: Part, a: number, eg: number) => {
+    const ea = ease(a);
+    p.g.position.copy(p.ex).multiplyScalar(eg).addScaledVector(lift(p), ea);
+    p.kids.forEach((k) => { k.o.position.copy(k.base).addScaledVector(k.ex, eg); if (k.iso && ea) k.o.position.addScaledVector(k.iso, ea); });
+  };
+  const mlist = (p: Part) => { let l = mlists.get(p); if (!l) { const set = new Set<THREE.Material>(); p.g.traverse((o) => { const m = (o as THREE.Mesh).material; if (m && !Array.isArray(m)) set.add(m); }); l = [...set]; mlists.set(p, l); } return l; };
+  const setDim = (p: Part, d: number) => mlist(p).forEach((m) => {
+    if (m.userData.o0 === undefined) { m.userData.o0 = m.opacity; m.userData.t0 = m.transparent; }
+    const was = m.transparent, tr = d > 0 ? true : (m.userData.t0 as boolean);
+    m.transparent = tr; m.opacity = (m.userData.o0 as number) * (1 - (p.g.userData.step === 'entorno' ? 0.94 : 0.8) * ease(d));
+    if (was !== tr) m.needsUpdate = true;
+  });
+  const sphereOf = (st: string) => {
+    const ps = partsOf(st), eg = ease(exploded);
+    ps.forEach((p) => { prep(p); place(p, 1, eg); });
+    scene.updateMatrixWorld(true);
+    const b = new THREE.Box3(); ps.forEach((p) => b.expandByObject(p.g));
+    ps.forEach((p) => place(p, isoAmt.get(p) ?? 0, eg));
+    scene.updateMatrixWorld(true);
+    return b.getBoundingSphere(new THREE.Sphere());
+  };
+  const frameIso = (st: string) => {
+    const sp = sphereOf(st);
+    const vf = THREE.MathUtils.degToRad(camera.fov), hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
+    const d = THREE.MathUtils.clamp((sp.radius / Math.sin(Math.min(vf, hf) / 2)) * 1.42, controls.minDistance, controls.maxDistance);
+    const sph = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    sph.phi = THREE.MathUtils.clamp(sph.phi, 0.9, 1.25); sph.radius = d;
+    const t = sp.center.clone(); t.y -= sp.radius * (host.clientWidth < 700 ? 0.38 : 0.3);
+    flyTo(new THREE.Vector3().setFromSpherical(sph).add(t), t);
+  };
   const wn = waterNormal();
   let visible = true, raf = 0, last = performance.now();
   const frame = (now: number) => {
     raf = 0;
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
     if (fly) {
       const k = ease(Math.min(1, (now - fly.t0) / fly.dur));
       camera.position.lerpVectors(fly.fp, fly.tp, k); controls.target.lerpVectors(fly.ft, fly.tt, k);
@@ -609,14 +663,23 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
       camera.position.copy(controls.target).add(off); spin -= st;
     }
     controls.update();
-    if (exploded !== explodeTo) {
-      exploded += Math.sign(explodeTo - exploded) * Math.min(Math.abs(explodeTo - exploded), reduce ? 1 : dt * 1.4);
-      const e = ease(exploded);
-      parts.forEach((p) => { p.g.position.copy(p.ex).multiplyScalar(e); p.kids.forEach((k) => k.o.position.copy(k.base).addScaledVector(k.ex, e)); });
+    let dirty = false;
+    if (exploded !== explodeTo) { exploded += Math.sign(explodeTo - exploded) * Math.min(Math.abs(explodeTo - exploded), reduce ? 1 : dt * 1.4); dirty = true; }
+    if (opts.mode === 'hero') {
+      parts.forEach((p) => {
+        const mine = isoStep !== '' && p.g.userData.step === isoStep;
+        const want = mine ? 1 : 0; let a = isoAmt.get(p) ?? 0;
+        if (a !== want) { a += Math.sign(want - a) * Math.min(Math.abs(want - a), reduce ? 1 : dt * 1.7); isoAmt.set(p, a); dirty = true; }
+        const wd = isoStep !== '' && !mine ? 1 : 0; let d = dimAmt.get(p) ?? 0;
+        if (d !== wd) { d += Math.sign(wd - d) * Math.min(Math.abs(wd - d), reduce ? 1 : dt * 2.4); dimAmt.set(p, d); setDim(p, d); }
+      });
+      const wh = isoStep ? 0 : 1;
+      if (hotA !== wh) { hotA += Math.sign(wh - hotA) * Math.min(Math.abs(wh - hotA), dt * 3); hot.forEach((s) => { (s.material as THREE.SpriteMaterial).opacity = hotA; s.visible = hotA > 0.02; }); }
     }
+    if (dirty) { const eg = ease(exploded); parts.forEach((p) => place(p, isoAmt.get(p) ?? 0, eg)); }
     if (!reduce && water.length) { wn.offset.x += dt * 0.03; wn.offset.y += dt * 0.017; }
     const pulse = 0.16 + 0.14 * Math.sin(now / 260);
-    parts.forEach((p) => { const on = highlight.has(p.id); p.mats.forEach((m) => { if (m.userData.e0 === undefined) { m.userData.e0 = m.emissive.getHex(); m.userData.i0 = m.emissiveIntensity; } if (on) { m.emissive.setHex(COL.accent); m.emissiveIntensity = reduce ? 0.2 : pulse; } else { m.emissive.setHex(m.userData.e0); m.emissiveIntensity = m.userData.i0; } }); });
+    parts.forEach((p) => { const stp = p.g.userData.step as string; const on = highlight.has(p.id) || highlight.has(stp); const hv = !on && hoverStep !== '' && hoverStep === stp; p.mats.forEach((m) => { if (m.userData.e0 === undefined) { m.userData.e0 = m.emissive.getHex(); m.userData.i0 = m.emissiveIntensity; } if (on) { m.emissive.setHex(COL.accent); m.emissiveIntensity = reduce ? 0.2 : pulse; } else if (hv) { m.emissive.setHex(COL.accent); m.emissiveIntensity = 0.22; } else { m.emissive.setHex(m.userData.e0); m.emissiveIntensity = m.userData.i0; } }); });
     built.tick?.(now);
     hot.forEach((s, i) => { const k = 0.75 + 0.12 * Math.sin(now / 300 + i); s.scale.set(k, k, 1); });
     renderer.render(scene, camera);
@@ -646,6 +709,34 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
     reset: () => { controls.autoRotate = !reduce; focus(active); },
     zoom: (k: number) => { stopIdle(); zoom(k); },
     onPick: (cb: (id: string) => void) => pickCbs.push(cb),
+    /** Verdadero cuando la separación (o el reensamblado) y la cámara terminaron de animarse. */
+    settled: () => { if (fly) return false; for (const p of parts.values()) { const w = isoStep !== '' && p.g.userData.step === isoStep ? 1 : 0; if ((isoAmt.get(p) ?? 0) !== w) return false; } return true; },
+    isolate: (st: string) => {
+      if (opts.mode !== 'hero') return;
+      const was = isoStep;
+      if (st === was) return;
+      if (st && !was) savedCam = { p: camera.position.clone(), t: controls.target.clone() };
+      isoStep = st; highlight.clear();
+      if (st) { stopIdle(); highlight.add(st); frameIso(st); }
+      else if (savedCam) { flyTo(savedCam.p, savedCam.t); savedCam = null; }
+      run();
+    },
+    /** Posición en pantalla (px de la ventana) del centro de un componente: sirve para pruebas. */
+    screenOf: (st: string) => {
+      scene.updateMatrixWorld(true);
+      const r = cv.getBoundingClientRect(), c: [number, number, number, number][] = [];
+      partsOf(st).forEach((p) => p.g.traverse((o) => { if ((o as THREE.Mesh).isMesh) { const bb = new THREE.Box3().setFromObject(o), v = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3()).length(); const q = v.clone().project(camera); for (const dx of [0, -0.02, 0.02, -0.035, 0.035]) c.push([q.x + dx, q.y, sz - Math.abs(dx), 0]); } }));
+      c.sort((a, b) => b[2] - a[2]);
+      for (const [x, y] of c) {
+        ndc.set(x, y); ray.setFromCamera(ndc, camera);
+        if (pickHero(ray.intersectObjects(pickables, false)) === st) return [r.left + ((x + 1) / 2) * r.width, r.top + ((1 - y) / 2) * r.height] as [number, number];
+      }
+      for (let j = 0; j < 36; j++) for (let i = 0; i < 48; i++) {
+        const x = -0.9 + (i / 47) * 1.8, y = -0.9 + (j / 35) * 1.8; ndc.set(x, y); ray.setFromCamera(ndc, camera);
+        if (pickHero(ray.intersectObjects(pickables, false)) === st) return [r.left + ((x + 1) / 2) * r.width, r.top + ((1 - y) / 2) * r.height] as [number, number];
+      }
+      return [r.left + r.width / 2, r.top + r.height / 2] as [number, number];
+    },
     firstFrame: () => new Promise<void>((res) => requestAnimationFrame(() => requestAnimationFrame(() => res()))),
   };
 }

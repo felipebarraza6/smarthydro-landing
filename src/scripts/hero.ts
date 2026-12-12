@@ -39,9 +39,15 @@ export function initHero() {
       });
     });
   }
-  root.querySelectorAll<SVGAElement>('a[data-journey]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); window.dispatchEvent(new CustomEvent('journey:start')); }));
-  root.querySelectorAll<SVGAElement>('a[data-equip]').forEach((a) =>
-    a.addEventListener('click', () => window.dispatchEvent(new CustomEvent('equip:open', { detail: a.dataset.equip }))),
-  );
+  // Con 3D disponible, el clic sobre el SVG queda en cola y separa el componente cuando el 3D carga.
+  const h3d = () => root.classList.contains('h3d-on');
+  root.querySelectorAll<SVGAElement>('a[data-journey]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    window.dispatchEvent(h3d() ? new CustomEvent('hero:select', { detail: 'cabezal' }) : new CustomEvent('journey:start'));
+  }));
+  root.querySelectorAll<SVGAElement>('a[data-equip]').forEach((a) => a.addEventListener('click', (e) => {
+    if (h3d()) { e.preventDefault(); window.dispatchEvent(new CustomEvent('hero:select', { detail: a.dataset.equip })); }
+    else window.dispatchEvent(new CustomEvent('equip:open', { detail: a.dataset.equip }));
+  }));
 
 }

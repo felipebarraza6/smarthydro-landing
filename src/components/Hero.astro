@@ -23,7 +23,7 @@ const scene = heroScene();
         <div><dt>Totalizado</dt><dd><span data-live="v">48.213</span> m³</dd></div>
         <div><dt>Nivel</dt><dd><span data-live="n">38,6</span> m</dd></div>
       </dl>
-      <p class="hero__hint hero__in" style="--i:5">Toque la captación para recorrerla por dentro, o el caudalímetro y el logger para desarmarlos.</p>
+      <p class="hero__hint hero__in" style="--i:5">Toque cualquier equipo para separarlo y ver qué hace.</p>
     </div>
     <figure class="hero__scene" aria-label={hero.imageAlt}>
       <svg viewBox="0 0 590 600" aria-labelledby="hero-scene-t">
@@ -32,9 +32,12 @@ const scene = heroScene();
       </svg>
       <div class="hero__3d"></div>
       <div class="hero__tools" role="group" aria-label="Controles de la vista 3D">
-        <button type="button" class="hero__tb" data-h3d="explode" aria-pressed="false">Desarmar</button>
         <button type="button" class="hero__tb" data-h3d="reset">Restablecer vista</button>
-        <button type="button" class="hero__tb hero__tb--acc" data-h3d="see" hidden>Ver piezas</button>
+      </div>
+      <div class="hero__card" role="status" aria-live="polite" hidden>
+        <p class="hero__cname"></p>
+        <p class="hero__cdesc"></p>
+        <div class="hero__cact"><a class="hero__more" href="#recorrido">Ver más</a><button type="button" class="hero__close">Cerrar</button></div>
       </div>
     </figure>
   </div>
@@ -66,7 +69,7 @@ const scene = heroScene();
   .hero__live dd { margin: 0; font: 700 1.25rem/1.2 var(--font-display); color: #fff; font-variant-numeric: tabular-nums; }
   .hero__hint { font-size: .875rem; color: var(--c-on-dark-muted); }
   .hero__scene { margin: 0; position: relative; }
-  .hero__3d { position: absolute; inset: -4% -6%; opacity: 0; transition: opacity 800ms var(--ease); pointer-events: none; }
+  .hero__3d { position: absolute; inset: -4% -6%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent), linear-gradient(0deg, transparent, #000 10%, #000 90%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent), linear-gradient(0deg, transparent, #000 10%, #000 90%, transparent); mask-composite: intersect; opacity: 0; transition: opacity 800ms var(--ease); pointer-events: none; }
   .hero__3d :global(canvas) { display: block; width: 100%; height: 100%; }
   .hero.is-3d .hero__3d { opacity: 1; pointer-events: auto; }
   .hero.is-3d .hero__scene > svg { opacity: 0; transition: opacity 600ms var(--ease); pointer-events: none; }
@@ -74,7 +77,17 @@ const scene = heroScene();
   .hero.is-3d .hero__tools { display: flex; }
   .hero__tb { min-height: 2.5rem; padding: 0 .9rem; border-radius: var(--radius-md); border: 1px solid var(--glass-dark-border); background: rgba(15,27,51,.72); color: #fff; font: 500 .875rem var(--font-body); cursor: pointer; }
   .hero__tb[aria-pressed='true'], .hero__tb--acc { background: var(--c-accent); color: var(--c-deep); border-color: transparent; }
-  .hero__tb[hidden] { display: none; }
+  .hero__scene.has-card .hero__tools { display: none; }
+  .hero__card { position: absolute; left: .25rem; bottom: .25rem; z-index: 3; width: min(20rem, calc(100% - .5rem)); display: grid; gap: .3rem; padding: .8rem 1rem; border-radius: var(--radius-lg); background: rgba(15,27,51,.86); border: 1px solid var(--glass-dark-border); border-left: 3px solid var(--c-accent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 24px 40px -20px rgba(0,0,0,.7); animation: hcard .35s var(--ease); }
+  .hero__card[hidden] { display: none; }
+  @keyframes hcard { from { opacity: 0; transform: translateY(8px); } }
+  .hero__cname { font: 700 1rem/1.2 var(--font-display); color: #fff; }
+  .hero__cdesc { font-size: .875rem; line-height: 1.4; color: var(--c-on-dark-muted); }
+  .hero__cact { display: flex; gap: .6rem; align-items: center; margin-top: .2rem; }
+  .hero__more { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 .9rem; border-radius: var(--radius-md); background: var(--c-accent); color: var(--c-deep); font: 600 .875rem var(--font-body); text-decoration: none; }
+  .hero__close { min-height: 2.25rem; padding: 0 .7rem; border: 0; background: none; color: var(--c-on-dark-muted); font: 500 .875rem var(--font-body); cursor: pointer; text-decoration: underline; }
+  @media (max-width: 900px) { .hero__card { left: .5rem; right: .5rem; width: auto; padding: .6rem .8rem; } .hero__cdesc { font-size: .8125rem; } }
+  @media (prefers-reduced-motion: reduce) { .hero__card { animation: none; } }
   @media (max-width: 900px) {
     .hero { padding-block: calc(var(--header-h) + .5rem) 3rem; align-items: start; }
     .hero__inner { grid-template-columns: 1fr; gap: var(--space-3); }
@@ -106,7 +119,7 @@ const scene = heroScene();
   @keyframes bub { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-70px); opacity: 0; } }
   .hero :global(.led) { animation: led 1.6s steps(2) infinite; }
   @keyframes led { 50% { opacity: .2; } }
-  .hero :global(.sig) { transform-box: fill-box; transform-origin: center; animation: sig 2.1s ease-out infinite; animation-delay: var(--sd); opacity: 0; }
+  .hero :global(.sig) { pointer-events: none; transform-box: fill-box; transform-origin: center; animation: sig 2.1s ease-out infinite; animation-delay: var(--sd); opacity: 0; }
   @keyframes sig { 0% { transform: scale(.3); opacity: .9; } 100% { transform: scale(2.2); opacity: 0; } }
   .hero :global(.well-water) { animation: shimmer 4s ease-in-out infinite; }
   @keyframes shimmer { 50% { filter: brightness(1.18); } }
