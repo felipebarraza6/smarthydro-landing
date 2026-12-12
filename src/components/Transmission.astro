@@ -1,0 +1,78 @@
+---
+import { txScene, modes } from '../scenes/tx';
+const scene = txScene();
+---
+
+<section class="tx section" id="transmision" data-theme="light" aria-labelledby="tx-title" data-mode="celular">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow" data-reveal>Transmisión</p>
+      <h2 class="h2" id="tx-title" data-reveal style="--reveal-i:1">Elija cómo viaja el dato</h2>
+      <p class="lead" data-reveal style="--reveal-i:2">El logger se adapta al lugar. Cambie la red y vea el camino que sigue cada medición hasta Ikolu.</p>
+    </header>
+    <div class="tx__grid">
+      <fieldset class="tx__options">
+        <legend class="sr-only">Tipo de transmisión</legend>
+        {modes.map((m, i) => (
+          <label class="tx__opt">
+            <input type="radio" name="tx-mode" value={m.id} checked={i === 0} />
+            <span class="tx__optlabel">{m.label}</span>
+          </label>
+        ))}
+      </fieldset>
+      <div class="tx__stage">
+        <svg viewBox="0 0 600 470" aria-labelledby="tx-svg-t"><title id="tx-svg-t">Camino de los datos desde el pozo hasta Ikolu según la red elegida</title><Fragment set:html={scene} /></svg>
+      </div>
+      <div class="tx__explain" aria-live="polite">
+        {modes.map((m, i) => (
+          <article class="tx__card" data-card={m.id} hidden={i !== 0}>
+            <h3 class="h3">{m.label}</h3>
+            <p>{m.lead}</p>
+            <p class="tx__when"><strong>Cuándo se usa:</strong> {m.when}</p>
+            <ul>{m.pros.map((p) => <li>{p}</li>)}</ul>
+            <p class="tx__note">{m.note}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initTx } from '../scripts/tx';
+  initTx();
+</script>
+
+<style>
+  .tx { background: var(--c-bg); }
+  .tx__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: 'opts opts' 'stage card'; gap: var(--grid-gap); align-items: center; }
+  .tx__options { grid-area: opts; display: flex; flex-wrap: wrap; gap: var(--space-3); border: 0; padding: 0; margin: 0; }
+  .tx__opt { position: relative; cursor: pointer; }
+  .tx__opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .tx__optlabel { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .55rem 1.1rem; border-radius: var(--radius-md); border: 1px solid var(--c-line-strong); background: #fff; color: var(--c-ink); font-weight: 500; box-shadow: 0 4px 0 #d5deee; transition: transform var(--dur-1) var(--ease), box-shadow var(--dur-1), background var(--dur-2); }
+  .tx__opt input:checked + .tx__optlabel { background: var(--c-navy); color: #fff; border-color: var(--c-navy); box-shadow: 0 4px 0 #cccf07; transform: translateY(-2px); }
+  .tx__opt input:focus-visible + .tx__optlabel { outline: 3px solid var(--c-navy); outline-offset: 3px; }
+  .tx__stage { grid-area: stage; }
+  .tx__stage svg { width: 100%; height: auto; overflow: visible; }
+  .tx__explain { grid-area: card; }
+  .tx__card { display: grid; gap: var(--space-3); padding: var(--space-6); border-radius: var(--radius-xl); background: #fff; border: 1px solid var(--c-line); box-shadow: var(--shadow-soft); animation: txIn .5s var(--ease); }
+  @keyframes txIn { from { opacity: 0; transform: translateX(12px); } }
+  .tx__card ul { padding-left: 1.1rem; display: grid; gap: .25rem; }
+  .tx__note { font-size: .9375rem; color: var(--c-muted); border-left: 3px solid var(--c-accent); padding-left: var(--space-3); }
+  .tx :global(.tx-route) { display: none; }
+  .tx :global(.tx-path) { animation: txdash 1s linear infinite; }
+  @keyframes txdash { to { stroke-dashoffset: -18; } }
+  .tx[data-mode='celular'] :global([data-route='celular']),
+  .tx[data-mode='local'] :global([data-route='local']),
+  .tx[data-mode='satelite'] :global([data-route='satelite']) { display: inline; }
+  .tx :global(.tx-node) { opacity: .28; transition: opacity var(--dur-3) var(--ease); }
+  .tx[data-mode='celular'] :global(.tx-node--celular), .tx[data-mode='local'] :global(.tx-node--local), .tx[data-mode='satelite'] :global(.tx-node--satelite) { opacity: 1; }
+  .tx :global(.tx-line) { stroke: #b3c0d6; }
+  .tx[data-mode='local'] :global(.tx-line) { stroke: #203562; }
+  .tx :global(.tx-dish) { opacity: .3; transition: opacity var(--dur-2); }
+  .tx[data-mode='satelite'] :global(.tx-dish) { opacity: 1; }
+  .tx :global(.tx-sat) { animation: sat 6s ease-in-out infinite alternate; }
+  @keyframes sat { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
+  @media (max-width: 900px) { .tx__grid { grid-template-columns: 1fr; grid-template-areas: 'opts' 'stage' 'card'; } }
+  @media (prefers-reduced-motion: reduce) { .tx :global(*) { animation: none !important; } }
+</style>

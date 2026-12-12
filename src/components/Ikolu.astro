@@ -1,0 +1,96 @@
+---
+import { company } from '../data/content';
+import { iconSvg } from './icons';
+import { isoIcon } from '../lib/isoicons';
+const steps = [
+  { icon: 'meter', label: 'Sensor', detail: 'Caudal, totalizado y nivel medidos en el pozo.' },
+  { icon: 'logger', label: 'Logger', detail: 'Registra con fecha y hora y respalda en terreno.' },
+  { icon: 'tower', label: 'Red', detail: 'Celular, red local o satélite según el lugar.' },
+  { icon: 'cloud', label: 'Ikolu', detail: 'Valida, guarda y muestra cada dato.' },
+  { icon: 'report', label: 'Reporte DGA', detail: 'Envío con comprobante y reportes periódicos.' },
+] as const;
+const bars = [42, 55, 48, 62, 70, 66, 74, 69, 80, 77, 84, 79];
+---
+
+<section class="ik section on-dark" id="ikolu" data-theme="dark" aria-labelledby="ik-title">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow" data-reveal>Plataforma Ikolu</p>
+      <h2 class="h2" id="ik-title" data-reveal style="--reveal-i:1">Del sensor en terreno al reporte en la DGA, sin cortes</h2>
+      <p class="lead" data-reveal style="--reveal-i:2">Ikolu es la plataforma propia de Smart Hydro. Recibe cada medición, la valida, la respalda y la entrega a la DGA y a su equipo.</p>
+    </header>
+    <ol class="ik__flow" data-reveal>
+      {steps.map((s, i) => (
+        <li class="ik__step" style={'--i:' + i}>
+          <span class="ik__tile"><Fragment set:html={isoIcon(s.icon)} /></span>
+          <strong>{s.label}</strong>
+          <span>{s.detail}</span>
+        </li>
+      ))}
+    </ol>
+    <div class="ik__board" data-reveal aria-hidden="true">
+      <div class="ik__win">
+        <div class="ik__top"><span class="ik__logo">Ikolu</span><span class="ik__chip">En línea</span></div>
+        <div class="ik__body">
+          <div class="ik__kpis">
+            <div><small>Caudal</small><b>12,4 L/s</b></div>
+            <div><small>Totalizado hoy</small><b>1.071 m³</b></div>
+            <div><small>Nivel</small><b>38,6 m</b></div>
+            <div class="ik__dga"><small>Envío DGA</small><b>Enviado</b></div>
+          </div>
+          <div class="ik__chart">{bars.map((b, i) => <i style={'--h:' + b + '%;--i:' + i}></i>)}</div>
+          <ul class="ik__events">
+            <li><span class="ok"></span>Reporte horario enviado a la DGA con comprobante</li>
+            <li><span class="warn"></span>Alerta: caudal sobre el umbral configurado</li>
+            <li><span class="ok"></span>Ticket resuelto: estación reconectada</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <p class="ik__cta"><a class="btn btn--accent" href={company.platformUrl} rel="noopener" target="_blank">Ingresar a Ikolu<Fragment set:html={iconSvg('arrow-up-right')} /><span class="sr-only">(abre en una pestaña nueva)</span></a></p>
+  </div>
+</section>
+
+<style>
+  .ik { background: radial-gradient(60% 60% at 80% 20%, rgba(63,167,214,.18), transparent), linear-gradient(180deg, #16264a, #0f1b33); overflow: clip; }
+  .ik__flow { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-4); position: relative; margin-bottom: var(--space-8); }
+  .ik__flow::before { content: ''; position: absolute; left: 10%; right: 10%; top: 2.6rem; height: 2px; background: repeating-linear-gradient(90deg, rgba(204,207,7,.6) 0 8px, transparent 8px 16px); background-size: 32px 2px; animation: ikline 1s linear infinite; }
+  .ik__flow::after { content: ''; position: absolute; top: calc(2.6rem - 5px); left: 10%; width: 12px; height: 12px; border-radius: 3px; rotate: 45deg; background: var(--c-accent); box-shadow: 0 0 14px var(--c-accent); animation: ikpkt 4s var(--ease-in-out) infinite; }
+  @keyframes ikline { to { background-position: 32px 0; } }
+  @keyframes ikpkt { 0% { left: 10%; } 100% { left: 89%; } }
+  .ik__step { position: relative; display: grid; justify-items: center; text-align: center; gap: var(--space-2); }
+  .ik__step strong { color: #fff; font-family: var(--font-display); font-size: 1.0625rem; }
+  .ik__step > span:last-child { font-size: .875rem; color: var(--c-on-dark-muted); max-width: 13rem; }
+  .ik__tile { display: grid; place-items: center; width: 5.2rem; height: 5.2rem; border-radius: 1.2rem; background: linear-gradient(160deg, #24407a, #16264a); border: 1px solid var(--glass-dark-border); box-shadow: 0 10px 0 -4px #0b1428, 0 18px 30px rgba(0,0,0,.35); color: #d5deee; --icon-side: rgba(213,222,238,.12); --icon-side2: rgba(213,222,238,.25); transition: transform var(--dur-2) var(--ease); }
+  .ik__step:hover .ik__tile { transform: translateY(-4px); }
+  .ik__tile :global(.iso-icon) { width: 3.2rem; height: 3.2rem; }
+  .ik__board { perspective: 1600px; }
+  .ik__win { transform: rotateX(18deg) rotateZ(-2deg); transform-origin: center top; border-radius: var(--radius-xl); background: rgba(240,239,244,.96); color: var(--c-ink); box-shadow: 0 50px 80px -30px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.4); overflow: hidden; transition: transform 1.2s var(--ease); }
+  .ik__board:hover .ik__win, .ik__board:global(.is-in) .ik__win { transform: rotateX(8deg) rotateZ(0); }
+  .ik__top { display: flex; justify-content: space-between; align-items: center; padding: .9rem 1.4rem; background: #16264a; color: #fff; }
+  .ik__logo { font: 900 1.25rem var(--font-display); letter-spacing: -.02em; }
+  .ik__logo::before { content: ''; display: inline-block; width: .7rem; height: .7rem; margin-right: .5rem; rotate: 45deg; background: var(--c-accent); border-radius: 2px; }
+  .ik__chip { font-size: .75rem; padding: .2rem .6rem; border-radius: 99px; background: rgba(124,255,155,.15); color: #b6ffc8; }
+  .ik__body { display: grid; grid-template-columns: 1.2fr 1.8fr; gap: 1.2rem; padding: 1.4rem; }
+  .ik__kpis { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+  .ik__kpis div { display: grid; padding: .8rem 1rem; border-radius: .9rem; background: #fff; border: 1px solid var(--c-line); }
+  .ik__kpis small { font-size: .75rem; color: var(--c-muted); }
+  .ik__kpis b { font: 900 1.25rem var(--font-display); color: var(--c-ink); }
+  .ik__dga b { color: var(--c-ok); }
+  .ik__chart { display: flex; align-items: flex-end; gap: 6px; height: 9rem; padding: 1rem; border-radius: .9rem; background: #fff; border: 1px solid var(--c-line); }
+  .ik__chart i { flex: 1; height: var(--h); border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #3fa7d6, #203562); transform-origin: bottom; animation: bar 1.4s var(--ease) both; animation-delay: calc(var(--i) * 60ms); }
+  @keyframes bar { from { transform: scaleY(.1); } }
+  .ik__events { grid-column: 1 / -1; list-style: none; display: grid; gap: .5rem; font-size: .875rem; }
+  .ik__events li { display: flex; gap: .6rem; align-items: center; padding: .55rem .8rem; background: #fff; border-radius: .7rem; border: 1px solid var(--c-line); }
+  .ik__events span { width: .55rem; height: .55rem; border-radius: 50%; }
+  .ok { background: #2f9e57; } .warn { background: #d9a21b; }
+  .ik__cta { margin-top: var(--space-7); display: flex; justify-content: center; }
+  @media (max-width: 900px) {
+    .ik__flow { grid-template-columns: 1fr; gap: var(--space-5); }
+    .ik__flow::before, .ik__flow::after { display: none; }
+    .ik__step { grid-template-columns: auto 1fr; justify-items: start; text-align: left; column-gap: var(--space-4); }
+    .ik__tile { grid-row: span 2; width: 4.2rem; height: 4.2rem; }
+    .ik__body { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ik :global(*), .ik__flow::before, .ik__flow::after { animation: none !important; transition: none !important; } }
+</style>

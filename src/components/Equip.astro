@@ -1,0 +1,96 @@
+---
+import { loggerScene, meterScene } from '../scenes/equip';
+const scenes = [
+  { id: 'logger', label: 'Logger', title: 'Estación de telemetría', s: loggerScene() },
+  { id: 'caudalimetro', label: 'Caudalímetro', title: 'Caudalímetro electromagnético', s: meterScene() },
+];
+const defs = '<defs><linearGradient id="m-water" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5cc3ec"/><stop offset="1" stop-color="#2a7fb8"/></linearGradient><linearGradient id="m-pipe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6ebf3"/><stop offset="1" stop-color="#7c8fb3"/></linearGradient><linearGradient id="m-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d4a85"/><stop offset="1" stop-color="#16264a"/></linearGradient></defs>';
+---
+
+<section class="equip section" id="equipos" data-theme="light" aria-labelledby="equipos-title">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow" data-reveal>Equipos en terreno</p>
+      <h2 class="h2" id="equipos-title" data-reveal style="--reveal-i:1">Desármelo y vea cómo mide</h2>
+      <p class="lead" data-reveal style="--reveal-i:2">Cada pieza tiene una tarea. Toque una parte para ver qué hace y sus características.</p>
+    </header>
+    <div class="equip__ui">
+      <div class="equip__bar">
+        <div class="seg" role="tablist" aria-label="Equipo">
+          {scenes.map((sc, i) => (
+            <button class="seg__btn" role="tab" type="button" id={'tab-' + sc.id} aria-controls={'panel-' + sc.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={sc.id}>{sc.label}</button>
+          ))}
+        </div>
+        <button class="btn btn--sm btn--outline equip__toggle" type="button" aria-pressed="false">Desarmar</button>
+      </div>
+      {scenes.map((sc, i) => (
+        <div class="equip__panel" role="tabpanel" id={'panel-' + sc.id} aria-labelledby={'tab-' + sc.id} hidden={i !== 0} data-panel={sc.id}>
+          <div class="equip__stage">
+            <svg viewBox={sc.s.viewBox} aria-label={sc.title + ', vista isométrica con piezas seleccionables'}>
+              <Fragment set:html={defs + sc.s.svg} />
+            </svg>
+            <p class="equip__floor" aria-hidden="true"></p>
+          </div>
+          <aside class="equip__card" aria-live="polite">
+            <p class="equip__kicker">{sc.title}</p>
+            {sc.s.parts.map((p, j) => (
+              <div class="equip__info" data-info={p.id} hidden={j !== 0}>
+                <h3 class="h3">{p.name}</h3>
+                <p>{p.body}</p>
+                <dl>{p.props.map(([k, v]) => (<div><dt>{k}</dt><dd>{v}</dd></div>))}</dl>
+              </div>
+            ))}
+            <ul class="equip__list">
+              {sc.s.parts.map((p) => (<li><button type="button" data-pick={p.id}>{p.name}</button></li>))}
+            </ul>
+          </aside>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initEquip } from '../scripts/equip';
+  initEquip();
+</script>
+
+<style>
+  .equip { background: linear-gradient(180deg, #e9edf5, var(--c-bg)); overflow: clip; }
+  .equip__bar { display: flex; flex-wrap: wrap; gap: var(--space-4); justify-content: space-between; align-items: center; margin-bottom: var(--space-5); }
+  .equip__panel { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--grid-gap); align-items: center; }
+  .equip__panel[hidden] { display: none; }
+  .equip__stage { position: relative; border-radius: var(--radius-xl); background:
+    linear-gradient(30deg, rgba(32,53,98,.05) 1px, transparent 1px) 0 0/40px 23px,
+    linear-gradient(150deg, rgba(32,53,98,.05) 1px, transparent 1px) 0 0/40px 23px, #f7f8fb; border: 1px solid var(--c-line); padding: var(--space-5); }
+  .equip__stage svg { width: 100%; height: auto; overflow: visible; }
+  .equip :global(.part) { cursor: pointer; transition: transform 900ms var(--ease), filter var(--dur-2) var(--ease), opacity var(--dur-2); outline: none; }
+  .equip.is-exploded :global(.part) { transform: translate(var(--ex), var(--ey)); }
+  .equip :global(.part:is(:hover, :focus-visible)) { filter: drop-shadow(0 0 0 #cccf07) drop-shadow(0 6px 10px rgba(22,38,74,.35)) brightness(1.08); }
+  .equip :global(.part.is-active) { filter: drop-shadow(0 0 3px #cccf07) drop-shadow(0 0 1px #cccf07); }
+  .equip :global(.part:focus-visible) { filter: drop-shadow(0 0 4px #203562) drop-shadow(0 0 2px #203562); }
+  .equip.is-exploded :global(.part[data-part='puerta']) { opacity: .95; }
+  .equip :global(.m-flow) { stroke-dasharray: 8 12; animation: mflow .8s linear infinite; }
+  @keyframes mflow { to { stroke-dashoffset: -20; } }
+  .equip :global(.m-rip) { transform-box: fill-box; transform-origin: center; animation: mrip 1.6s ease-out infinite; }
+  @keyframes mrip { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+  .equip :global(.led), .equip :global(.chip-led) { animation: blink 1.4s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .equip__card { display: grid; gap: var(--space-4); padding: var(--space-6); border-radius: var(--radius-xl); background: var(--glass-light-bg); border: 1px solid var(--glass-light-border); box-shadow: var(--glass-light-shadow); }
+  .equip__kicker { font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--c-muted); }
+  .equip__info { display: grid; gap: var(--space-3); animation: cardIn .5s var(--ease); }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(8px); } }
+  .equip__info dl { display: grid; gap: var(--space-2); margin: 0; }
+  .equip__info dl div { display: flex; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-2); border-bottom: 1px solid var(--c-line); font-size: .9375rem; }
+  .equip__info dt { color: var(--c-muted); }
+  .equip__info dd { margin: 0; color: var(--c-ink); font-weight: 500; text-align: right; }
+  .equip__list { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .equip__list button { border: 1px solid var(--c-line-strong); background: #fff; border-radius: var(--radius-pill); padding: .4rem .8rem; font-size: .8125rem; cursor: pointer; color: var(--c-ink); min-height: 2.25rem; }
+  .equip__list button[aria-current='true'] { background: var(--c-navy); color: #fff; border-color: var(--c-navy); }
+  .seg { display: inline-flex; padding: 4px; border-radius: var(--radius-pill); background: #fff; border: 1px solid var(--c-line); box-shadow: var(--shadow-soft); }
+  .seg__btn { border: 0; background: transparent; padding: .6rem 1.1rem; border-radius: var(--radius-pill); cursor: pointer; color: var(--c-ink); font-weight: 500; min-height: 2.75rem; }
+  .seg__btn[aria-selected='true'] { background: var(--c-navy); color: #fff; }
+  .equip__toggle { min-height: 2.75rem; }
+  @media (max-width: 900px) { .equip__panel { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .equip :global(*) { animation: none !important; transition: none !important; } }
+</style>

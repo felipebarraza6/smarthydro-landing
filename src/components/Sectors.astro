@@ -1,0 +1,45 @@
+---
+import { sectorsScene, sectors } from '../scenes/sectors';
+const scene = sectorsScene();
+---
+<section class="sec-s section" id="sectores" data-theme="light" aria-labelledby="sec-title">
+  <div class="container sec-s__grid">
+    <div>
+      <header class="section-head">
+        <p class="eyebrow" data-reveal>Sectores</p>
+        <h2 class="h2" id="sec-title" data-reveal style="--reveal-i:1">Un mismo estándar para cada industria</h2>
+        <p class="lead" data-reveal style="--reveal-i:2">Distintos usos del agua, la misma cadena: medición, transmisión, Ikolu y cumplimiento.</p>
+      </header>
+      <ul class="sec-s__list">
+        {sectors.map((s) => <li data-sec-item={s.id}><strong>{s.label}</strong><span>{s.d}</span></li>)}
+      </ul>
+    </div>
+    <figure class="sec-s__map" data-reveal>
+      <svg viewBox="0 0 600 430" aria-label="Mapa isométrico de los sectores que atendemos conectados a Ikolu"><Fragment set:html={scene} /></svg>
+    </figure>
+  </div>
+</section>
+<script>
+  import { init } from '../scripts/sectors';
+  init();
+</script>>
+<style>
+  .sec-s { background: #e9edf5; overflow: clip; }
+  .sec-s__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--grid-gap); align-items: center; }
+  .sec-s__list { list-style: none; display: grid; gap: var(--space-2); }
+  .sec-s__list li { display: grid; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border-left: 3px solid transparent; transition: background var(--dur-2), border-color var(--dur-2); }
+  .sec-s__list li.is-on { background: #fff; border-color: var(--c-accent); }
+  .sec-s__list strong { color: var(--c-ink); }
+  .sec-s__list span { font-size: .9rem; }
+  .sec-s__map { margin: 0; }
+  .sec-s__map svg { width: 100%; height: auto; overflow: visible; }
+  .sec-s :global(.sec) { transition: transform var(--dur-2) var(--ease), filter var(--dur-2); cursor: default; outline: none; }
+  .sec-s :global(.sec:is(:hover, :focus-visible)) { transform: translateY(-8px); filter: drop-shadow(0 10px 8px rgba(22,38,74,.25)); }
+  .sec-s :global(.sec:focus-visible) { filter: drop-shadow(0 0 3px #203562); }
+  .sec-s :global(.sec-link) { animation: sl 1.2s linear infinite; }
+  @keyframes sl { to { stroke-dashoffset: -16; } }
+  .sec-s :global(.blade) { animation: spin 4s linear infinite; }
+  @keyframes spin { to { rotate: 360deg; } }
+  @media (max-width: 900px) { .sec-s__grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .sec-s :global(*) { animation: none !important; } }
+</style>

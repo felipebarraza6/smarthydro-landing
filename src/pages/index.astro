@@ -2,6 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
+import Equip from '../components/Equip.astro';
+import Transmission from '../components/Transmission.astro';
+import Ikolu from '../components/Ikolu.astro';
+import Infra from '../components/Infra.astro';
+import Operations from '../components/Operations.astro';
+import Compliance from '../components/Compliance.astro';
+import Sectors from '../components/Sectors.astro';
 import Stats from '../components/Stats.astro';
 import QuoteForm from '../components/QuoteForm.astro';
 import Footer from '../components/Footer.astro';
@@ -12,6 +19,13 @@ const stats = await loadPublicStats();
   <Header />
   <main id="contenido">
     <Hero />
+    <Equip />
+    <Transmission />
+    <Ikolu />
+    <Infra />
+    <Operations />
+    <Compliance />
+    <Sectors />
     <Stats stats={stats} />
     <QuoteForm />
   </main>

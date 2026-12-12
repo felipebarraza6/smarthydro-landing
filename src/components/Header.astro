@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { company, nav } from '../data/content';
 import { iconSvg } from './icons';
+import { isoIcon } from '../lib/isoicons';
 import wordmarkColor from '../assets/brand/smarthydro-wordmark.png';
 import wordmarkWhite from '../assets/brand/smarthydro-wordmark-blanco.png';
 ---
@@ -26,7 +27,7 @@ import wordmarkWhite from '../assets/brand/smarthydro-wordmark-blanco.png';
         {
           nav.map((item) => (
             <li>
-              <a href={`/${item.href}`}>{item.label}</a>
+              <a href={`/${item.href}`} data-spy={item.href.slice(1)}><Fragment set:html={isoIcon(item.icon, 'nav-ic')} />{item.label}</a>
             </li>
           ))
         }
@@ -62,7 +63,7 @@ import wordmarkWhite from '../assets/brand/smarthydro-wordmark-blanco.png';
         nav.map((item, i) => (
           <li style={`--i:${i}`}>
             <a href={`/${item.href}`} data-close>
-              {item.label}
+              <Fragment set:html={isoIcon(item.icon, 'nav-ic')} />{item.label}
             </a>
           </li>
         ))
@@ -126,6 +127,12 @@ import wordmarkWhite from '../assets/brand/smarthydro-wordmark-blanco.png';
     menu.showModal();
     openBtn.setAttribute('aria-expanded', 'true');
   });
+  const links = [...header.querySelectorAll<HTMLAnchorElement>('[data-spy]')];
+  const spy = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) links.forEach((l) => l.classList.toggle('is-active', l.dataset.spy === e.target.id));
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  links.forEach((l) => { const t = document.getElementById(l.dataset.spy!); if (t) spy.observe(t); });
+
   menu.addEventListener('close', () => openBtn.setAttribute('aria-expanded', 'false'));
   menu.addEventListener('click', (e) => {
     const target = e.target as HTMLElement;
@@ -134,6 +141,14 @@ import wordmarkWhite from '../assets/brand/smarthydro-wordmark-blanco.png';
 </script>
 
 <style>
+  .site-nav a { position: relative; display: inline-flex; align-items: center; gap: .4rem; }
+  .site-nav :global(.nav-ic) { width: 1.25rem; height: 1.25rem; transition: transform var(--dur-2) var(--ease); --icon-side: rgba(255,255,255,.1); --icon-side2: rgba(255,255,255,.2); }
+  .site-header[data-theme='light'].is-scrolled .site-nav :global(.nav-ic) { --icon-side: rgba(32,53,98,.12); --icon-side2: rgba(32,53,98,.24); }
+  .site-nav a:hover :global(.nav-ic), .site-nav a.is-active :global(.nav-ic) { transform: translateY(-2px); }
+  .site-nav a::after { content: ''; position: absolute; left: 1.65rem; right: 0; bottom: -.45rem; height: 3px; border-radius: 3px; background: var(--c-accent); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-2) var(--ease); }
+  .site-nav a.is-active::after, .site-nav a:hover::after { transform: scaleX(1); }
+  .mobile-menu :global(.nav-ic) { width: 2rem; height: 2rem; margin-right: .75rem; --icon-side: rgba(255,255,255,.1); --icon-side2: rgba(255,255,255,.2); }
+
   .site-header {
     position: fixed;
     inset: 0 0 auto;

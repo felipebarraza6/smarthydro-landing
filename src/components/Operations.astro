@@ -1,0 +1,98 @@
+---
+import { opsScene } from '../scenes/ops';
+const scene = opsScene();
+const cases = [
+  { id: 'desconexion', label: 'Desconexión de una estación', steps: [
+    { t: 'Detección', time: '00:00', d: 'Ikolu nota que la estación dejó de enviar datos en el horario esperado.' },
+    { t: 'Alerta', time: '00:05', d: 'Se genera una alerta automática al equipo de operaciones y al cliente, si lo configuró.' },
+    { t: 'Ticket', time: '00:10', d: 'Se abre un ticket con el punto, la hora de la última lectura y un responsable asignado, dentro del SLA comprometido.' },
+    { t: 'Resolución', time: 'SLA', d: 'Se diagnostica en remoto o se va a terreno. Al volver la señal, el logger reenvía lo que respaldó y el ticket se cierra con su registro.' },
+  ] },
+  { id: 'corte', label: 'Corte de agua en el pozo', steps: [
+    { t: 'Detección', time: '00:00', d: 'El caudal cae a cero fuera del horario habitual de operación.' },
+    { t: 'Alerta', time: '00:02', d: 'Una alerta programable avisa al cliente: puede ser una bomba detenida, un corte eléctrico o una válvula cerrada.' },
+    { t: 'Ticket', time: '00:15', d: 'Si el cliente no lo tiene identificado, se abre un ticket para revisar el equipo y descartar fallas de medición.' },
+    { t: 'Resolución', time: 'SLA', d: 'Se restablece el bombeo y el caudal vuelve. El historial queda en Ikolu y el reporte a la DGA refleja lo ocurrido.' },
+  ] },
+];
+---
+
+<section class="ops section" id="operacion" data-theme="light" aria-labelledby="ops-title" data-case="desconexion" data-step="0">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow" data-reveal>Operación y SLA</p>
+      <h2 class="h2" id="ops-title" data-reveal style="--reveal-i:1">Detrás de cada dato hay un equipo atento</h2>
+      <p class="lead" data-reveal style="--reveal-i:2">Casos reales de operación: qué pasa desde que algo falla hasta que se resuelve.</p>
+    </header>
+    <div class="ops__bar">
+      <div class="seg" role="group" aria-label="Caso">
+        {cases.map((c, i) => <button type="button" class="seg__btn" data-case-btn={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>{c.label}</button>)}
+      </div>
+      <button type="button" class="btn btn--sm ops__play" aria-pressed="true">Pausar</button>
+    </div>
+    <div class="ops__grid">
+      <div class="ops__stage">
+        <svg viewBox="0 0 470 330" aria-hidden="true"><Fragment set:html={scene} /></svg>
+        <div class="ops__status" aria-hidden="true"><span class="ops__dot"></span><span class="ops__state">Operando</span></div>
+        <div class="ops__ticket" aria-hidden="true"><small>Ticket</small><b>#1042</b><span class="ops__tstate">Abierto</span></div>
+      </div>
+      {cases.map((c, ci) => (
+        <ol class="ops__steps" data-steps={c.id} hidden={ci !== 0} aria-label={c.label}>
+          {c.steps.map((s, i) => (
+            <li><button type="button" data-step-btn={i} aria-current={i === 0 ? 'step' : undefined}>
+              <span class="ops__n">{i + 1}</span>
+              <span><strong>{s.t}</strong><small>{s.time === 'SLA' ? 'Dentro del SLA' : 'T+' + s.time}</small><span class="ops__d">{s.d}</span></span>
+            </button></li>
+          ))}
+        </ol>
+      ))}
+    </div>
+    <p class="sr-only" aria-live="polite" data-ops-live></p>
+  </div>
+</section>
+
+<script>
+  import { initOps } from '../scripts/ops';
+  initOps();
+</script>
+
+<style>
+  .ops { background: linear-gradient(180deg, var(--c-bg), #e9edf5); }
+  .ops__bar { display: flex; flex-wrap: wrap; gap: var(--space-4); justify-content: space-between; align-items: center; margin-bottom: var(--space-5); }
+  .ops__play { border: 1px solid var(--c-line-strong); background: #fff; min-height: 2.75rem; }
+  .ops__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--grid-gap); align-items: start; }
+  .ops__stage { position: relative; border-radius: var(--radius-xl); background: #f7f8fb; border: 1px solid var(--c-line); padding: var(--space-5); }
+  .ops__stage svg { width: 100%; height: auto; }
+  .ops__status { position: absolute; top: 1rem; left: 1rem; display: flex; gap: .5rem; align-items: center; padding: .4rem .8rem; border-radius: 99px; background: #fff; box-shadow: var(--shadow-soft); font-weight: 500; color: var(--c-ink); font-size: .875rem; transition: background var(--dur-2); }
+  .ops__dot { width: .6rem; height: .6rem; border-radius: 50%; background: #2f9e57; }
+  .ops__ticket { position: absolute; right: 1rem; top: 1rem; display: grid; padding: .7rem 1rem; border-radius: .9rem; background: #16264a; color: #fff; box-shadow: 0 20px 40px -18px rgba(22,38,74,.6); opacity: 0; transform: translateY(-10px) rotateX(30deg); transition: opacity var(--dur-2), transform var(--dur-3) var(--ease); }
+  .ops__ticket small { color: var(--c-on-dark-muted); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; }
+  .ops__tstate { font-size: .8rem; color: var(--c-accent); }
+  .ops[data-step='2'] .ops__ticket, .ops[data-step='3'] .ops__ticket { opacity: 1; transform: none; }
+  .ops[data-step='1'] .ops__dot, .ops[data-step='2'] .ops__dot { background: #d9a21b; animation: pulse 1s infinite; }
+  .ops[data-step='0'] .ops__dot { background: #a3322f; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(217,162,27,.25); } }
+  .ops__steps { list-style: none; display: grid; gap: var(--space-3); }
+  .ops__steps[hidden] { display: none; }
+  .ops__steps button { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4); width: 100%; text-align: left; padding: var(--space-4); border-radius: var(--radius-lg); border: 1px solid var(--c-line); background: #fff; cursor: pointer; color: var(--c-text); transition: transform var(--dur-2) var(--ease), box-shadow var(--dur-2), border-color var(--dur-2); }
+  .ops__steps button strong { display: block; color: var(--c-ink); }
+  .ops__steps small { display: block; color: var(--c-muted); font-size: .75rem; }
+  .ops__d { display: block; font-size: .9rem; max-height: 0; overflow: hidden; transition: max-height var(--dur-3) var(--ease); }
+  .ops__steps button[aria-current='step'] { border-color: var(--c-navy); box-shadow: 0 6px 0 #cccf07, var(--shadow-soft); transform: translateY(-2px); }
+  .ops__steps button[aria-current='step'] .ops__d { max-height: 8rem; margin-top: .35rem; }
+  .ops__n { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .6rem; background: var(--c-mist); color: var(--c-ink); font-weight: 700; }
+  .ops__steps button[aria-current='step'] .ops__n { background: var(--c-navy); color: #fff; }
+  .ops :global(.op-flow) { stroke-dasharray: 6 9; animation: opf .8s linear infinite; transition: opacity var(--dur-2); }
+  @keyframes opf { to { stroke-dashoffset: -15; } }
+  .ops :global(.op-sig) { transform-box: fill-box; transform-origin: center; animation: ops 2s ease-out infinite; animation-delay: var(--sd); opacity: 0; }
+  @keyframes ops { from { transform: scale(.3); opacity: .9; } to { transform: scale(2); opacity: 0; } }
+  .ops :global(.op-x), .ops :global(.op-zero) { opacity: 0; transition: opacity var(--dur-2); }
+  .ops :global(.op-van) { transition: transform 1.4s var(--ease); }
+  .ops[data-case='desconexion']:not([data-step='3']) :global(.op-sig) { display: none; }
+  .ops[data-case='desconexion']:not([data-step='3']) :global(.op-x) { opacity: 1; }
+  .ops[data-case='corte']:not([data-step='3']) :global(.op-flow) { opacity: 0; }
+  .ops[data-case='corte']:not([data-step='3']) :global(.op-zero) { opacity: 1; }
+  .ops[data-step='3'] :global(.op-van) { transform: translate(120px, 10px); }
+  @media (max-width: 900px) { .ops__grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .ops :global(*) { animation: none !important; transition: none !important; } }
+</style>
