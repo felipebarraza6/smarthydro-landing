@@ -14,14 +14,14 @@ export type ViewerOpts = { mode: 'recorrido' | 'hero'; steps?: string[]; shiftX?
 type Part = { id: string; g: THREE.Group; ex: THREE.Vector3; mats: THREE.MeshStandardMaterial[]; kids: { o: THREE.Object3D; base: THREE.Vector3; ex: THREE.Vector3 }[] };
 
 const FOCUS: Record<string, Focus> = {
-  pozo: { t: [-0.3, -1.6, 0], d: 36, az: 38, pol: 64 },
+  pozo: { t: [-0.3, -1.2, 0], d: 39, az: 38, pol: 64 },
   acuifero: { t: [3.2, -6.2, 0.6], d: 17, az: 34, pol: 74 },
   bomba: { t: [3.2, -7.0, 0.3], d: 9, az: 28, pol: 80 },
   nivel: { t: [3.4, -5.9, 0.3], d: 9, az: 38, pol: 76 },
   columna: { t: [3.2, -3.2, 0.3], d: 17, az: 32, pol: 80 },
   cabezal: { t: [3.2, 0.5, -0.3], d: 8.5, az: 40, pol: 58 },
-  caudalimetro: { t: [1.2, 1, 0], d: 8.5, az: 24, pol: 62 },
-  logger: { t: [0.2, 1.9, -2.2], d: 9, az: 18, pol: 70 },
+  caudalimetro: { t: [1.2, 1, 0], d: 9.5, az: 24, pol: 62 },
+  logger: { t: [0.2, 2.0, -2.2], d: 12, az: 52, pol: 70 },
   senal: { t: [-1.8, 2.2, -1.6], d: 24, az: 30, pol: 62 },
   hero: { t: [0, -1.6, 0], d: 33, az: 38, pol: 60 },
   desarme: { t: [0, -0.5, 0], d: 44, az: 36, pol: 64 },
@@ -37,7 +37,7 @@ function label(text: string, bg = '#16264a', fg = '#ffffff') {
   x.strokeStyle = '#cccf07'; x.lineWidth = 4; x.stroke();
   x.fillStyle = fg; x.font = '700 44px Lato, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 128, 50);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false })); s.scale.set(1.9, 0.71, 1); s.renderOrder = 10;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t })); s.scale.set(1.9, 0.71, 1); s.renderOrder = 10;
   return s;
 }
 function ringSprite() {
@@ -135,7 +135,7 @@ export function buildSite(hero: boolean) {
   mesh(log, cyl(0.02, 0.9, 6), mat(COL.night), 0.55, 3.5, -2.55, [0, 0.9, 0]);
 
   const sen = part('senal', [0, 1.2, 0]);
-  const ik = new THREE.Vector3(-3.4, 4.3, -2.6), dga = new THREE.Vector3(-5.9, 3.3, -1.2);
+  const ik = new THREE.Vector3(-3.6, 3.7, -2.8), dga = new THREE.Vector3(-6.0, 2.9, -1.4);
   for (let i = 0; i < 3; i++) mesh(sen, box(1.0, 0.3, 1.0), mat(COL.navy, { metalness: 0.3, roughness: 0.4 }), ik.x, ik.y - 0.36 * i, ik.z);
   mesh(sen, box(1.02, 0.03, 1.02), mat(COL.accent, { emissive: COL.accent, emissiveIntensity: 0.8 }), ik.x, ik.y + 0.165, ik.z);
   const lk = label('Ikolu'); lk.position.set(ik.x, ik.y + 0.85, ik.z); sen.g.add(lk);
@@ -147,7 +147,7 @@ export function buildSite(hero: boolean) {
     const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: COL.accent, dashSize: 0.22, gapSize: 0.18 }));
     l.computeLineDistances(); sen.g.add(l); return l;
   };
-  const lines = [arc(new THREE.Vector3(0.55, 3.95, -2.55), ik.clone().add(new THREE.Vector3(0.4, -0.2, 0)), 1.6), arc(ik.clone().add(new THREE.Vector3(-0.5, -0.4, 0)), dga.clone().add(new THREE.Vector3(0.3, 0.3, 0)), 0.8)];
+  const lines = [arc(new THREE.Vector3(0.55, 3.95, -2.55), ik.clone().add(new THREE.Vector3(0.5, 0, 0)), 1.4), arc(ik.clone().add(new THREE.Vector3(-0.5, -0.4, 0)), dga.clone().add(new THREE.Vector3(0.3, 0.3, 0)), 0.8)];
 
   // Estanque de acumulación (estático).
   const tq = part('estanque', [-0.8, 0.9, 0.6]);
@@ -204,7 +204,7 @@ export function createViewer(host: HTMLElement, opts: ViewerOpts) {
 
   const controls = new OrbitControls(camera, cv);
   controls.enableDamping = true; controls.dampingFactor = 0.08;
-  controls.minPolarAngle = 0.25; controls.maxPolarAngle = Math.PI / 2 - 0.04;
+  controls.minPolarAngle = 0.25; controls.maxPolarAngle = 1.38;
   controls.minDistance = 5; controls.maxDistance = 60;
   controls.enablePan = false; controls.enableZoom = false;
   controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.55;
