@@ -1,4 +1,4 @@
-import { Iso, pts, rng } from '../lib/iso';
+import { Iso, pts, rng, rackSvg } from '../lib/iso';
 
 export function heroScene() {
 
@@ -120,7 +120,7 @@ const [cx2, cy2] = I.p(lx - 0.3, ly + 0.5, 1.95);
 const cable = '<path d="M' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' C ' + (mx + 30).toFixed(1) + ' ' + (my - 50).toFixed(1) + ', ' + (cx2 - 30).toFixed(1) + ' ' + (cy2 + 20).toFixed(1) + ', ' + cx2.toFixed(1) + ' ' + cy2.toFixed(1) + '" stroke="#16264a" stroke-width="1.4" fill="none" stroke-dasharray="3 3"/>';
 // Nodo Ikolu flotante y paquetes de datos
 const [nx, ny] = I.p(14.5, 1.5, 8.2);
-const node = '<g class="node"><polygon points="' + pts([[nx, ny - 22], [nx + 34, ny - 4], [nx, ny + 14], [nx - 34, ny - 4]]) + '" fill="rgba(213,222,238,.16)" stroke="#d5deee" stroke-width="1"/><text x="' + nx.toFixed(1) + '" y="' + (ny + 1).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Lato, sans-serif">Ikolu</text></g>';
+const node = '<g class="node">' + rackSvg(I, 13.6, 0.6, 6.9, 1.7, 1.3, 2.8) + '<text x="' + nx.toFixed(1) + '" y="' + (I.p(14.45, 1.25, 9.7)[1] - 8).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Lato, sans-serif">Ikolu</text></g>';
 const dataPath = 'M' + ax.toFixed(1) + ' ' + (ay - 6).toFixed(1) + ' Q ' + (ax + 40).toFixed(1) + ' ' + (ny + 40).toFixed(1) + ' ' + nx.toFixed(1) + ' ' + (ny + 14).toFixed(1);
 let packets = '<path id="h-data" d="' + dataPath + '" fill="none" stroke="rgba(204,207,7,.35)" stroke-width="1" stroke-dasharray="2 5"/>';
 for (let i = 0; i < 3; i++) packets += '<rect width="5" height="5" x="-2.5" y="-2.5" fill="#cccf07" transform="rotate(45)"><animateMotion dur="2.4s" begin="-' + (i * 0.8) + 's" repeatCount="indefinite" rotate="auto"><mpath href="#h-data"/></animateMotion></rect>';

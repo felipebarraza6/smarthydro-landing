@@ -1,4 +1,4 @@
-import { Iso, pts } from '../lib/iso';
+import { Iso, pts, rackSvg } from '../lib/iso';
 import { PAL, faces } from '../lib/material';
 
 export const modes = [
@@ -53,8 +53,7 @@ export function txScene() {
   // Planta con red local
   g.push('<g class="tx-node tx-node--local">' + I.box(8.6, 7.8, 0, 2.2, 1.6, 1.6, { top: '#f4f6fa', left: '#d5deee', right: '#b3c0d6' }) + I.box(9.2, 8.2, 1.6, 0.8, 0.6, 0.3, { top: '#cccf07', left: '#a8ab05', right: '#8c8f04' }) + '</g>');
   // Ikolu (centro de datos)
-  let dc = '';
-  for (let k = 0; k < 3; k++) dc += I.box(13.4, 3.4, k * 1.05, 2, 2, 0.9, { top: '#2d4a85', left: '#203562', right: '#16264a' });
+  const dc = rackSvg(I, 13.4, 3.4, 0, 2, 2, 3.1);
   g.push('<g class="tx-ikolu">' + dc + '</g>');
   const [ix, iy] = I.p(14.4, 4.4, 3.4);
   g.push('<text x="' + ix.toFixed(1) + '" y="' + (iy - 18).toFixed(1) + '" text-anchor="middle" font-size="14" font-weight="900" fill="#16264a" font-family="Lato, sans-serif">Ikolu</text>');

@@ -1,4 +1,4 @@
-# SmartHydro: landing isométrica (v6.9)
+# SmartHydro: landing isométrica (v6.10)
 
 Landing estática en Astro para SmartHydro (telemetría de aguas subterráneas). Todas las escenas son SVG isométrico generado **en build** con un motor propio; el navegador solo ejecuta scripts pequeños de interacción. El hero y el recorrido además tienen una versión 3D real con three.js que se carga de forma diferida (ver "3D con three.js").
 
@@ -157,6 +157,13 @@ Los scripts usan Chrome del sistema (/usr/bin/google-chrome); ajuste executableP
 - Se quitaron los botones "Desarmar" y "Ver piezas" del hero; queda "Restablecer vista".
 - Los anillos de señal del SVG ya no interceptan clics (`pointer-events: none`).
 - QA: `node scripts/qa/v3d-hero.mjs <carpeta> 1440,1280,390` (cola del primer clic, Esc, clic y toque en cada componente).
+
+## Novedades v6.10: Ikolu como servidor y ajustes del hero
+
+- Ikolu se representa como un rack de servidores (gabinete, servidores apilados con bahías, switch con luces, patch panel con cables de colores y LED que parpadean) en el hero, recorrido, Transmisión, Operación y Sectores. Al separar Ikolu en el hero, los servidores se deslizan fuera del rack.
+- En el hero, Ikolu y la DGA quedan en cielo despejado, separados de las cumbres: las montañas traseras son más bajas y ambos tienen halo suave y plataforma flotante translúcida.
+- Vegetación: los dos árboles que caían sobre el corte de la isla se reubicaron sobre el terreno; los troncos quedan levemente hundidos y cada árbol tiene sombra de contacto.
+- Los SVG de respaldo muestran Ikolu como rack de servidores.
 
 ## Novedades v6.9: salto de calidad visual
 

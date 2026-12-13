@@ -1,4 +1,4 @@
-import { Iso, pts, rng } from '../lib/iso';
+import { Iso, pts, rng, rackSvg } from '../lib/iso';
 
 export type Stop = { id: string; short: string; title: string; body: string; c: [number, number]; w: number; k: { x: number; y: number; t: string; side: number }[] };
 
@@ -165,7 +165,7 @@ export function journeyScene() {
   g.push('<path id="j-dga" d="M' + f(ix + 30) + ' ' + f(iy - 6) + ' Q ' + f((ix + dx) / 2) + ' ' + f(Math.min(iy, dy) - 60) + ' ' + f(dx - 30) + ' ' + f(dy - 6) + '" fill="none" stroke="rgba(204,207,7,.55)" stroke-width="1.5" stroke-dasharray="3 6"/>');
   for (let i = 0; i < 3; i++) g.push('<rect class="pkt" width="7" height="7" x="-3.5" y="-3.5" fill="#cccf07"><animateMotion dur="2.6s" begin="-' + i * 0.85 + 's" repeatCount="indefinite"><mpath href="#j-up"/></animateMotion></rect>');
   for (let i = 0; i < 2; i++) g.push('<rect class="pkt" width="7" height="7" x="-3.5" y="-3.5" fill="#fff"><animateMotion dur="2.2s" begin="-' + i * 1.1 + 's" repeatCount="indefinite"><mpath href="#j-dga"/></animateMotion></rect>');
-  g.push(node(3, 1.5, 9, 'Ikolu', false) + node(10, 0.5, 11, 'DGA', true));
+  g.push('<g class="jnode">' + rackSvg(I, 2, 0.5, 7.6, 2, 1.6, 3.2) + '<text x="' + f(ix) + '" y="' + f(I.p(3, 1.3, 10.8)[1] - 8) + '" text-anchor="middle" font-size="16" font-weight="900" fill="#fff" font-family="Lato, sans-serif">Ikolu</text></g>' + node(10, 0.5, 11, 'DGA', true));
 
   // Llamadas por parada (texto sin deformar, escalado a la cámara)
   const stops: Stop[] = STOPS.map((s) => ({ id: s.id, short: s.short, title: s.title, body: s.body, c: I.p(...s.at), w: s.w * W, k: s.callouts.map(([p, t, side]) => { const [x, y] = I.p(...p); return { x: Math.round(x), y: Math.round(y), t, side: side ? 1 : -1 }; }) }));

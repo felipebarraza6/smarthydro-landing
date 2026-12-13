@@ -187,7 +187,97 @@ function groundKit(b: B, p: Part, spots: [number, number][], seed = 3) {
   const rm = M.rock([1, 1]); rm.flatShading = true; rm.color.setHex(0xb8c0cc);
   mm(b, p, rocks, rm); mm(b, p, tufts, M2.leaf(0x6ea35a)); if (bush.length) mm(b, p, bush, M2.leaf(0x4f8a52));
 }
-/** Modelo compartido del punto de captación (recorrido y hero). Unidades aproximadas en metros, y hacia arriba. */
+/** Textura de frente de servidor: bahías de disco, rejilla de ventilación y ranuras. */
+const srvTex = () => { const c = document.createElement('canvas'); c.width = 512; c.height = 64; const x = c.getContext('2d')!;
+  x.fillStyle = '#1a2740'; x.fillRect(0, 0, 512, 64);
+  for (let i = 0; i < 8; i++) { const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, '#2b3b5c'); g.addColorStop(1, '#141f36'); x.fillStyle = g; x.fillRect(14 + i * 40, 8, 34, 48); x.strokeStyle = 'rgba(190,205,230,.35)'; x.lineWidth = 1.5; x.strokeRect(14 + i * 40, 8, 34, 48); x.fillStyle = '#0b1220'; x.fillRect(20 + i * 40, 44, 22, 5); }
+  x.fillStyle = '#0a1120'; for (let j = 0; j < 5; j++) for (let i = 0; i < 16; i++) x.fillRect(342 + i * 8, 8 + j * 10, 5, 5);
+  x.fillStyle = '#26375a'; x.fillRect(478, 10, 26, 44);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+/** Textura de panel de parcheo: dos filas de puertos RJ45. */
+const patchTex = () => { const c = document.createElement('canvas'); c.width = 512; c.height = 64; const x = c.getContext('2d')!;
+  x.fillStyle = '#20293a'; x.fillRect(0, 0, 512, 64);
+  for (let r = 0; r < 2; r++) for (let i = 0; i < 12; i++) { x.fillStyle = '#0a0f1a'; x.fillRect(14 + i * 41, 8 + r * 28, 30, 20); x.fillStyle = '#3b4a66'; x.fillRect(20 + i * 41, 20 + r * 28, 18, 6); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+/** Placa discreta con el nombre Ikolu. */
+const plateTex = () => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d')!;
+  x.fillStyle = '#16264a'; x.fillRect(0, 0, 256, 64); x.fillStyle = '#cccf07'; x.fillRect(0, 56, 256, 8);
+  x.fillStyle = '#ffffff'; x.font = '800 38px Lato, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Ikolu', 128, 30);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+let _srv: THREE.Texture | null = null, _pat: THREE.Texture | null = null, _plt: THREE.Texture | null = null;
+const ledAnims: { m: THREE.MeshStandardMaterial; ph: number; sp: number }[] = [];
+/**
+ * Rack de servidores Ikolu: gabinete de metal oscuro, laterales, patas, servidores 1U/2U apilados
+ * (frentes con bahías, rejillas, orejas y LED), panel de parcheo con cables de colores y switch con luces.
+ * (x, yb, z): centro de la base. Devuelve el punto superior donde llega el enlace de transmisión.
+ * slide: los servidores salen como cajones al separarse (hero).
+ */
+function rackKit(b: B, p: Part, x: number, yb: number, z: number, s: number, slide: boolean) {
+  const W = 1.15 * s, D = 0.95 * s, H = 2.05 * s, t = 0.06 * s;
+  const frame = M2.paint(0x1b2740, 0.42), side = M2.paint(0x243352, 0.5), metal = M2.steel(0xc9d2de, 0.35);
+  const zf = z + D / 2;
+  const stay: V3 | undefined = slide ? [0, 0, 0] : undefined;
+  const feet: THREE.BufferGeometry[] = [];
+  for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) feet.push(T(cyl(0.05 * s, 0.1 * s, 12), x + dx * (W / 2 - 0.12 * s), yb + 0.05 * s, z + dz * (D / 2 - 0.12 * s)));
+  mm(b, p, feet, M2.rubber(0x0d1220), stay);
+  b.mesh(p, box(W + 0.04 * s, 0.08 * s, D + 0.04 * s, 0.02 * s), frame, x, yb + 0.14 * s, z, stay);
+  const y0 = yb + 0.18 * s, top = y0 + H;
+  mm(b, p, [T(box(t, H, D, 0.01), x - W / 2 + t / 2, y0 + H / 2, z), T(box(t, H, D, 0.01), x + W / 2 - t / 2, y0 + H / 2, z), T(box(W, H, t), x, y0 + H / 2, z - D / 2 + t / 2), T(box(W + 0.05 * s, 0.07 * s, D + 0.05 * s, 0.02), x, top + 0.035 * s, z)], side);
+  mm(b, p, [T(box(0.09 * s, H, 0.09 * s, 0.01), x - W / 2 + 0.045 * s, y0 + H / 2, zf - 0.045 * s), T(box(0.09 * s, H, 0.09 * s, 0.01), x + W / 2 - 0.045 * s, y0 + H / 2, zf - 0.045 * s), T(box(W, 0.09 * s, 0.09 * s, 0.01), x, top - 0.045 * s, zf - 0.045 * s), T(box(W, 0.07 * s, 0.09 * s, 0.01), x, y0 + 0.035 * s, zf - 0.045 * s)], frame, stay);
+  const rails: THREE.BufferGeometry[] = [];
+  for (const sx of [-1, 1]) rails.push(T(box(0.05 * s, H - 0.1 * s, 0.02 * s), x + sx * (W / 2 - 0.13 * s), y0 + H / 2, zf - 0.1 * s));
+  mm(b, p, rails, metal, stay);
+  b.mesh(p, new THREE.PlaneGeometry(W - 2 * t, H - 0.08 * s), M.matte(0x070c16, 0.9), x, y0 + H / 2, z - D / 2 + t + 0.005, stay);
+  const iw = W - 0.3 * s, srv = M2.paint(0x2a3854, 0.36);
+  const face = new THREE.MeshPhysicalMaterial({ map: (_srv ??= srvTex()), roughness: 0.32, metalness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.2 });
+  const zfront = z + 0.04 * s + 0.36 * s;
+  const unit = (yy: number, h: number, kind: 'srv' | 'patch' | 'switch', i: number) => {
+    const ex: V3 | undefined = slide ? [0, 0, (0.55 + i * 0.22) * s] : undefined;
+    b.mesh(p, box(iw, h - 0.025 * s, 0.72 * s, 0.012 * s), srv, x, yy, z + 0.04 * s, ex);
+    const fm = kind === 'patch' ? new THREE.MeshStandardMaterial({ map: (_pat ??= patchTex()), roughness: 0.4, metalness: 0.3 }) : face;
+    b.mesh(p, new THREE.PlaneGeometry(iw - 0.02 * s, h - 0.045 * s), fm, x, yy, zfront + 0.002, ex);
+    const ears: THREE.BufferGeometry[] = [];
+    for (const sx of [-1, 1]) { ears.push(T(box(0.06 * s, h - 0.04 * s, 0.015 * s), x + sx * (iw / 2 + 0.03 * s), yy, zfront)); ears.push(T(cyl(0.009 * s, 0.02 * s, 8), x + sx * (iw / 2 + 0.03 * s), yy + h * 0.22, zfront + 0.012 * s, Math.PI / 2)); ears.push(T(box(0.025 * s, h * 0.55, 0.03 * s, 0.006), x + sx * (iw / 2 - 0.05 * s), yy, zfront + 0.02 * s)); }
+    mm(b, p, ears, metal, ex);
+    return ex;
+  };
+  const rows: { y: number; h: number; kind: 'srv' | 'patch' | 'switch' }[] = [
+    { y: 0, h: 0.3, kind: 'switch' }, { y: 0.3, h: 0.34, kind: 'srv' }, { y: 0.64, h: 0.34, kind: 'srv' }, { y: 0.98, h: 0.34, kind: 'srv' }, { y: 1.32, h: 0.26, kind: 'patch' },
+  ];
+  const uh = (H - 0.12 * s) / 1.58;
+  const ledCols = [0x2fdf6a, 0x3aa0ff, 0xcccf07];
+  rows.forEach((r, i) => {
+    const yy = y0 + 0.06 * s + (r.y + r.h / 2) * uh, hh = r.h * uh;
+    const ex = unit(yy, hh, r.kind, i);
+    if (r.kind === 'patch') return;
+    for (let k = 0; k < 3; k++) {
+      const m = new THREE.MeshStandardMaterial({ color: ledCols[k], emissive: ledCols[k], emissiveIntensity: 1.4, roughness: 0.3 });
+      ledAnims.push({ m, ph: i * 1.3 + k * 2.1, sp: 1.6 + ((i + k) % 3) * 0.9 });
+      const lx = r.kind === 'switch' ? x - iw / 2 + (0.1 + k * 0.07) * s : x + iw / 2 - (0.2 - k * 0.05) * s;
+      b.mesh(p, new THREE.SphereGeometry(0.018 * s, 8, 6), m, lx, yy + (r.kind === 'switch' ? hh * 0.25 : 0), zfront + 0.012 * s, ex);
+    }
+    if (r.kind === 'switch') for (let k = 0; k < 10; k++) {
+      const m = new THREE.MeshStandardMaterial({ color: 0x2fdf6a, emissive: 0x2fdf6a, emissiveIntensity: 1.2, roughness: 0.3 });
+      ledAnims.push({ m, ph: k * 0.7, sp: 2.2 + (k % 4) * 0.6 });
+      b.mesh(p, box(0.035 * s, 0.018 * s, 0.01), m, x - iw / 2 + (0.36 + k * 0.065) * s, yy - hh * 0.22, zfront + 0.01 * s, ex);
+    }
+  });
+  const py = y0 + 0.06 * s + (1.32 + 0.13) * uh, sy = y0 + 0.06 * s + 0.15 * uh;
+  const cols = [0x2f7fd6, 0xd6b52f, 0xd64f4f, 0x3fae5a, 0xdedede, 0x8a5fd6];
+  cols.forEach((c, i) => {
+    const px = x - iw / 2 + (0.12 + i * 0.13) * s, sx2 = x - iw / 2 + (0.34 + i * 0.065) * s, zo = zf + 0.03 * s;
+    const sd = i < 3 ? -1 : 1, ex2 = x + sd * (iw / 2 + 0.02 * s);
+    const curve = new THREE.CatmullRomCurve3([new V(px, py - 0.05 * s, zo), new V(px + sd * 0.05 * s, py - 0.22 * s, zo + 0.05 * s), new V(ex2 + sd * 0.12 * s, (py + sy) / 2, zo - 0.02 * s), new V(sx2 + sd * 0.1 * s, sy + 0.2 * s, zo + 0.04 * s), new V(sx2, sy + 0.03 * s, zo)]);
+    b.mesh(p, new THREE.TubeGeometry(curve, 28, 0.014 * s, 6), new THREE.MeshStandardMaterial({ color: c, roughness: 0.55 }), 0, 0, 0, stay);
+  });
+  const plate = b.mesh(p, new THREE.PlaneGeometry(0.5 * s, 0.125 * s), new THREE.MeshStandardMaterial({ map: (_plt ??= plateTex()), roughness: 0.4, metalness: 0.2 }), x, top - 0.045 * s, zf + 0.004, stay);
+  plate.castShadow = false;
+  return new V(x, top + 0.07 * s, z);
+}
+const blinkLeds = (now: number) => { for (const l of ledAnims) l.m.emissiveIntensity = 0.35 + 1.25 * (0.5 + 0.5 * Math.sin((now / 1000) * l.sp + l.ph)) ** 3; };
+
+/** Modelo compartido del punto de captación
+ (recorrido y hero). Unidades aproximadas en metros, y hacia arriba. */
 export function buildSite(hero: boolean, rich: boolean): Built {
   const { root, parts, part, mesh, water } = builder();
   const CX = 1.5;
@@ -264,10 +354,16 @@ export function buildSite(hero: boolean, rich: boolean): Built {
   const lk0 = loggerKit(B0, log, 0.2, -2.4, 3.0, true);
 
   const sen = part('senal', [0, 1.2, 0]);
-  const ik = new THREE.Vector3(-3.6, 3.7, -2.8), dga = new THREE.Vector3(-6.0, 2.9, -1.4);
-  for (let i = 0; i < 3; i++) { mesh(sen, box(1.0, 0.3, 1.0, 0.04), M2.paint(COL.navy, 0.3), ik.x, ik.y - 0.36 * i, ik.z); mesh(sen, new THREE.PlaneGeometry(0.9, 0.24), M2.rack(), ik.x, ik.y - 0.36 * i, ik.z + 0.505); mesh(sen, new THREE.PlaneGeometry(0.9, 0.24).rotateY(Math.PI / 2), M2.rack(), ik.x + 0.505, ik.y - 0.36 * i, ik.z); }
-  mesh(sen, box(1.02, 0.03, 1.02), M.emissive(COL.accent, COL.accent, 0.8), ik.x, ik.y + 0.165, ik.z);
-  const lk = label('Ikolu'); lk.position.set(ik.x, ik.y + 0.85, ik.z); sen.g.add(lk);
+  const ik = new THREE.Vector3(-4.4, 3.75, -1.4), dga = new THREE.Vector3(-6.5, 3.3, -0.8);
+  const haloTex = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d')!; const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(150,190,255,.55)'); g.addColorStop(0.45, 'rgba(110,160,240,.22)'); g.addColorStop(1, 'rgba(80,130,220,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); };
+  const halo = (px: number, py: number, pz: number, w: number, h: number) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); sp.position.set(px, py, pz); sp.scale.set(w, h, 1); sp.userData.nopick = true; sen.g.add(sp); };
+  halo(ik.x, ik.y + 0.35, ik.z - 0.7, 3.4, 3.6);
+  halo(dga.x, dga.y, dga.z - 0.4, 2.0, 2.0);
+  const plat = (px: number, py: number, pz: number, r: number) => { const m = mesh(sen, new THREE.CylinderGeometry(r, r * 0.92, 0.05, 40), new THREE.MeshPhysicalMaterial({ color: 0x9fc3ff, transparent: true, opacity: 0.28, roughness: 0.2, metalness: 0.1, depthWrite: false }), px, py, pz); m.userData.nopick = true; m.castShadow = false; const e = mesh(sen, new THREE.TorusGeometry(r, 0.012, 6, 48).rotateX(Math.PI / 2), M.emissive(0x6fd0f4, 0x6fd0f4, 0.7), px, py, pz); e.userData.nopick = true; e.castShadow = false; };
+  plat(ik.x, ik.y - 0.75 - 0.16, ik.z, 0.95);
+  plat(dga.x, dga.y - 0.62, dga.z, 0.62);
+  const ikTop = rackKit(B0, sen, ik.x, ik.y - 0.75, ik.z, 0.95, true);
+  const lk = label('Ikolu'); lk.position.set(ik.x, ikTop.y + 0.75, ik.z); sen.g.add(lk);
   mesh(sen, box(0.7, 0.9, 0.12, 0.03), M2.paint(0xffffff), dga.x, dga.y, dga.z);
   const ld = label('DGA', '#ffffff', '#16264a'); ld.position.set(dga.x, dga.y + 0.85, dga.z); sen.g.add(ld);
   const lines: THREE.Line[] = [];
@@ -277,8 +373,8 @@ export function buildSite(hero: boolean, rich: boolean): Built {
     const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: COL.accent, dashSize: 0.22, gapSize: 0.18 }));
     l.computeLineDistances(); sen.g.add(l); lines.push(l);
   };
-  arc(lk0.ant.clone(), ik.clone().add(new THREE.Vector3(0.5, 0, 0)), 1.4);
-  arc(ik.clone().add(new THREE.Vector3(-0.5, -0.4, 0)), dga.clone().add(new THREE.Vector3(0.3, 0.3, 0)), 0.8);
+  arc(lk0.ant.clone(), ikTop.clone().add(new THREE.Vector3(0.2, 0.02, 0.1)), 1.4);
+  arc(ikTop.clone().add(new THREE.Vector3(-0.45, -0.1, 0)), dga.clone().add(new THREE.Vector3(0.3, 0.3, 0)), 0.8);
 
   const tq = part('estanque', [-0.8, 0.9, 0.6]);
   const tm = M2.ribbed(14); tm.side = THREE.DoubleSide;
@@ -297,22 +393,25 @@ export function buildSite(hero: boolean, rich: boolean): Built {
     const ex = part('entorno', [0, 1.3, 0]);
     const mtn = new THREE.MeshStandardMaterial({ color: 0x8e9bb3, roughness: 0.9, flatShading: true, map: M.rock([1, 1]).map });
     const snow = new THREE.MeshStandardMaterial({ color: 0xf4f7fb, roughness: 0.7, flatShading: true });
-    for (const [x, z, r, h] of [[-4.2, -3.0, 1.6, 3.2], [-2.0, -3.3, 1.2, 2.4], [4.6, -3.0, 1.3, 2.6]] as const) {
+    for (const [x, z, r, h] of [[-4.2, -3.0, 1.6, 2.5], [-2.0, -3.3, 1.2, 2.1], [4.6, -3.0, 1.3, 2.6]] as const) {
       mesh(ex, new THREE.ConeGeometry(r, h, 7), mtn, x, h / 2, z);
       mesh(ex, new THREE.ConeGeometry(r * 0.34, h * 0.34, 7), snow, x, h - h * 0.17 + 0.01, z);
     }
     const tr: THREE.BufferGeometry[] = [], lf: THREE.BufferGeometry[] = [], lf2: THREE.BufferGeometry[] = [];
+    const treeSpots: [number, number, number][] = [];
     for (const [x, z, s] of [[-5.2, 2.8, 1], [-4.6, 3.4, 0.8], [-5.4, -0.6, 0.9], [5.3, -1.0, 0.85], [-1.6, 3.3, 0.75]] as const) {
-      tr.push(T(new THREE.CylinderGeometry(0.06 * s, 0.1 * s, 0.6 * s, 8), x, 0.3 * s, z));
+      treeSpots.push([x, z, s]);
+      tr.push(T(new THREE.CylinderGeometry(0.06 * s, 0.1 * s, 0.66 * s, 8), x, 0.27 * s, z));
       lf.push(T(new THREE.ConeGeometry(0.6 * s, 0.9 * s, 8), x, 0.85 * s, z, 0, s, 0), T(new THREE.ConeGeometry(0.48 * s, 0.8 * s, 8), x, 1.3 * s, z, 0, s * 2, 0), T(new THREE.ConeGeometry(0.32 * s, 0.6 * s, 8), x, 1.7 * s, z));
     }
-    for (const [x, z, s] of [[5.4, 3.4, 0.8], [-3.0, -3.5, 0.7], [4.9, 1.5, 0.6]] as const) { tr.push(T(new THREE.CylinderGeometry(0.05 * s, 0.08 * s, 0.7 * s, 8), x, 0.35 * s, z)); lf2.push(T(new THREE.IcosahedronGeometry(0.45 * s, 1), x, 0.95 * s, z), T(new THREE.IcosahedronGeometry(0.3 * s, 1), x + 0.25 * s, 0.8 * s, z + 0.1)); }
-    mm(B0, ex, tr, M2.leaf(0x6b4f38)); mm(B0, ex, lf, M2.leaf(0x4f8662)); mm(B0, ex, lf2, M2.leaf(0x7aa35a));
+    for (const [x, z, s] of [[-0.6, 3.3, 0.8], [-3.0, -3.5, 0.7], [5.2, -2.2, 0.6]] as const) { treeSpots.push([x, z, s]); tr.push(T(new THREE.CylinderGeometry(0.05 * s, 0.08 * s, 0.76 * s, 8), x, 0.32 * s, z)); lf2.push(T(new THREE.IcosahedronGeometry(0.45 * s, 1), x, 0.95 * s, z), T(new THREE.IcosahedronGeometry(0.3 * s, 1), x + 0.25 * s, 0.8 * s, z + 0.1)); }
+    mm(B0, ex, tr, M2.leaf(0x6b4f38));
+    for (const [x, z, s] of treeSpots) blob(B0, ex, x, 0.012, z, 1.1 * s, 1.1 * s, 0.42); mm(B0, ex, lf, M2.leaf(0x4f8662)); mm(B0, ex, lf2, M2.leaf(0x7aa35a));
     for (const [id, pos] of [['cabezal', [P, 1.5, 0]], ['caudalimetro', [1.3, 1.9, 0]], ['logger', [0.2, 2.25, -1.9]]] as const) {
       const s = ringSprite(); s.position.set(pos[0], pos[1], pos[2]); s.userData.step = id; root.add(s); hot.push(s);
     }
   }
-  return { root, parts, lines, hot, water };
+  return { root, parts, lines, hot, water, tick: blinkLeds };
 }
 
 /** Equipos para el desarme 3D: mismos ids de pieza que scenes/equip.ts. */
@@ -393,9 +492,8 @@ export function buildTx(): Built {
   // Logger con panel solar
   const txL = loggerKit({ root, parts, part, mesh, water }, base, -3.6, 1.0, 2.6, false);
   // Ikolu
-  for (let i = 0; i < 3; i++) { mesh(base, box(1.3, 0.42, 1.3, 0.05), M2.paint(COL.navy, 0.3), 3.6, 0.25 + 0.48 * i, -0.8); mesh(base, new THREE.PlaneGeometry(1.18, 0.34), M2.rack(), 3.6, 0.25 + 0.48 * i, -0.8 + 0.655); }
-  mesh(base, box(1.32, 0.03, 1.32), M.emissive(COL.accent, COL.accent, 0.8), 3.6, 1.43, -0.8);
-  const lk = label('Ikolu'); lk.position.set(3.6, 2.2, -0.8); base.g.add(lk);
+  const ikTop = rackKit({ root, parts, part, mesh, water }, base, 3.6, 0.06, -0.8, 1.0, false);
+  const lk = label('Ikolu'); lk.position.set(3.6, ikTop.y + 0.7, -0.8); base.g.add(lk);
   const routes: { curve: THREE.Curve<THREE.Vector3>; dots: THREE.Mesh[]; g: THREE.Group }[] = [];
   const lines: THREE.Line[] = [];
   const route = (g: THREE.Group, pts: THREE.Vector3[]) => {
@@ -406,7 +504,7 @@ export function buildTx(): Built {
     const dots = [0, 1, 2].map(() => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 10), dm); g.add(d); return d; });
     routes.push({ curve, dots, g });
   };
-  const ant = txL.ant.clone(), ik = new THREE.Vector3(3.6, 1.5, -0.8);
+  const ant = txL.ant.clone(), ik = ikTop.clone();
   // Celular: torre reticulada con antenas
   const ce = part('m-celular', [0, 0, 0]);
   for (const [x, z] of [[-0.35, -0.35], [0.35, -0.35], [-0.35, 0.35], [0.35, 0.35]]) mesh(ce, cyl(0.04, 5.2, 8), metalD, x * (1 - 0) , 2.6, -2 + z);
@@ -430,7 +528,7 @@ export function buildTx(): Built {
   const tick = (now: number) => {
     for (const r of routes) { if (!r.g.parent?.visible && !r.g.visible) continue; r.dots.forEach((d, i) => d.position.copy(r.curve.getPointAt(((now / 2600) + i / 3) % 1))); }
   };
-  return { root, parts, lines, hot: [], water, tick };
+  return { root, parts, lines, hot: [], water, tick: (now: number) => { tick(now); blinkLeds(now); } };
 }
 
 
@@ -492,9 +590,8 @@ export function buildSectors(ids: string[], names: string[]): Built {
   const { root, parts, part, mesh, water } = builder();
   const metal = M.metal(0xdfe6f0), metalD = M.metal(0x9aa8bf, 0.38);
   const c = part('ikolu', [0, 0, 0]);
-  for (let i = 0; i < 3; i++) { mesh(c, box(1.3, 0.42, 1.3, 0.05), M2.paint(COL.navy, 0.3), 0, 0.25 + 0.48 * i, 0); mesh(c, new THREE.PlaneGeometry(1.18, 0.34), M2.rack(), 0, 0.25 + 0.48 * i, 0.655); }
-  mesh(c, box(1.32, 0.03, 1.32), M.emissive(COL.accent, COL.accent, 0.8), 0, 1.43, 0);
-  const lk = label('Ikolu'); lk.position.set(0, 2.2, 0); c.g.add(lk);
+  const ikTop = rackKit({ root, parts, part, mesh, water }, c, 0, 0.06, 0, 1.0, false);
+  const lk = label('Ikolu'); lk.position.set(0, ikTop.y + 0.7, 0); c.g.add(lk);
   const lines: THREE.Line[] = [];
   let blades: THREE.Group | null = null;
   ids.forEach((id, i) => {
@@ -546,7 +643,7 @@ export function buildSectors(ids: string[], names: string[]): Built {
   });
   const ground = new THREE.Mesh(new THREE.CylinderGeometry(6.6, 6.6, 0.12, 72), M.concrete([5, 1]));
   ground.position.y = -0.4; ground.receiveShadow = true; root.add(ground);
-  const tick = (now: number) => { if (blades) blades.rotation.z = now / 700; lines.forEach((l) => ((l.material as THREE.LineDashedMaterial).opacity = 1)); };
+  const tick = (now: number) => { blinkLeds(now); if (blades) blades.rotation.z = now / 700; lines.forEach((l) => ((l.material as THREE.LineDashedMaterial).opacity = 1)); };
   return { root, parts, lines, hot: [], water, tick };
 }
 

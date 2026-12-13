@@ -157,6 +157,32 @@ export class Iso {
 }
 
 /** Envolvente convexa (cadena monótona). */
+/** Rack de servidores isométrico para los SVG de respaldo: gabinete oscuro, servidores apilados con LED y cables de colores. */
+export function rackSvg(I: Iso, x: number, y: number, z: number, w = 1.5, d = 1.2, h = 2.7): string {
+  let o = I.box(x, y, z, w, d, h, { top: '#2c3d66', left: '#16213c', right: '#1f2d4f' });
+  const e = 0.012, n = 4, top = z + h - 0.22, bot = z + 0.2, uh = (top - bot) / n;
+  const leds = ['#2fdf6a', '#3aa0ff', '#cccf07'];
+  for (let i = 0; i < n; i++) {
+    const z0 = bot + i * uh + uh * 0.14, z1 = bot + (i + 1) * uh - uh * 0.14;
+    // cara izquierda (y + d) y cara derecha (x + w)
+    o += I.poly([[x + 0.16, y + d + e, z0], [x + w - 0.16, y + d + e, z0], [x + w - 0.16, y + d + e, z1], [x + 0.16, y + d + e, z1]], i === n - 1 ? '#2a3856' : '#0d1526');
+    o += I.poly([[x + w + e, y + 0.16, z0], [x + w + e, y + d - 0.16, z0], [x + w + e, y + d - 0.16, z1], [x + w + e, y + 0.16, z1]], i === n - 1 ? '#2a3856' : '#0d1526');
+    for (let k = 0; k < 3; k++) {
+      const [ax, ay] = I.p(x + w - 0.3 - k * 0.13, y + d + e, (z0 + z1) / 2);
+      const [bx, by] = I.p(x + w + e, y + 0.3 + k * 0.13, (z0 + z1) / 2);
+      o += '<circle cx="' + f(ax) + '" cy="' + f(ay) + '" r="1.3" fill="' + leds[k] + '"/><circle cx="' + f(bx) + '" cy="' + f(by) + '" r="1.3" fill="' + leds[k] + '"/>';
+    }
+  }
+  // cables de colores colgando por el frente
+  const cols = ['#2f7fd6', '#d6b52f', '#d64f4f', '#3fae5a'];
+  cols.forEach((c, i) => {
+    const [ax, ay] = I.p(x + 0.3 + i * 0.28, y + d + e, top - 0.05);
+    const [bx, by] = I.p(x + 0.45 + i * 0.22, y + d + e, bot + 0.1);
+    o += '<path d="M' + f(ax) + ' ' + f(ay) + ' Q ' + f(ax - 6 + i * 4) + ' ' + f((ay + by) / 2 + 8) + ' ' + f(bx) + ' ' + f(by) + '" stroke="' + c + '" stroke-width="1.4" fill="none"/>';
+  });
+  return o;
+}
+
 export function hull(points: P[]): P[] {
   const p = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const cross = (o: P, a: P, b: P) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);

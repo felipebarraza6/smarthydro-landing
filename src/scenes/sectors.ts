@@ -1,4 +1,4 @@
-import { Iso } from '../lib/iso';
+import { Iso, rackSvg } from '../lib/iso';
 export const sectors = [
   { id: 'sanitarias', label: 'Sanitarias', d: 'Captaciones de agua potable con control continuo de extracción y nivel.' },
   { id: 'industrial', label: 'Industrial', d: 'Plantas que necesitan caudal confiable y reporte sin intervención.' },
@@ -39,6 +39,6 @@ export function sectorsScene() {
     links += '<path class="sec-link" d="M' + c[0].toFixed(1) + ' ' + c[1].toFixed(1) + ' L' + hub[0].toFixed(1) + ' ' + hub[1].toFixed(1) + '" stroke="#203562" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="2 5" fill="none"/>';
   });
   out = links + out;
-  out += '<g class="sec-hub"><polygon points="' + [[hub[0], hub[1] - 18], [hub[0] + 30, hub[1] - 2], [hub[0], hub[1] + 14], [hub[0] - 30, hub[1] - 2]].map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ') + '" fill="#16264a"/><text x="' + hub[0].toFixed(1) + '" y="' + (hub[1] + 2).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="Lato, sans-serif">Ikolu</text></g>';
+  out += '<g class="sec-hub">' + rackSvg(I, 9.1, 5.6, 7.4, 1.8, 1.5, 3.0) + '<text x="' + hub[0].toFixed(1) + '" y="' + (I.p(10, 6.35, 10.4)[1] - 6).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="900" fill="#16264a" font-family="Lato, sans-serif">Ikolu</text></g>';
   return out + labels;
 }
